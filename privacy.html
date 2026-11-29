@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-Side privacy policy</title>
+<meta name="description" content="What B-Side reads, keeps and sends: it only reads your music, keeps its data on your PC, talks to GitHub, to the services you connect and, while a cloud track plays, checks the connection with Microsoft; no telemetry.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="es" href="es/privacy.html">
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <a class="name" href="./">B-Side</a>
+  <nav><a href="es/privacy.html" hreflang="es" lang="es">Español</a></nav>
+</header>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="meta">Effective 29 November 2026. Changes are published here and in the project's history on GitHub.</p>
+
+  <p>B-Side is a free, open-source plugin for the Orca editor on Windows that plays your own music collection through AIMP. It runs on your PC. The B-Side project has no servers and no accounts, and receives nothing from you: it does not collect, sell or share anything about you.</p>
+
+  <h2>What B-Side reads</h2>
+  <ul>
+    <li>The music folders you choose, read only: the file list, and the tags, covers, lyrics and pictures of the files on your PC. Files that are only in the cloud (OneDrive Files On-Demand) are listed by name and not opened.</li>
+    <li>What AIMP reports about the track it plays (title, artist, album, format, cover), and, for that track, its lyrics file and the artist picture in its folder and the folder above, even outside your library folders.</li>
+    <li>If you connect a cloud service (see below): the names of your folders and of the files in them while you browse to choose which ones to add (and the names of the folders above the chosen ones), then the contents of the chosen folders, read only.</li>
+  </ul>
+
+  <h2>What B-Side keeps, and where</h2>
+  <ul>
+    <li>Only on your PC, in <code>%LOCALAPPDATA%\B-Side</code>: the library index (names, tags and folder or file ids, also of your connected cloud folders), thumbnails, the covers, artist pictures and lyrics it downloaded from a connected cloud, the play queue (the lists of tracks it hands AIMP: file paths, or for cloud tracks their ids, names and short-lived links), and its helper program. Its settings are in Orca.</li>
+    <li>A cloud sign-in, if you connect one, is stored encrypted in Orca's secret storage, sealed with a key kept on your PC. Access tokens live only in memory.</li>
+    <li>AIMP saves in its own playlists the addresses of the cloud tracks it played; those links stop working within hours.</li>
+    <li>If you turn on <b>Agent skill</b> (off by default), B-Side writes a <code>SKILL.md</code> file that teaches AI agents how to use its DJ, in <code>~/.claude/skills/b-side</code> and <code>~/.agents/skills/b-side</code>, and removes it when you turn the setting off.</li>
+    <li>It never writes to, moves or deletes your music files, on your PC or in your cloud.</li>
+  </ul>
+
+  <h2>What goes over the network</h2>
+  <ul>
+    <li><b>GitHub.</b> Once per version, B-Side downloads its own small helper program from <code>github.com/icaceresc/b-side/releases</code> (GitHub serves it from its download servers), checks it by SHA-256, and sends nothing but that request. After a failed download it tries again on a later start, waiting 10 minutes, then 1 hour, 6 hours and a day. You can turn this off in B-Side's settings (<b>Native helper</b>).</li>
+    <li><b>The services you connect.</b> Only if you connect one, B-Side talks to it directly from your PC: to sign in on the service's own page, to list your folders and the chosen folders' contents, to read small covers, lyrics and the first bytes of each track (its tags), and so AIMP can stream the track you play.</li>
+    <li><b>A connection check.</b> While a track streamed from the cloud plays (from B-Side or from AIMP's own cloud feature), B-Side opens and closes a connection to <code>graph.microsoft.com</code> (port 443) every 30 seconds (every 5 seconds after a failed check) to know whether you are online, sending nothing.</li>
+    <li><b>The DJ for AI agents</b> is on by default (setting <b>Agent DJ</b>). It listens only on <code>127.0.0.1</code>, so only programs on your own PC can use it, not other computers or web pages. Any program on your PC can ask it, without asking you each time: what is playing, the names and ids of artists, albums, tracks and folders, and to play, pause, skip, change the volume and queue. It never hands out files, accounts or settings. If you ask an AI agent you run (such as Claude or Codex) to use it, that agent receives those answers, and what it does with them is up to the agent and its provider's terms. Turn <b>Agent DJ</b> off to close it.</li>
+    <li>No telemetry, analytics, crash reports or advertising. Nothing goes to the B-Side project.</li>
+  </ul>
+
+  <h2>Cloud services</h2>
+  <ul>
+    <li><b>Microsoft OneDrive</b> (available): permissions <i>Files.Read</i> (read your files) and <i>offline_access</i> (keep that access without signing in every hour).</li>
+    <li><b>Dropbox</b> (in development): read-only permissions to list and read files.</li>
+    <li><b>Google Drive</b> (in development): Google's narrowest Drive permission, which covers only the files and folders you pick. That permission would also allow changes to those items; B-Side only reads them.</li>
+  </ul>
+  <p>For every service, B-Side uses the access only to show and play your music. It never writes, moves, deletes or shares anything in your cloud, and no person at the B-Side project can see your data.</p>
+
+  <h2>Google user data</h2>
+  <p>B-Side's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. B-Side uses Google Drive data only to list and play your music on your PC; it does not send it to the B-Side project or any server of its own, and does not use it for advertising, sell it, or use it to train AI models.</p>
+
+  <h2>Your control</h2>
+  <ul>
+    <li><b>Disconnect</b> in B-Side signs out and deletes from your PC the sign-in and what B-Side keeps for that service.</li>
+    <li>You can also remove B-Side's access from your account: Microsoft at <code>account.live.com/consent/Manage</code>, Google at <code>myaccount.google.com/permissions</code>, Dropbox at <code>dropbox.com/account/connected_apps</code>.</li>
+    <li>Turning <b>Agent skill</b> off removes its skill files; then uninstalling B-Side and deleting <code>%LOCALAPPDATA%\B-Side</code> removes everything else it kept on your PC.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions or requests: <a href="https://github.com/icaceresc/b-side/issues">github.com/icaceresc/b-side/issues</a>.</p>
+</main>
+<footer>
+  B-Side is open source under the MIT license; its code shows exactly what it does: <a href="https://github.com/icaceresc/b-side">github.com/icaceresc/b-side</a>.
+</footer>
+</body>
+</html>
