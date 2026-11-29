@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (branch icaceresc/bside-clouds)
+## 2.6.0
 
 ### Added
 
@@ -9,6 +9,12 @@
   Agents get `play_collection`: everything or one folder (a library folder, a OneDrive folder or
   any folder inside one, by name), shuffled unless asked not to. A library over 5000 tracks plays
   a random 5000.
+
+### Fixed
+
+- **Next right after a long list starts.** A long list (an artist, a playlist, the whole
+  collection) now reaches AIMP in two steps, the first 20 tracks at once, so a Next pressed while
+  AIMP still reads hundreds of new files no longer finds the end of the playlist and stops.
 
 ## 2.5.2
 

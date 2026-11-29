@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "b-side",
   "name": "B-Side",
-  "version": "2.5.2",
+  "version": "2.6.0",
   "description": "Listen to and manage your own music collection from Orca while you build with agents. On your PC or in your OneDrive, with synced lyrics, three skins and a DJ any agent can drive; Windows only, it plays through AIMP (free).",
   "author": {
     "name": "B-Side contributors",

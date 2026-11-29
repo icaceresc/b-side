@@ -66,13 +66,22 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
       seen, and a Next during that found the end of a one-track playlist. Fix: `appendLong` in
       src/playback.mjs adds a long local list in two steps (20 tracks, then the rest); test "a long
       list goes to AIMP in two steps"; live after the fix: Next at 0.5 s and 2 s play on.
-- [ ] The owner tries the shuffle button in the dev panel and looks at it at 240 px.
+- [x] The owner tried the shuffle button in the dev panel (coordinator, 2026-11-29: "Todo bien").
 - [ ] Dev copies and the owner's install: a dev copy with Agent skill off removed the installed
       plugin's skill files (their hash is in PAST_SKILLS) and both compete for 127.0.0.1:47729;
       restored by restarting the installed plugin. Test copies now skip skill sync (patched in the
       scratch copy only) with `agentAccess` false in local.b-side's settings. Before 2.6.0 decide
       whether `syncSkill(off)` should leave alone a skill another install wrote (issue #33 family).
-- [ ] Release shuffle as 2.6.0 once the two items above are done (owner's decision 2026-11-29).
+- [x] 2.6.0 (shuffle only): PR #38 from main, Codex review (3 rounds on the release branch: guard
+      the second append against a playlist switch, checked right before insertFile, play() stops
+      instead of stepping or reopening; last: no blocking or important finding; minor left: an
+      interrupted collection reports the requested count, an unused .m3u8 waits for stale cleanup),
+      CI green, merged aa2a1d1, tag v2.6.0 (tag CI 46256444957 green, pins ok), release with
+      SHA256SUMS; catalog `status.json` lists 2.6.0; owner's install updated 2.5.2 -> 2.6.0 (enabled
+      again after the test, approval re-given), one B-Side only, skill rewritten with
+      `play_collection`, DJ lists 7 tools. Main merged back into this branch.
+- [x] Volo material for the 1/12 announcement (C:\Users\isaia\OneDrive\Imágenes\Bots\Volo\b-side):
+      phrase 4 (shuffle) in frases.md, `b-side-shuffle.png` (dev panel on the demo library, CD skin).
 - [x] Ask the coordinator for the owner's decisions and actions (Dropbox account, Google test,
       domain, shuffle release), with options: sent 2026-11-29 (msg_ed11437eca0a); the coordinator
       left them with buttons on item #75.
@@ -93,5 +102,12 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
 - [ ] Guided sessions with the owner: Dropbox (his existing free Basic account, 2 GB; demo albums
       Halcyon Tapedeck, Ríos de Ámbar y Sal, Prism Larkspur into "B-Side demo"; app, App key),
       Google probe.
+- [x] Dropbox app registered (computer use with the owner's OK; he confirmed the API terms): "B-Side
+      Music Player", scoped access, Full Dropbox, development status (only his account), scopes
+      account_info.read + files.metadata.read + files.content.read, redirect
+      `http://127.0.0.1:47731/dropbox`, public clients (PKCE) on. App key `s8oc3bkmak7zfva` (public;
+      the App secret was never read). Demo albums are in his Dropbox under "B-Side demo".
+- [ ] Dropbox adapter in src/cloud/ with that App key; live sign-in needs the owner's approval in
+      the browser (send him the short step with `ask` when ready).
 - [ ] A provider adapter in src/cloud/ (only if cheap), then Dropbox, then Google Drive; tests;
       guide and README x6; independent review; release; owner's install updated.
