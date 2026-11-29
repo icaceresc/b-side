@@ -63,17 +63,17 @@ export function twinFolders(folders, drives) {
 
 /**
  * The PC path a OneDrive track stands for when oneCopy() kept it instead of its synced copy, so
- * "shuffle this PC folder" includes it; null for other paths, and when the PC copy is in the
- * library itself (both kept: it would play twice). `inLibrary(pathKey)` asks the model.
+ * "shuffle this PC folder" includes it; null for any other path (a PC copy that was never found,
+ * or one kept beside its twin, which would then play twice). `dropped(pathKey)`: oneCopy's record.
  */
-export function twinAlias(twins, inLibrary) {
+export function twinAlias(twins, dropped) {
   const sep = String.fromCharCode(92)
   return (p) => {
     const key = pathKey(p)
     const t = twins.find((x) => key.startsWith(x.root))
     if (!t) return null
     const local = t.local + sep + key.slice(t.root.length)
-    return inLibrary(local) ? null : local
+    return dropped(local) ? local : null
   }
 }
 
@@ -87,7 +87,7 @@ export function twinAlias(twins, inLibrary) {
  * are [{ root, cid }] (personalOneDrives()), and a chosen folder's id starts with its drive's cid.
  * `folders`: cloud.folderPaths() ({ id, root, names }).
  */
-export function oneCopy(files, cloudRecords, folders, drives) {
+export function oneCopy(files, cloudRecords, folders, drives, dropped = null) {
   if (!cloudRecords.length || !folders.length || !drives.length) return [...files, ...cloudRecords]
   const sep = String.fromCharCode(92)
   const dirOf = (key) => key.slice(0, key.lastIndexOf(sep))
@@ -130,6 +130,7 @@ export function oneCopy(files, cloudRecords, folders, drives) {
     if (localAudio.every(resident)) for (const c of cloudSide) dropCloud.add(c.r)
     else for (const f of local) dropLocal.add(f)
   }
+  for (const f of dropLocal) if (f.kind === 'audio') dropped?.add(pathKey(f.path)) // for twinAlias()
   if (!dropLocal.size && !dropCloud.size) return [...files, ...cloudRecords]
   return [...files.filter((f) => !dropLocal.has(f)), ...cloudRecords.filter((r) => !dropCloud.has(r))]
 }
@@ -205,8 +206,11 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
   const images = createImageStore({ helper, cacheDir, localCopy: (path) => cloud?.localCopy(path) ?? null, cloudDir: cloud?.thumbDir ?? null })
 
   let drives = [] // the PC's personal OneDrive and its account, for oneCopy(); read when the library loads
+  let droppedCopies = new Set() // path keys of PC tracks oneCopy() left out for their OneDrive twin
   const build = () => {
-    model = buildModel(cloud ? oneCopy(files, cloud.records(), cloud.folderPaths?.() ?? [], drives) : files)
+    const dropped = new Set()
+    model = buildModel(cloud ? oneCopy(files, cloud.records(), cloud.folderPaths?.() ?? [], drives, dropped) : files)
+    droppedCopies = dropped
     index = createSearchIndex(model)
     version = Math.max(version + 1, now())
   }
@@ -509,7 +513,7 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
       const isPath = /[\\/:]/.test(given)
       const label = chosen ? chosen[0].name : given ? (isPath ? folderName(given) || given.replace(/^.*[\\/]/, '') : given) : null
       // A OneDrive track kept instead of its synced copy (oneCopy) still belongs to the PC folder.
-      const aliasOf = twinAlias(twinFolders(cloud?.folderPaths?.() ?? [], drives), (key) => model.byPath.has(key))
+      const aliasOf = twinAlias(twinFolders(cloud?.folderPaths?.() ?? [], drives), (key) => droppedCopies.has(key))
       const r = collectionIds({ tracks: model.tracks, pathOf: (id) => model.paths.get(id), roots, folder: given || undefined, within: chosen?.map((c) => c.path), aliasOf, shuffle: shuffle !== false, limit: intArg(limit, undefined, 1, Number.MAX_SAFE_INTEGER) })
       const names = [...new Set(roots.map((x) => x.name))].join(', ') || 'none'
       if (!r) throw Object.assign(new Error(`No folder of the library is called "${label}". Library folders: ${names}`), { code: 'not_found' })
