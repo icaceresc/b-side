@@ -420,7 +420,8 @@ export function createHandlers({
       ? {
           'onedrive.disconnect': async (input) => {
             const out = await onedrive.handlers['onedrive.disconnect'](input)
-            await playback.forgetCloud?.().catch(() => {})
+            // With another cloud connected, its queue stays.
+            await playback.forgetCloud?.(dropbox ? (path) => onedrive.cloud.owns(path) : undefined).catch(() => {})
             return out
           }
         }
@@ -430,7 +431,7 @@ export function createHandlers({
       ? {
           'dropbox.disconnect': async (input) => {
             const out = await dropbox.handlers['dropbox.disconnect'](input)
-            await playback.forgetCloud?.().catch(() => {})
+            await playback.forgetCloud?.((path) => dropbox.cloud.owns(path)).catch(() => {})
             return out
           }
         }

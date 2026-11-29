@@ -137,15 +137,20 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
   // The browser comes back with ?code&state (or ?error): answered with a short page, then traded.
   function onRequest(p) {
     return (req, res) => {
-      const url = new URL(req.url, 'http://127.0.0.1')
-      if (url.pathname !== REDIRECT_PATH || url.searchParams.get('state') !== p.state || p.answered) {
+      let url = null
+      try {
+        url = new URL(req.url, 'http://127.0.0.1')
+      } catch {
+        url = null
+      }
+      if (!url || url.pathname !== REDIRECT_PATH || url.searchParams.get('state') !== p.state || p.answered) {
         res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found')
         return
       }
       p.answered = true
       const error = url.searchParams.get('error')
       const code = url.searchParams.get('code')
-      res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }).end(error ? 'B-Side: Dropbox was not connected. You can close this tab.' : 'B-Side: Dropbox is connected. You can close this tab and go back to Orca.')
+      res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }).end(error ? 'B-Side: Dropbox was not connected. You can close this tab.' : 'B-Side got your answer and is finishing the Dropbox sign-in. You can close this tab and go back to Orca.')
       p.done = (async () => {
         try {
           if (error || !code) {
@@ -250,10 +255,11 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
 
     /** Signs out: tells Dropbox to drop the grant (best effort), then forgets every token. */
     async signOut() {
+      // A token to revoke with, renewed from the stored grant when this worker has none (a restart).
+      const token = await this.token().catch(() => null)
       session++
       lastError = null
       await stopPending(pending)
-      const token = access?.token
       if (token) await fetchImpl(`${API}/auth/token/revoke`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' }).catch(() => {})
       await forget()
       await refreshing?.catch(() => {})
@@ -345,6 +351,10 @@ export function dropboxDrive({ call, download }) {
     }
   }
   return {
+    /** Another sign-in may be another account: its root is asked again. */
+    forget() {
+      rootId = null
+    },
     root: rootItem,
     rootId: getRootId,
     async item(id) {
@@ -409,6 +419,7 @@ export function createDropbox({ secrets = null, storage = null, protection, fetc
   const handlers = {
     'dropbox.status': status,
     'dropbox.connect': async () => {
+      drive.forget()
       await auth.start()
       return status()
     },
@@ -420,6 +431,7 @@ export function createDropbox({ secrets = null, storage = null, protection, fetc
     'dropbox.disconnect': async () => {
       cloud.cancel()
       await auth.signOut()
+      drive.forget()
       await cloud.clear()
       return status()
     },

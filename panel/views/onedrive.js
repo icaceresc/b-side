@@ -33,7 +33,7 @@ const OD_ERRORS = { declined: 'odErrDeclined', expired: 'odErrExpired', revoked:
 const DBX_KEYS = {
   odTitle: 'dbTitle', odConnect: 'dbConnect', odIntro: 'dbIntro', odPrivacy: 'dbPrivacy', odUnconfigured: 'dbUnconfigured', odApprove: 'dbApprove', odConnected: 'dbConnected',
   odFolders: 'dbFolders', odNoFolders: 'dbNoFolders', odDisconnected: 'dbDisconnected', odRevoke: 'dbRevoke', odRoot: 'dbRoot', odErrRevoked: 'dbErrRevoked',
-  signed_out: 'dbSignedOut', offline: 'dbOffline', busy: 'dbBusy', forbidden: 'dbForbidden', graph_error: 'dbError', unconfigured: 'dbUnconfigured'
+  signed_out: 'dbSignedOut', offline: 'dbOffline', busy: 'dbBusy', forbidden: 'dbForbidden', graph_error: 'dbError', unconfigured: 'dbUnconfigured', auth_failed: 'dbAuthFailed'
 }
 
 const onedrivePage = () => cloudPage('onedrive')

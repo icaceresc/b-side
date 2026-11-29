@@ -707,11 +707,19 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
 
   return {
     restored,
-    /** Forgets the cloud queue and deletes its files (Disconnect): ids, album names, any list left. */
-    forgetCloud: () =>
+    /**
+     * Forgets the cloud queue and deletes its files (Disconnect): ids, album names, any list left.
+     * `belongs(path)`, when given, names the disconnected cloud's tracks: a queue of another cloud's
+     * tracks only is kept (once that cloud is cleared, its tracks are unknown, so its queue goes).
+     */
+    forgetCloud: (belongs = null) =>
       // After any play or look under way (they could write the queue file again), never during one.
       serial(async () => {
         await restored
+        if (belongs && cq) {
+          const list = await cloudTracks().catch(() => null)
+          if (list && !list.some((t) => belongs(t.path))) return
+        }
         cq = null
         await fs.unlink(join(dir, CLOUD_QUEUE_FILE)).catch(() => {})
         await cleanCloudLists(dir, fs)

@@ -30,7 +30,8 @@ import { AUDIO_EXT, codecOfExt, LOSSLESS_CODECS, readTags } from '../library/tag
 import { graphError, isDownloadUrl } from './graph.mjs'
 
 export const VIRTUAL_ROOT = '\\\\b-side-onedrive\\'
-const VIRTUAL_PREFIX = '\\\\b-side-' // every cloud's virtual root starts so (\\b-side-dropbox\...)
+// Every cloud's virtual root (src/cloud/dropbox.mjs has Dropbox's); nothing else is virtual.
+const VIRTUAL_ROOTS = [VIRTUAL_ROOT, '\\\\b-side-dropbox\\']
 export const ONEDRIVE = { key: 'onedrive', label: 'OneDrive', root: VIRTUAL_ROOT, myClouds: true }
 export const INDEX_VERSION = 1
 export const MAX_FOLDERS = 8
@@ -62,7 +63,7 @@ export function cloudDir(env = process.env) {
 }
 
 export const isItemId = (v) => typeof v === 'string' && ITEM_ID.test(v)
-export const isVirtualPath = (p) => typeof p === 'string' && p.toLowerCase().startsWith(VIRTUAL_PREFIX)
+export const isVirtualPath = (p) => typeof p === 'string' && VIRTUAL_ROOTS.some((r) => p.toLowerCase().startsWith(r))
 const extOf = (name) => (/\.([a-z0-9]{2,5})$/i.exec(name)?.[1] ?? '').toLowerCase()
 export const kindOf = (name) => {
   const ext = extOf(name)

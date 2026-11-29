@@ -133,7 +133,7 @@ test('sign-in: PKCE in the browser, back on 127.0.0.1 with the state, the grant 
   assert.equal(listen.visit('/favicon.ico').status, 404)
   const back = listen.visit(`/dropbox?code=THE-CODE&state=${state}`)
   assert.equal(back.status, 200)
-  assert.match(back.body, /Dropbox is connected/)
+  assert.match(back.body, /finishing the Dropbox sign-in/)
   await dropbox.auth.settled()
   assert.equal(listen.closed, true, 'the page is closed once used')
   assert.equal((await h['dropbox.status']()).state, 'signed-in')
@@ -222,4 +222,40 @@ test('several clouds as one: records together, each path to its own cloud', asyn
   assert.equal(both.thumbDirFor(DROPBOX_ROOT + 'F' + B + 'c.jpg'), 'b-thumbs')
   assert.equal(both.pathOf('b-url'), DROPBOX_ROOT + 'F' + B + 'b.flac')
   assert.throws(() => both.playEntry('C:' + B + 'x.flac'), { code: 'not_found' })
+})
+
+test('review fixes: odd requests, revoking after a restart, another account, only our virtual roots', async () => {
+  const { dropbox, listen, secrets, dbx, dir } = await setup()
+  const s1 = new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+  // A request the URL parser refuses is answered 404, the sign-in keeps waiting.
+  assert.equal(listen.visit('http://[').status, 404)
+  listen.visit(`/dropbox?code=THE-CODE&state=${s1}`)
+  await dropbox.auth.settled()
+  assert.equal((await dropbox.handlers['dropbox.status']()).state, 'signed-in')
+  // A new worker (Orca restarted it): no access token in memory, the grant only in secrets.
+  const again = createDropbox({ secrets, storage: memory(), fetch: dbx.fetch, dir: join(dir, 'cloud-dropbox'), listen: fakeListen().listen, sleep: async () => {} })
+  const before = dbx.calls.length
+  await again.handlers['dropbox.disconnect']()
+  const after = dbx.calls.slice(before).map((c) => c.url)
+  assert.ok(after.some((u) => u.endsWith('/oauth2/token')), 'renewed to have a token')
+  assert.ok(after.some((u) => u.endsWith('/auth/token/revoke')), 'and told Dropbox to drop the grant')
+  assert.equal(secrets.m.has(SECRET_KEY), false)
+  // Only B-Side's own roots are virtual: a share named like them is a real path.
+  assert.equal(isVirtualPath(DROPBOX_ROOT + 'x'), true)
+  assert.equal(isVirtualPath(B + B + 'b-side-nas' + B + 'music' + B + 'a.flac'), false)
+})
+
+test('the drive asks for the account again after another sign-in', async () => {
+  const { dropbox, listen, dbx } = await setup()
+  const sign = async () => {
+    const st = new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+    listen.visit(`/dropbox?code=THE-CODE&state=${st}`)
+    await dropbox.auth.settled()
+  }
+  await sign()
+  await dropbox.drive.rootId()
+  await dropbox.handlers['dropbox.disconnect']()
+  await sign()
+  await dropbox.drive.rootId()
+  assert.equal(dbx.calls.filter((c) => c.url.endsWith('/users/get_current_account')).length, 2)
 })
