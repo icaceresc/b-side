@@ -86,8 +86,12 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
       https://icaceresc.github.io/b-side/ (index, privacy, es/, es/privacy: HTTP 200). Codex review
       of ed27002: no blocking or important finding (minor: name OneDrive's sign-in and download hosts).
       To update: rebuild gh-pages from site/ the same way.
-- [ ] Before asking Google for verification: decide whether the DJ may return Google Drive items to
-      agents under Google's Limited Use rules (the policy discloses the DJ today).
-- [ ] Guided sessions with the owner: Dropbox (account, app, App key), Google probe.
+- [x] DJ and Google Drive (decided by the Strategic Companion for the owner, 2026-11-29, reversible):
+      option a, the DJ does not return Google Drive tracks to agents (no search, play or queue of
+      Drive items through the DJ); the panel shows and plays them. Implement with Google Drive and
+      say so in the privacy policy then.
+- [ ] Guided sessions with the owner: Dropbox (his existing free Basic account, 2 GB; demo albums
+      Halcyon Tapedeck, Ríos de Ámbar y Sal, Prism Larkspur into "B-Side demo"; app, App key),
+      Google probe.
 - [ ] A provider adapter in src/cloud/ (only if cheap), then Dropbox, then Google Drive; tests;
       guide and README x6; independent review; release; owner's install updated.
