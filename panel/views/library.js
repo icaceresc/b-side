@@ -51,8 +51,8 @@ const api = {
   playAlbum: (albumId, trackId) => ask('player.playAlbum', trackId ? { albumId, trackId } : { albumId }, LIB_TIMEOUT),
   playTracks: (trackIds, startIndex = 0) => ask('player.playTracks', { trackIds, startIndex }, LIB_TIMEOUT),
   enqueue: (trackIds, mode) => ask('player.enqueue', { trackIds, mode }, LIB_TIMEOUT),
-  // Thousands of tracks, some in OneDrive: AIMP may take a while to take them.
-  playCollection: (folder) => ask('player.playCollection', folder ? { folder } : {}, { timeoutMs: 30000 }),
+  // Thousands of tracks, the first maybe in OneDrive (up to 45 s to its first sound): Orca's longest wait.
+  playCollection: (root) => ask('player.playCollection', root ? { root } : {}, { timeoutMs: 120000 }),
   // Listing every candidate folder can take a while on a big collection: Orca's longest wait.
   suggestFolders: () => ask('library.suggestFolders', {}, { timeoutMs: 120000 }),
   setFolders: (folders) => ask('library.setFolders', { folders }, { timeoutMs: 30000 })
@@ -78,10 +78,10 @@ async function playTrackList(trackIds, startIndex = 0) {
     fail(e)
   }
 }
-// The whole collection, or one of its folders (by the name the library shows), shuffled.
-async function playCollection(folder) {
+// The whole collection, or one of its folders (an id from library.status), shuffled.
+async function playCollection(root) {
   try {
-    await api.playCollection(folder)
+    await api.playCollection(root)
     afterPlay()
   } catch (e) {
     fail(e)
@@ -1127,16 +1127,26 @@ function foldersPage() {
 }
 
 // The library's own menu, beside the section chips.
+const MENU_FOLDERS = 8
 function libraryMenuItems(opener) {
   const st = LIB.status || {}
-  const folders = [...new Set([...(st.folders || []), ...(st.cloudFolders || [])].filter(Boolean))]
+  const folders = (st.shuffleFolders || []).filter((f) => f && f.id && f.name)
+  // Two folders with one name: OneDrive's says so, the others get a number.
+  const seen = new Map()
+  const named = folders.map((f) => {
+    const n = (seen.get(f.name) || 0) + 1
+    seen.set(f.name, n)
+    const twice = folders.filter((g) => g.name === f.name).length > 1
+    return { id: f.id, name: !twice ? f.name : f.cloud ? f.name + ' · OneDrive' : n > 1 ? `${f.name} (${n})` : f.name }
+  })
   return [
-    { label: t('libShuffle'), icon: 'shuffle', run: () => playCollection() },
-    // One folder only when there are several: with one, it is the same as everything.
-    ...(folders.length > 1 ? folders.map((name) => ({ label: t('libShuffleFolder', { name }), icon: 'shuffle', run: () => playCollection(name) })) : []),
     { label: t('changeFolders'), icon: 'folder', run: () => openFolders(opener) },
     { label: t('libOneDrive'), icon: 'cloud', run: () => openOneDrive(opener) },
-    { label: t('rescan'), icon: 'refresh', run: () => rescan() }
+    { label: t('rescan'), icon: 'refresh', run: () => rescan() },
+    { label: t('libShuffle'), icon: 'shuffle', run: () => playCollection() },
+    // One folder only when there are several (with one it is everything), at most eight: agents
+    // reach any folder by name.
+    ...(named.length > 1 ? named.slice(0, MENU_FOLDERS).map((f) => ({ label: t('libShuffleFolder', { name: f.name }), icon: 'shuffle', run: () => playCollection(f.id) })) : [])
   ]
 }
 

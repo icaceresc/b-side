@@ -57,6 +57,11 @@ test('shuffled: the same tracks in another order, a bigger library cut to a rand
   assert.deepEqual(collectionIds({ tracks: [{ id: 'x' }], pathOf: () => null, roots: ROOTS }), { trackIds: [], total: 0 }, 'a track without a file is left out')
 })
 
+test('within: the folders chosen by id, a OneDrive folder with its synced copy on the PC', () => {
+  const r = collectionIds({ tracks, pathOf, roots: ROOTS, within: [P('D:', 'Hi-Fi'), B + B + 'b-side-onedrive' + B + 'F1' + B], shuffle: false })
+  assert.deepEqual(r, { trackIds: ['d', 'e'], total: 2 })
+})
+
 test('shuffleInPlace keeps every item', () => {
   const list = Array.from({ length: 100 }, (_, i) => i)
   shuffleInPlace(list)

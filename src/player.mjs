@@ -399,8 +399,8 @@ export function createHandlers({
     'player.playAlbum': (input) => playback.playAlbum(input),
     'player.playTracks': (input) => playback.playTracks(input),
     // The whole collection or one folder of it, shuffled unless `shuffle` is false.
-    'player.playCollection': async ({ folder, shuffle } = {}) => {
-      const r = await library.handlers['library.collection']({ folder, shuffle })
+    'player.playCollection': async ({ folder, root, shuffle } = {}) => {
+      const r = await library.handlers['library.collection']({ folder, root, shuffle })
       await playback.playTracks({ trackIds: r.trackIds, startIndex: 0 })
       return { playing: r.trackIds.length, total: r.total, folder: r.folder, shuffled: shuffle !== false }
     },

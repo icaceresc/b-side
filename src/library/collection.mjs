@@ -54,9 +54,11 @@ export function folderFilter(folder, roots, paths) {
  * The ids to play: every track (or a folder's), in library order or shuffled, at most `limit`.
  * Returns { trackIds, total } (total before the limit), or null for an unknown folder.
  */
-export function collectionIds({ tracks, pathOf, roots = [], folder, shuffle = true, limit = MAX_COLLECTION, random = Math.random }) {
+export function collectionIds({ tracks, pathOf, roots = [], folder, within, shuffle = true, limit = MAX_COLLECTION, random = Math.random }) {
   const withPath = tracks.map((t) => ({ id: t.id, path: pathOf(t.id) })).filter((t) => t.path)
-  const keep = folderFilter(folder, roots, withPath.map((t) => t.path))
+  // `within`: the paths of the folders chosen by id (a folder and its synced copy on the PC).
+  const keys = within?.map((p) => dirKey(p) + SEP)
+  const keep = keys ? (p) => keys.some((k) => pathKey(p).startsWith(k)) : folderFilter(folder, roots, withPath.map((t) => t.path))
   if (!keep) return null
   const ids = withPath.filter((t) => keep(t.path)).map((t) => t.id)
   const total = ids.length

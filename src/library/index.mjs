@@ -10,7 +10,7 @@ import { localPath } from '../lyrics.mjs'
 import { defaultCacheDir, loadIndex, saveIndex } from './cache.mjs'
 import { collectionIds } from './collection.mjs'
 import { createImageStore, SIZES } from './images.mjs'
-import { buildModel, pathKey } from './model.mjs'
+import { buildModel, pathKey, shortId } from './model.mjs'
 import { folderName, isCloudOnly, listFolder, parseFolders } from './scan.mjs'
 import { createSearchIndex } from './search.mjs'
 import { readTags as readFileTags } from './tags.mjs'
@@ -50,6 +50,17 @@ async function pool(items, n, work) {
 const MIN_SUGGESTED_TRACKS = 20
 const MUSIC_NAMES = new Set(['music', 'música', 'musica', 'musik', 'musique', 'muziek', 'musiikki', 'muzyka', 'hudba', 'zene', '音楽', '音乐', '音樂', '음악', 'музыка', 'музика'])
 
+/** Connected OneDrive folders and their synced copy on this PC ({ id, root, local }, path keys). */
+export function twinFolders(folders, drives) {
+  const driveOf = (id) => String(id ?? '').split('!')[0].toLowerCase()
+  return folders
+    .map((f) => {
+      const drive = drives.find((d) => d.cid && d.cid.toLowerCase() === driveOf(f.id))
+      return drive ? { id: f.id, root: pathKey(f.root), local: pathKey(win32.join(drive.root, ...f.names)) } : null
+    })
+    .filter(Boolean)
+}
+
 /**
  * A collection that is both in a library folder (the PC's synced copy of a OneDrive folder) and
  * connected through "Connect OneDrive" is listed once. Folder by folder, where a folder holds the
@@ -73,13 +84,7 @@ export function oneCopy(files, cloudRecords, folders, drives) {
     if (!localByDir.has(dir)) localByDir.set(dir, [])
     localByDir.get(dir).push(f)
   }
-  const driveOf = (id) => String(id ?? '').split('!')[0].toLowerCase()
-  const bases = folders
-    .map((f) => {
-      const drive = drives.find((d) => d.cid && d.cid.toLowerCase() === driveOf(f.id))
-      return drive ? { root: pathKey(f.root), local: pathKey(win32.join(drive.root, ...f.names)) } : null
-    })
-    .filter(Boolean)
+  const bases = twinFolders(folders, drives)
   const cloudByDir = new Map()
   for (const r of cloudRecords) {
     const key = pathKey(r.path)
@@ -317,6 +322,17 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
     return { ...t, album: al?.title ?? '', cover: al?.cover ?? null }
   }
 
+  // The folders "shuffle a folder" offers: each library folder and connected OneDrive folder with an
+  // opaque id (paths stay in the worker). A OneDrive folder also covers its synced copy on this PC,
+  // where oneCopy() may have kept some of its albums.
+  const shuffleRoots = () => {
+    const local = indexFolders.map((path) => ({ id: shortId('f', pathKey(path)), path, name: folderName(path), cloud: false }))
+    const online = (cloud?.status().folders ?? []).map((f) => ({ id: shortId('f', `${VIRTUAL_ROOT}${f.id}`), path: `${VIRTUAL_ROOT}${f.id}\\`, name: f.name, cloud: true, folderId: f.id }))
+    const twins = twinFolders(cloud?.folderPaths?.() ?? [], drives)
+    const copies = online.flatMap((r) => twins.filter((t) => t.id === r.folderId).map((t) => ({ ...r, path: t.local, twin: true })))
+    return [...local, ...online, ...copies]
+  }
+
   const handlers = {
     'library.status': async () => {
       await ensureLoaded()
@@ -326,6 +342,7 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
       const out = { state: state(), folders: (folders ?? indexFolders).map(folderName), counts: { ...model.counts }, version }
       const online = cloud?.status().folders.map((f) => f.name) ?? []
       if (online.length) out.cloudFolders = online
+      out.shuffleFolders = shuffleRoots().filter((r) => !r.twin).map(({ id, name, cloud: c }) => ({ id, name, cloud: c }))
       if (progress) out.progress = { ...progress }
       if (scannedAt !== null) out.scannedAt = scannedAt
       if (lastError) out.error = lastError
@@ -459,18 +476,27 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
       return { tracks: model.tracks.slice(from, from + n).map(withAlbum), total: model.tracks.length }
     },
 
-    // The whole collection, or one folder of it (a library folder, a connected OneDrive folder, or
-    // any folder inside one, by name or full path), shuffled unless `shuffle` is false: the track
-    // ids for player.playTracks. Paths stay here; the folder's name comes back for the answer.
-    'library.collection': async ({ folder, shuffle, limit } = {}) => {
+    // The whole collection, or one folder of it, shuffled unless `shuffle` is false: the track ids
+    // for player.playTracks. `root` is an id from library.status `shuffleFolders` (the panel);
+    // `folder` a library or OneDrive folder's name, any folder inside one, or a full path (agents).
+    // Paths stay here: answers and errors carry folder names only.
+    'library.collection': async ({ folder, root, shuffle, limit } = {}) => {
       await touch()
       if (folder !== undefined && folder !== null && (typeof folder !== 'string' || folder.length > 400)) throw invalid('library.collection folder is a name or a path of at most 400 characters')
+      if (root !== undefined && root !== null) idArg(root, 'library.collection root')
+      if (folder && root) throw invalid('library.collection takes folder or root, not both')
       if (shuffle !== undefined && typeof shuffle !== 'boolean') throw invalid('library.collection shuffle is true or false')
-      const roots = [...indexFolders.map((path) => ({ path, name: folderName(path) })), ...(cloud?.status().folders ?? []).map((f) => ({ path: `${VIRTUAL_ROOT}${f.id}\\`, name: f.name }))]
-      const r = collectionIds({ tracks: model.tracks, pathOf: (id) => model.paths.get(id), roots, folder: folder ?? undefined, shuffle: shuffle !== false, limit: intArg(limit, undefined, 1, Number.MAX_SAFE_INTEGER) })
-      if (!r) throw Object.assign(new Error(`No folder of the library is called "${folder}". Library folders: ${roots.map((x) => x.name).join(', ') || 'none'}`), { code: 'not_found' })
-      if (!r.total) throw Object.assign(new Error(folder ? `The folder "${folder}" has no tracks in the library` : 'The library has no tracks yet'), { code: 'not_found' })
-      return { ...r, folder: folder ? String(folder).trim() : null }
+      const roots = shuffleRoots()
+      const chosen = root ? roots.filter((r) => r.id === root) : null
+      if (chosen && !chosen.length) throw notFound('folder')
+      const given = typeof folder === 'string' ? folder.trim() : ''
+      const isPath = /[\\/:]/.test(given)
+      const label = chosen ? chosen[0].name : given ? (isPath ? folderName(given) || given.replace(/^.*[\\/]/, '') : given) : null
+      const r = collectionIds({ tracks: model.tracks, pathOf: (id) => model.paths.get(id), roots, folder: given || undefined, within: chosen?.map((c) => c.path), shuffle: shuffle !== false, limit: intArg(limit, undefined, 1, Number.MAX_SAFE_INTEGER) })
+      const names = [...new Set(roots.map((x) => x.name))].join(', ') || 'none'
+      if (!r) throw Object.assign(new Error(`No folder of the library is called "${label}". Library folders: ${names}`), { code: 'not_found' })
+      if (!r.total) throw Object.assign(new Error(label ? `The folder "${label}" has no tracks in the library` : 'The library has no tracks yet'), { code: 'not_found' })
+      return { ...r, folder: label }
     },
 
     'library.search': async ({ q, limit } = {}) => {

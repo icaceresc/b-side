@@ -371,7 +371,7 @@ test('player.playCollection plays what library.collection picks, from its first 
     playback: { dir: DIR, fs, sleep: async () => {} }
   })
   assert.deepEqual(await handlers['player.playCollection']({ folder: 'Jazz' }), { playing: 2, total: 9, folder: 'Jazz', shuffled: true })
-  assert.deepEqual(asked, [{ folder: 'Jazz', shuffle: undefined }])
+  assert.deepEqual(asked, [{ folder: 'Jazz', root: undefined, shuffle: undefined }])
   assert.deepEqual(aimp.s.list, paths('r2', 't1'))
   assert.equal((await handlers['player.playCollection']({ shuffle: false })).shuffled, false)
 })
