@@ -288,11 +288,23 @@ test('races: a disconnect never erases a sign-in made meanwhile; an old account 
   await sign()
   const leaving = dropbox.handlers['dropbox.disconnect']() // waits on Dropbox's revoke
   await new Promise((r) => setTimeout(r, 10))
-  await sign() // the person connects again meanwhile
+  const connecting = dropbox.handlers['dropbox.connect']() // the person connects again meanwhile: it waits
   releaseRevoke()
   await leaving
+  const st = new URL((await connecting).authorizeUrl).searchParams.get('state')
+  listen.visit(`/dropbox?code=THE-CODE&state=${st}`)
+  await dropbox.auth.settled()
   assert.equal(secrets.m.has(SECRET_KEY), true, 'the new grant stays')
   assert.equal((await dropbox.auth.status()).state, 'signed-in')
+  // The account's root belongs to the grant it was asked with: asked during a new sign-in (still
+  // with the old grant), it is asked again once the new grant is in.
+  const count0 = dbx.calls.filter((c) => c.url.endsWith('/users/get_current_account')).length
+  const again = new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+  await dropbox.drive.rootId()
+  listen.visit(`/dropbox?code=THE-CODE&state=${again}`)
+  await dropbox.auth.settled()
+  await dropbox.drive.rootId()
+  assert.equal(dbx.calls.filter((c) => c.url.endsWith('/users/get_current_account')).length, count0 + 2)
   // An account lookup that started before forget() does not fill the cache after it.
   holdAccount = true
   const asking = dropbox.drive.rootId()

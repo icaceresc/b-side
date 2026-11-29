@@ -64,6 +64,7 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
   let refreshing = null
   let signedIn = null
   let session = 0
+  let grant = 0 // rises with every grant kept or forgotten: what was cached for one is not for the next
   const redirectUri = `http://127.0.0.1:${port}${REDIRECT_PATH}`
   const configured = () => typeof appKey === 'string' && /^[a-z0-9]{8,32}$/.test(appKey)
 
@@ -92,6 +93,7 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
   }
 
   async function forget() {
+    grant++
     access = null
     signedIn = false
     await Promise.resolve(secrets?.delete?.(SECRET_KEY)).catch(() => {})
@@ -120,6 +122,7 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
         await Promise.resolve(secrets.delete?.(SECRET_KEY)).catch(() => {})
         throw authError('signed_out', 'Signed out meanwhile')
       }
+      grant++
       signedIn = true
     }
     const seconds = Number(body.expires_in) > 0 ? Number(body.expires_in) : 14400
@@ -178,6 +181,8 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
 
   return {
     configured,
+    /** Which grant is in use (it changes with every sign-in and sign-out). */
+    grant: () => grant,
 
     /** { state: 'unconfigured'|'signed-out'|'pending'|'signed-in', authorizeUrl?, error? }. */
     async status() {
@@ -327,16 +332,17 @@ const parentOf = (pathLower) => pathLower.slice(0, Math.max(0, pathLower.lastInd
  * whole (recursive) and links each entry to its folder by path; tags already read are kept by the
  * library when a file did not change.
  */
-export function dropboxDrive({ call, download }) {
-  let rootId = null
-  let generation = 0 // rises on forget(): an account asked for before it is not cached
+export function dropboxDrive({ call, download, grant = () => 0 }) {
+  // The account's root, cached for the grant it was asked with; forget() or another grant asks again.
+  let root = null // { id, grant, generation }
+  let generation = 0
   const getRootId = async () => {
-    if (rootId) return rootId
-    const gen = generation
+    if (root && root.grant === grant() && root.generation === generation) return root.id
+    const asked = { grant: grant(), generation }
     const me = await call('users/get_current_account', null)
     if (typeof me?.account_id !== 'string') throw graphError('graph_error', 'Dropbox gave no account')
     const id = 'r' + createHash('sha256').update(me.account_id).digest('hex').slice(0, 24)
-    if (gen === generation) rootId = id
+    if (asked.grant === grant() && asked.generation === generation) root = { id, ...asked }
     return id
   }
   const rootItem = async () => ({ id: await getRootId(), name: 'Dropbox', root: {}, folder: { childCount: 1 } })
@@ -360,7 +366,7 @@ export function dropboxDrive({ call, download }) {
     /** Another sign-in may be another account: its root is asked again. */
     forget() {
       generation++
-      rootId = null
+      root = null
     },
     root: rootItem,
     rootId: getRootId,
@@ -374,7 +380,8 @@ export function dropboxDrive({ call, download }) {
     async *children(id) {
       const path = id && id !== (await getRootId()) ? full(id) : ''
       const atRoot = !path
-      for await (const entries of listAll(path, false)) yield { value: entries.filter((e) => e['.tag'] === 'folder').map((e) => shape(e, id ?? rootId, atRoot)) }
+      const parent = id ?? (await getRootId())
+      for await (const entries of listAll(path, false)) yield { value: entries.filter((e) => e['.tag'] === 'folder').map((e) => shape(e, parent, atRoot)) }
     },
     // One page with the whole folder; no deltaLink, so the next sync lists it whole again.
     async *delta(folderId) {
@@ -410,7 +417,7 @@ export function createDropbox({ secrets = null, storage = null, protection, fetc
   const call = createDropboxApi({ auth, fetch, ...(sleep ? { sleep } : {}) })
   // Temporary links are plain https downloads: graph.mjs's token-less download and range serve them.
   const download = createGraph({ auth: null, fetch, ...(sleep ? { sleep } : {}) })
-  const drive = dropboxDrive({ call, download })
+  const drive = dropboxDrive({ call, download, grant: () => auth.grant() })
   const signedIn = async () => (await auth.status()).state === 'signed-in'
   const cloud = createCloudLibrary({ drive, provider: DROPBOX, storage, log, onChange: changed, canSync: signedIn, dir, ...(now ? { now } : {}) })
 
@@ -423,25 +430,36 @@ export function createDropbox({ secrets = null, storage = null, protection, fetc
     return { ...a, ...c, error: a.state === 'signed-in' ? c.error : (a.error ?? c.error ?? null) }
   }
 
+  // Connect, Cancel and Disconnect run one at a time: a sign-in started while a disconnect clears
+  // things waits for it, so nothing of the new sign-in (its grant, its folders) is erased.
+  let life = Promise.resolve()
+  const oneAtATime = (fn) => {
+    const run = life.then(fn)
+    life = run.catch(() => {})
+    return run
+  }
   const handlers = {
     'dropbox.status': status,
-    'dropbox.connect': async () => {
-      drive.forget()
-      await auth.start()
-      return status()
-    },
-    'dropbox.cancel': async () => {
-      await auth.cancel()
-      return status()
-    },
+    'dropbox.connect': () =>
+      oneAtATime(async () => {
+        drive.forget()
+        await auth.start()
+        return status()
+      }),
+    'dropbox.cancel': () =>
+      oneAtATime(async () => {
+        await auth.cancel()
+        return status()
+      }),
     // Signs out and forgets the folders, the index and the downloaded pictures and lyrics on this PC.
-    'dropbox.disconnect': async () => {
-      cloud.cancel()
-      await auth.signOut()
-      drive.forget()
-      await cloud.clear()
-      return status()
-    },
+    'dropbox.disconnect': () =>
+      oneAtATime(async () => {
+        cloud.cancel()
+        await auth.signOut()
+        drive.forget()
+        await cloud.clear()
+        return status()
+      }),
     'dropbox.browse': async ({ id } = {}) => cloud.browse(id ?? null),
     'dropbox.setFolders': async ({ ids } = {}) => {
       const r = await cloud.setFolders(ids)
