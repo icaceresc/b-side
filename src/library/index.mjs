@@ -62,6 +62,22 @@ export function twinFolders(folders, drives) {
 }
 
 /**
+ * The PC path a OneDrive track stands for when oneCopy() kept it instead of its synced copy, so
+ * "shuffle this PC folder" includes it; null for other paths, and when the PC copy is in the
+ * library itself (both kept: it would play twice). `inLibrary(pathKey)` asks the model.
+ */
+export function twinAlias(twins, inLibrary) {
+  const sep = String.fromCharCode(92)
+  return (p) => {
+    const key = pathKey(p)
+    const t = twins.find((x) => key.startsWith(x.root))
+    if (!t) return null
+    const local = t.local + sep + key.slice(t.root.length)
+    return inLibrary(local) ? null : local
+  }
+}
+
+/**
  * A collection that is both in a library folder (the PC's synced copy of a OneDrive folder) and
  * connected through "Connect OneDrive" is listed once. Folder by folder, where a folder holds the
  * same tracks on both sides (else both are kept): the PC's copy when every track is on the PC, not
@@ -493,12 +509,7 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
       const isPath = /[\\/:]/.test(given)
       const label = chosen ? chosen[0].name : given ? (isPath ? folderName(given) || given.replace(/^.*[\\/]/, '') : given) : null
       // A OneDrive track kept instead of its synced copy (oneCopy) still belongs to the PC folder.
-      const twins = twinFolders(cloud?.folderPaths?.() ?? [], drives)
-      const aliasOf = (p) => {
-        const key = pathKey(p)
-        const t = twins.find((x) => key.startsWith(x.root))
-        return t ? `${t.local}\${key.slice(t.root.length)}` : null
-      }
+      const aliasOf = twinAlias(twinFolders(cloud?.folderPaths?.() ?? [], drives), (key) => model.byPath.has(key))
       const r = collectionIds({ tracks: model.tracks, pathOf: (id) => model.paths.get(id), roots, folder: given || undefined, within: chosen?.map((c) => c.path), aliasOf, shuffle: shuffle !== false, limit: intArg(limit, undefined, 1, Number.MAX_SAFE_INTEGER) })
       const names = [...new Set(roots.map((x) => x.name))].join(', ') || 'none'
       if (!r) throw Object.assign(new Error(`No folder of the library is called "${label}". Library folders: ${names}`), { code: 'not_found' })

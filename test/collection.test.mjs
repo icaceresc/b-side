@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { collectionIds, folderFilter, MAX_COLLECTION, shuffleInPlace } from '../src/library/collection.mjs'
+import { twinAlias, twinFolders } from '../src/library/index.mjs'
 
 const B = String.fromCharCode(92)
 const P = (...parts) => parts.join(B)
@@ -68,6 +69,17 @@ test('aliasOf: a OneDrive track kept instead of its synced copy belongs to the P
   assert.deepEqual(collectionIds({ tracks, pathOf, roots: ROOTS, folder: 'cloud', aliasOf, shuffle: false }).trackIds, ['e'])
   assert.deepEqual(collectionIds({ tracks, pathOf, roots: ROOTS, within: [P('C:', 'Music', 'Cloud')], aliasOf, shuffle: false }).trackIds, ['e'])
   assert.deepEqual(collectionIds({ tracks, pathOf, roots: ROOTS, folder: P('C:', 'Music', 'Cloud'), aliasOf, shuffle: false }).trackIds, ['e'])
+})
+
+test('twinAlias: the PC copy of a OneDrive track, only when the library does not hold that copy', () => {
+  const twins = twinFolders([{ id: 'ABC123!5', root: '\\\\b-side-onedrive\\ABC123!5\\', names: ['Music', 'Cloud'] }], [{ root: 'C:\\Users\\me\\OneDrive', cid: 'abc123' }])
+  assert.deepEqual(twins, [{ id: 'ABC123!5', root: '\\\\b-side-onedrive\\abc123!5\\', local: 'c:\\users\\me\\onedrive\\music\\cloud' }])
+  const held = new Set(['c:\\users\\me\\onedrive\\music\\cloud\\kept\\01.flac'])
+  const alias = twinAlias(twins, (key) => held.has(key))
+  assert.equal(alias('\\\\b-side-onedrive\\ABC123!5\\Ríos\\01.flac'), 'c:\\users\\me\\onedrive\\music\\cloud\\ríos\\01.flac')
+  assert.equal(alias('\\\\b-side-onedrive\\ABC123!5\\Kept\\01.flac'), null, 'both copies kept: no alias, no double play')
+  assert.equal(alias('\\\\b-side-onedrive\\OTHER!1\\x.flac'), null)
+  assert.equal(alias('C:\\Music\\x.flac'), null)
 })
 
 test('shuffleInPlace keeps every item', () => {
