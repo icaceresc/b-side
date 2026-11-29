@@ -117,7 +117,14 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
       copy (skill sync off, agentAccess false in local.b-side), disable the installed plugin while
       it runs, owner connects and picks "B-Side demo", check the 3 albums list and play (AIMP
       muted), then unload, re-enable the installed plugin (approval re-given), check one entry.
-- [ ] Independent review of the Dropbox adapter, then release it (README, guide x6, privacy page:
-      Dropbox no longer "in development") once the live test passes.
+- [x] Independent review of the Dropbox adapter (Codex `gpt-6.2-sol` high, read only, 7 rounds):
+      fixed in cf3933c (revoke after a restart, odd loopback requests, account root per sign-in, a
+      disconnect keeps another cloud's queue, honest browser page, Dropbox wording, only B-Side's
+      virtual roots), c64365e, 86dfff5, 2a71550, 20173c5 (sign-in lifecycle one at a time, grant
+      writes and removals under one lock with the session and grant checked inside, renewal bound to
+      its grant, Cancel answers the true state); last answer on 20173c5: no blocking or important
+      finding. 265 tests pass.
+- [ ] Release Dropbox (README, guide x6, privacy page: Dropbox no longer "in development",
+      CHANGELOG, review, CI, tag, catalog, owner's install) once the live test passes.
 - [ ] A provider adapter in src/cloud/ (only if cheap), then Dropbox, then Google Drive; tests;
       guide and README x6; independent review; release; owner's install updated.
