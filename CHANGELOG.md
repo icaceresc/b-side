@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (branch icaceresc/bside-clouds)
+
+### Added
+
+- **Your whole collection, shuffled.** The shuffle button beside the library's sections plays
+  everything in random order; the library menu (⋯) also shuffles one library or OneDrive folder.
+  Agents get `play_collection`: everything or one folder (a library folder, a OneDrive folder or
+  any folder inside one, by name), shuffled unless asked not to. A library over 5000 tracks plays
+  a random 5000.
+
 ## 2.5.2
 
 ### Changed

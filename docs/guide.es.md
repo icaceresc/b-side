@@ -339,7 +339,8 @@ el tema*, *baje el volumen* o te diga *qué suena*.
 
 El agente le manda a B-Side pedidos chicos en este PC: `now_playing`, `control` (reproducir, pausa,
 siguiente, anterior, detener, aleatorio, repetir), `set_volume`, `search_library`, `play` (un álbum, un
-artista, un tema, una lista de temas en tu orden o lo que mejor coincida con un nombre) y `enqueue`.
+artista, un tema, una lista de temas en tu orden o lo que mejor coincida con un nombre), `enqueue` y `play_collection` (toda tu colección o una carpeta,
+en aleatorio).
 B-Side solo responde en `127.0.0.1:47729`, rechaza páginas web y otros hosts, lee la biblioteca pero
 nunca cambia tus archivos, y no tiene herramientas para cuentas ni ajustes. Con **Agent DJ**
 desactivado se cierra. Las mismas herramientas se ofrecen por MCP (`contributes.mcpServers`) para

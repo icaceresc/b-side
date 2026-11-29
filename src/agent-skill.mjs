@@ -21,7 +21,7 @@ export function skillText(port = MCP_PORT) {
   const base = `http://127.0.0.1:${port}${DJ_PATH}`
   return `---
 name: ${SKILL_NAME}
-description: Play and control the person's own music library through the B-Side plugin for Orca (AIMP on Windows) - what is playing, play, pause, next, previous, volume, search their artists, albums and tracks, play an album, an artist, a track or a playlist you build, and queue tracks. Use when the person asks for music, a song, an album, a playlist, "what's playing", to pause or skip, or to change the volume.
+description: Play and control the person's own music library through the B-Side plugin for Orca (AIMP on Windows) - what is playing, play, pause, next, previous, volume, search their artists, albums and tracks, play an album, an artist, a track or a playlist you build, shuffle the whole collection or a folder, and queue tracks. Use when the person asks for music, a song, an album, a playlist, "shuffle everything", "what's playing", to pause or skip, or to change the volume.
 ---
 
 ${MARKER}
@@ -57,10 +57,12 @@ printf '%s' '{"query":"coast"}' | curl -s -X POST -H 'Content-Type: application/
 | \`search_library\` | \`{"query":"rio","limit":10}\` | artists, albums and tracks with their ids; accents and case do not matter |
 | \`play\` | one of \`{"albumId":"..."}\` (+ \`"trackId"\`), \`{"artistId":"..."}\`, \`{"trackIds":["...","..."]}\`, \`{"query":"...","kind":"album"}\` | replaces what plays |
 | \`enqueue\` | \`{"trackIds":[...],"mode":"next"}\` or \`{"albumId":"...","mode":"end"}\` | adds after the playing track or at the end |
+| \`play_collection\` | \`{}\`, \`{"folder":"Jazz"}\` or \`{"folder":"Jazz","shuffle":false}\` | plays everything, or one folder (a library or OneDrive folder, or any folder inside one, by name), shuffled unless \`shuffle\` is false |
 
 ## How to work
 
 - To make a playlist: \`search_library\` for the tracks you want, then \`play\` with their \`trackIds\` in order.
+- "Shuffle everything" or "play my Jazz folder": one \`play_collection\` call.
 - Prefer ids from \`search_library\` over \`query\` when the name is ambiguous; say what you chose.
 - Never raise the volume beyond what the person asked. Do not poll or loop: a request needs one call,
   or a search and then a play or enqueue.
@@ -73,7 +75,8 @@ const sha = (text) => createHash('sha256').update(text).digest('hex')
 // Every SKILL.md text a released B-Side wrote, by SHA-256: only those are B-Side's to replace or
 // remove. Add the hash of the old text whenever skillText() changes.
 export const PAST_SKILLS = new Set([
-  'd4e9ac1f857043bc24824d50ede3710b6c00495291e2bbaa27c5481a30cf7289' // 2.5.0
+  'd4e9ac1f857043bc24824d50ede3710b6c00495291e2bbaa27c5481a30cf7289', // 2.5.0
+  '9d3af0205073b91b54a6b0ee149e103ea959fb6606e50d0648736f293c08b8e0' // 2.5.1, 2.5.2
 ])
 const isOurs = (text, port) => text === skillText(port) || PAST_SKILLS.has(sha(text))
 

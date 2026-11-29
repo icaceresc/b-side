@@ -372,6 +372,29 @@ test('library handlers: scan in the background, cloud-only never read, names and
   )
 })
 
+test('library.collection: everything or one folder, shuffled or in order, ids only', async () => {
+  const cacheDir = await tempDir()
+  const settings = { get: async (k) => (k === 'libraryFolders' ? 'C:\\Lib' : undefined) }
+  const lib = createLibrary({ helper: fakeHelper(ENTRIES), settings, cacheDir, readTags: fakeTags([]) })
+  const h = lib.handlers
+  await h['library.status']()
+  await lib.idle()
+  const inOrder = (await h['library.tracks']({})).tracks.map((t) => t.id)
+  const all = await h['library.collection']({ shuffle: false })
+  assert.deepEqual(all, { trackIds: inOrder, total: 3, folder: null })
+  const shuffled = await h['library.collection']({})
+  assert.deepEqual([...shuffled.trackIds].sort(), [...inOrder].sort())
+  const tame = await h['library.collection']({ folder: 'tame impala', shuffle: false })
+  assert.equal(tame.total, 2)
+  assert.equal(tame.folder, 'tame impala')
+  assert.deepEqual((await h['library.collection']({ folder: 'Lib' })).total, 3, 'the library folder by its name')
+  assert.deepEqual((await h['library.collection']({ folder: 'debi tirar mas fotos' })).total, 1, 'accents and case ignored')
+  assert.ok(!/C:\\|Lib\\|\.flac/.test(JSON.stringify([all, tame])), 'no path in the answer')
+  await assert.rejects(h['library.collection']({ folder: 'Nowhere' }), (e) => e.code === 'not_found' && /Library folders: Lib/.test(e.message))
+  await assert.rejects(h['library.collection']({ folder: 5 }), (e) => e.code === 'invalid')
+  await assert.rejects(h['library.collection']({ shuffle: 'no' }), (e) => e.code === 'invalid')
+})
+
 test('library cache: a new worker answers from disk at once and a rescan reads only changed files', async () => {
   const cacheDir = await tempDir()
   const settings = { get: async () => 'C:\\Lib' }

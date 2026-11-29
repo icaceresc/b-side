@@ -20,15 +20,34 @@ Owner's choices (coordinator, 2026-11-28):
   days): say so in the README and the guide, and the panel shows a reconnect notice. The owner wants
   Google to verify what is needed.
 
+## Night pass (JP-BSIDE-NIGHT, 2026-11-29)
+
+Branch `icaceresc/bside-clouds` (from main at 2.5.2), pushed, not merged, not released. Research
+and design with sources: project/clouds-research.md. Routing: this Worker Claude Code
+`claude-sonnet-5-5`; Google research by a Codex worker (`gpt-6.2-sol`, high, read only), key claims
+re-checked at Google's pages by this Worker. No account was created, used or asked for.
+
 ## Steps
 
-- [ ] Google: research from Google's own sources what verification needs today (OAuth consent
-      screen, privacy policy, home page, verified domain; for restricted Drive scopes such as
-      `drive.readonly` the yearly security assessment, CASA, and its cost).
-- [ ] Google: check with real evidence whether `drive.file` plus Google Picker gives read access to a
-      chosen music folder's files and subfolders, and whether Picker works from Orca's panel (not a
-      common browser). If it reads a collection, it is the recommended path (no restricted scope).
-- [ ] Ask the coordinator for the owner's decisions and actions (app registrations, accounts, any
-      cost), with exact short steps.
+- [x] Google: research from Google's own sources what verification needs today: project/clouds-research.md
+      (scopes, 7-day Testing expiry, 100-user caps, branding with home page, privacy policy and a
+      Search Console verified domain, restricted-scope review and CASA; Google publishes no CASA price).
+- [x] Google: `drive.file` + Picker from the evidence available without an account: Orca's panel CSP
+      (`frame-src 'none'`, `script-src 'self'`, Orca commit 16552ad) and Google ("can no longer be
+      displayed within an embedded webview") rule out Picker in the panel; the native Picker in the
+      system browser with a loopback callback fits; Google documents `drive.file` grants per file
+      only, so folder contents are unproven.
+- [ ] Google: live test of a picked folder's contents with the owner's Google account (steps in
+      project/clouds-research.md, about 20 minutes, free), when the owner allows it.
+- [x] Dropbox: design (own app, Full Dropbox read scopes, PKCE with loopback, sealed refresh token in
+      `secrets:own`, provider adapter over src/cloud/, 4-hour temporary links): project/clouds-research.md.
+- [x] "My whole collection, shuffled": `library.collection` (src/library/collection.mjs),
+      `player.playCollection`, DJ tool `play_collection`, agent skill (old text hash in PAST_SKILLS),
+      panel shuffle button and per-folder items in the library menu, i18n x6, guide x6, CHANGELOG
+      (Unreleased); `node --test` 250 pass, 0 fail, 7 skipped; `orca plugin validate .` ok.
+- [ ] Shuffle: live check on AIMP (muted) and at 240 px; it replaces AIMP's playlist, so it waits for
+      the owner's OK. Then, if the owner says so, release it alone (it touches no cloud code).
+- [x] Ask the coordinator for the owner's decisions and actions (Dropbox account, Google test,
+      domain, shuffle release), with options.
 - [ ] A provider adapter in src/cloud/ (only if cheap), then Dropbox, then Google Drive; tests;
       guide and README x6; independent review; release; owner's install updated.

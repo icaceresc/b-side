@@ -341,7 +341,8 @@ ans Ende zu setzen*, *weiterzuspringen*, *leiser zu stellen* oder zu sagen, *was
 Der Agent schickt B-Side kleine Anfragen auf diesem PC: `now_playing`, `control` (abspielen, Pause,
 weiter, zurück, stopp, Zufall, Wiederholen), `set_volume`, `search_library`, `play` (ein Album, ein
 Künstler, ein Titel, eine Liste von Titeln in deiner Reihenfolge oder der beste Treffer für einen
-Namen) und `enqueue`. B-Side antwortet nur auf `127.0.0.1:47729`, lehnt Webseiten und andere Hosts
+Namen), `enqueue` und `play_collection` (deine ganze Sammlung oder einen Ordner daraus, zufällig
+gemischt). B-Side antwortet nur auf `127.0.0.1:47729`, lehnt Webseiten und andere Hosts
 ab, liest die Bibliothek, ändert aber nie deine Dateien, und hat kein Werkzeug für Konten oder
 Einstellungen. **Agent DJ** aus schließt ihn. Dieselben Werkzeuge gibt es über MCP
 (`contributes.mcpServers`), sobald Orca MCP-Server für Agenten einschaltet.

@@ -356,6 +356,26 @@ test('the worker hands the paths of the library to the helper', async () => {
   await assert.rejects(handlers['player.playAlbum']({ albumId: 'nope' }), (e) => e.code === 'invalid')
 })
 
+test('player.playCollection plays what library.collection picks, from its first track', async () => {
+  const fs = fakeFs()
+  const aimp = fakeAimp(fs)
+  const asked = []
+  const handlers = createHandlers({
+    aimp: { request: (cmd, args) => aimp.call(cmd, args) },
+    online: { get: () => ({ online: true }) },
+    library: {
+      ...emptyLibrary(),
+      handlers: { 'library.collection': async (input) => (asked.push(input), { trackIds: ['r2', 't1'], total: 9, folder: input.folder ?? null }) },
+      trackPaths: (ids) => ids.filter((id) => ALL.some((t) => t.id === id)).map((id) => ({ id, path: ALL.find((t) => t.id === id).path, cloudOnly: false }))
+    },
+    playback: { dir: DIR, fs, sleep: async () => {} }
+  })
+  assert.deepEqual(await handlers['player.playCollection']({ folder: 'Jazz' }), { playing: 2, total: 9, folder: 'Jazz', shuffled: true })
+  assert.deepEqual(asked, [{ folder: 'Jazz', shuffle: undefined }])
+  assert.deepEqual(aimp.s.list, paths('r2', 't1'))
+  assert.equal((await handlers['player.playCollection']({ shuffle: false })).shuffled, false)
+})
+
 test('starting inside a list turns shuffle off while it steps and puts mute and shuffle back', async () => {
   const { aimp, playback } = setup({ extra: { shuffle: true } })
   await playback.playAlbum({ albumId: 'a1', trackId: 't5' })

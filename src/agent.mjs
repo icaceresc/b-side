@@ -108,11 +108,23 @@ export const TOOLS = [
       additionalProperties: false
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+  },
+  {
+    name: 'play_collection',
+    title: 'Play the whole collection',
+    description:
+      'Plays the whole library, or one folder of it, shuffled (`shuffle` false keeps library order), replacing what AIMP plays. `folder` is a library folder\'s name, a connected OneDrive folder\'s name, or any folder inside one (an artist\'s, an album\'s), by name; leave it out for everything. A library over 5000 tracks plays a random 5000.',
+    inputSchema: {
+      type: 'object',
+      properties: { folder: { type: 'string', minLength: 1, maxLength: 400 }, shuffle: { type: 'boolean' } },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
   }
 ]
 
 const INSTRUCTIONS =
-  "B-Side plays the person's own music library in AIMP (Windows). Use now_playing to see what plays, search_library to find ids, then play or enqueue them. To make a playlist, search for tracks and pass their ids to play in order. Nothing here changes or deletes music files."
+  "B-Side plays the person's own music library in AIMP (Windows). Use now_playing to see what plays, search_library to find ids, then play or enqueue them. To make a playlist, search for tracks and pass their ids to play in order. play_collection plays everything, or one folder, shuffled. Nothing here changes or deletes music files."
 
 /**
  * The tools, over `handlers` (the worker's panel handlers). Each tool returns { text, data }.
@@ -261,7 +273,16 @@ export function createDj(handlers) {
     return { text: `Added ${ids.length} track${ids.length === 1 ? '' : 's'} ${mode === 'next' ? 'after the playing one' : 'to the end of the queue'}.`, data: { ok: true, added: ids.length } }
   }
 
-  const run = { now_playing: nowPlaying, control, set_volume: setVolume, search_library: search, play, enqueue }
+  async function playCollection({ folder, shuffle } = {}) {
+    if (folder !== undefined && (typeof folder !== 'string' || !folder.trim() || folder.length > 400)) throw codedError('invalid', 'folder is a folder name of 1 to 400 characters')
+    if (shuffle !== undefined && typeof shuffle !== 'boolean') throw codedError('invalid', 'shuffle is true or false')
+    const r = await ask('player.playCollection', { ...(folder !== undefined ? { folder } : {}), ...(shuffle !== undefined ? { shuffle } : {}) })
+    const where = r.folder ? `the folder ${r.folder}` : 'the whole collection'
+    const count = r.playing < r.total ? `${r.shuffled ? 'a random' : 'the first'} ${r.playing} of the ${r.total} tracks in ${where}` : `${r.playing} track${r.playing === 1 ? '' : 's'} from ${where}`
+    return { text: `Playing ${count}${r.shuffled ? ', shuffled' : ''}.`, data: { ok: true, playing: r.playing, total: r.total, folder: r.folder, shuffled: r.shuffled } }
+  }
+
+  const run = { now_playing: nowPlaying, control, set_volume: setVolume, search_library: search, play, enqueue, play_collection: playCollection }
   return {
     tools: TOOLS,
     async call(name, args) {

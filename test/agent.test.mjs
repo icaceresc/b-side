@@ -28,6 +28,11 @@ function fakeHandlers() {
       'player.playAlbum': async (i) => record('player.playAlbum')(i),
       'player.playTracks': async (i) => record('player.playTracks')(i),
       'player.enqueue': async (i) => record('player.enqueue')(i),
+      'player.playCollection': async (i) => {
+        calls.push(['player.playCollection', i])
+        if (i.folder === 'Nowhere') throw Object.assign(new Error('No folder of the library is called "Nowhere"'), { code: 'not_found' })
+        return i.folder ? { playing: 2, total: 2, folder: i.folder, shuffled: i.shuffle !== false } : { playing: 5000, total: 7200, folder: null, shuffled: i.shuffle !== false }
+      },
       'library.search': async ({ q }) => (/coast/i.test(q) ? { artists: [{ id: 'a1', name: 'Halcyon Tapedeck', albums: 2 }], albums: [albums.l2, albums.l1], tracks: [{ ...tracks.l1[0], album: 'Chrome Coastline' }] } : { artists: [], albums: [], tracks: [] }),
       'library.album': async ({ id }) => ({ album: albums[id], tracks: tracks[id] }),
       'library.artist': async ({ id }) => ({ artist: { id, name: 'Halcyon Tapedeck' }, albums: [albums.l1, albums.l2] })
@@ -45,7 +50,7 @@ test('initialize, tools/list and unknown methods follow MCP', async () => {
   assert.equal(init.result.serverInfo.name, 'b-side')
   assert.equal((await answer(dj, rpc('initialize', { protocolVersion: '1999-01-01' }))).result.protocolVersion, '2025-06-18')
   const list = await answer(dj, rpc('tools/list'))
-  assert.deepEqual(list.result.tools.map((t) => t.name), ['now_playing', 'control', 'set_volume', 'search_library', 'play', 'enqueue'])
+  assert.deepEqual(list.result.tools.map((t) => t.name), ['now_playing', 'control', 'set_volume', 'search_library', 'play', 'enqueue', 'play_collection'])
   for (const t of TOOLS) assert.equal(t.inputSchema.type, 'object')
   assert.equal(await answer(dj, { jsonrpc: '2.0', method: 'notifications/initialized' }), null, 'a notification gets no answer')
   assert.equal((await answer(dj, rpc('resources/list'))).error.code, -32601)
@@ -253,4 +258,19 @@ test('the agent skill never writes through a junction or link', async () => {
   await symlink(elsewhere, join(home2, '.agents', 'skills'), 'junction')
   assert.deepEqual(await syncSkill(true, { home: home2, port: 4711 }), [])
   assert.deepEqual(await readdir(elsewhere), [])
+})
+
+test('play_collection: everything or a folder, shuffled unless asked not to', async () => {
+  const f = fakeHandlers()
+  const dj = createDj(f.handlers)
+  const all = await dj.call('play_collection', {})
+  assert.equal(all.text, 'Playing a random 5000 of the 7200 tracks in the whole collection, shuffled.')
+  assert.deepEqual(f.calls.at(-1), ['player.playCollection', {}])
+  const jazz = await dj.call('play_collection', { folder: 'Jazz', shuffle: false })
+  assert.equal(jazz.text, 'Playing 2 tracks from the folder Jazz.')
+  assert.deepEqual(f.calls.at(-1), ['player.playCollection', { folder: 'Jazz', shuffle: false }])
+  assert.deepEqual(jazz.data, { ok: true, playing: 2, total: 2, folder: 'Jazz', shuffled: false })
+  await assert.rejects(dj.call('play_collection', { folder: '  ' }), { code: 'invalid' })
+  await assert.rejects(dj.call('play_collection', { shuffle: 'yes' }), { code: 'invalid' })
+  await assert.rejects(dj.call('play_collection', { folder: 'Nowhere' }), { code: 'not_found' })
 })

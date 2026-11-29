@@ -219,7 +219,7 @@ B-Side 从不碰音频本身：解码和播放都由 AIMP 完成。安装脚本�
 1. **设置 › Plugins › B-Side › Agent skill**：打开。B-Side 会把 `b-side` 技能写入 `~/.claude/skills` 和 `~/.agents/skills`（仅在这些文件夹存在时）；关闭后会删除。
 2. 开启一个新的智能体会话并提出请求。
 
-智能体在这台电脑上向 B-Side 发送小请求：`now_playing`、`control`（播放、暂停、下一首、上一首、停止、随机、重复）、`set_volume`、`search_library`、`play`（一张专辑、一位艺人、一首歌、按你顺序的歌曲列表，或与名称最匹配的结果）和 `enqueue`。B-Side 只在 `127.0.0.1:47729` 上应答，拒绝网页和其他主机，只读取音乐库、从不改动你的文件，也没有任何账号或设置相关的工具。关闭 **Agent DJ** 即可关停。同样的工具也通过 MCP（`contributes.mcpServers`）提供，供 Orca 为智能体开启 MCP 服务器时使用。
+智能体在这台电脑上向 B-Side 发送小请求：`now_playing`、`control`（播放、暂停、下一首、上一首、停止、随机、重复）、`set_volume`、`search_library`、`play`（一张专辑、一位艺人、一首歌、按你顺序的歌曲列表，或与名称最匹配的结果）、`enqueue` 和 `play_collection`（随机播放整个收藏或其中一个文件夹）。B-Side 只在 `127.0.0.1:47729` 上应答，拒绝网页和其他主机，只读取音乐库、从不改动你的文件，也没有任何账号或设置相关的工具。关闭 **Agent DJ** 即可关停。同样的工具也通过 MCP（`contributes.mcpServers`）提供，供 Orca 为智能体开启 MCP 服务器时使用。
 
 不用技能，直接在终端里：
 

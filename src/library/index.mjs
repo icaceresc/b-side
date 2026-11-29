@@ -5,9 +5,10 @@
 import { execFile } from 'node:child_process'
 import { readdir, stat } from 'node:fs/promises'
 import { win32 } from 'node:path'
-import { isVirtualPath } from '../cloud/library.mjs'
+import { isVirtualPath, VIRTUAL_ROOT } from '../cloud/library.mjs'
 import { localPath } from '../lyrics.mjs'
 import { defaultCacheDir, loadIndex, saveIndex } from './cache.mjs'
+import { collectionIds } from './collection.mjs'
 import { createImageStore, SIZES } from './images.mjs'
 import { buildModel, pathKey } from './model.mjs'
 import { folderName, isCloudOnly, listFolder, parseFolders } from './scan.mjs'
@@ -456,6 +457,20 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
       const from = intArg(offset, 0, 0, model.tracks.length)
       const n = intArg(limit, 500, 1, MAX_TRACKS_PAGE)
       return { tracks: model.tracks.slice(from, from + n).map(withAlbum), total: model.tracks.length }
+    },
+
+    // The whole collection, or one folder of it (a library folder, a connected OneDrive folder, or
+    // any folder inside one, by name or full path), shuffled unless `shuffle` is false: the track
+    // ids for player.playTracks. Paths stay here; the folder's name comes back for the answer.
+    'library.collection': async ({ folder, shuffle, limit } = {}) => {
+      await touch()
+      if (folder !== undefined && folder !== null && (typeof folder !== 'string' || folder.length > 400)) throw invalid('library.collection folder is a name or a path of at most 400 characters')
+      if (shuffle !== undefined && typeof shuffle !== 'boolean') throw invalid('library.collection shuffle is true or false')
+      const roots = [...indexFolders.map((path) => ({ path, name: folderName(path) })), ...(cloud?.status().folders ?? []).map((f) => ({ path: `${VIRTUAL_ROOT}${f.id}\\`, name: f.name }))]
+      const r = collectionIds({ tracks: model.tracks, pathOf: (id) => model.paths.get(id), roots, folder: folder ?? undefined, shuffle: shuffle !== false, limit: intArg(limit, undefined, 1, Number.MAX_SAFE_INTEGER) })
+      if (!r) throw Object.assign(new Error(`No folder of the library is called "${folder}". Library folders: ${roots.map((x) => x.name).join(', ') || 'none'}`), { code: 'not_found' })
+      if (!r.total) throw Object.assign(new Error(folder ? `The folder "${folder}" has no tracks in the library` : 'The library has no tracks yet'), { code: 'not_found' })
+      return { ...r, folder: folder ? String(folder).trim() : null }
     },
 
     'library.search': async ({ q, limit } = {}) => {

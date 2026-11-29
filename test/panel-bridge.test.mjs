@@ -69,7 +69,7 @@ test('a play request names a track only when there is one', () => {
 test('the panel asks only for handlers of the shared contract', () => {
   const CONTRACT = new Set([
     'player.state', 'player.command', 'player.art', 'player.lyrics', 'player.artist', 'aimp.open',
-    'player.playAlbum', 'player.playTracks', 'player.enqueue',
+    'player.playAlbum', 'player.playTracks', 'player.enqueue', 'player.playCollection',
     'library.status', 'library.rescan', 'library.artists', 'library.albums', 'library.album', 'library.artist',
     'library.genres', 'library.tracks', 'library.search', 'library.image', 'library.suggestFolders', 'library.setFolders',
     'onedrive.status', 'onedrive.connect', 'onedrive.cancel', 'onedrive.disconnect', 'onedrive.browse', 'onedrive.setFolders', 'onedrive.sync'

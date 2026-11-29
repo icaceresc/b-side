@@ -326,7 +326,8 @@ down* or *what's playing?*
 
 The agent sends B-Side small requests on this PC: `now_playing`, `control` (play, pause, next,
 previous, stop, shuffle, repeat), `set_volume`, `search_library`, `play` (an album, an artist, a track,
-a list of tracks in your order, or the best match for a name) and `enqueue`. B-Side answers only on
+a list of tracks in your order, or the best match for a name), `enqueue` and `play_collection` (your whole collection or one folder of it,
+shuffled). B-Side answers only on
 `127.0.0.1:47729`, refuses web pages and other hosts, reads the library but never changes your files,
 and has no tool for accounts or settings. **Agent DJ** off closes it. The same tools are offered over
 MCP (`contributes.mcpServers`) for when Orca turns on MCP servers for agents.
