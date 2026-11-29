@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>B-Side privacy policy</title>
-<meta name="description" content="What B-Side reads, keeps and sends: it only reads your music, keeps its data on your PC, talks only to GitHub and the services you connect, and has no telemetry.">
+<meta name="description" content="What B-Side reads, keeps and sends: it only reads your music, keeps its data on your PC, talks to GitHub, to the services you connect and, while a cloud track plays, checks the connection with Microsoft; no telemetry.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="alternate" hreflang="es" href="es/privacy.html">
@@ -24,13 +24,13 @@
   <h2>What B-Side reads</h2>
   <ul>
     <li>The music folders you choose, read only: the file list, and the tags, covers, lyrics and pictures of the files on your PC. Files that are only in the cloud (OneDrive Files On-Demand) are listed by name and not opened.</li>
-    <li>What AIMP reports about the track it plays (title, artist, album, format, cover).</li>
-    <li>If you connect a cloud service (see below): the names of your folders while you choose which ones to add (and the names of the folders above them), then the contents of the chosen folders, read only.</li>
+    <li>What AIMP reports about the track it plays (title, artist, album, format, cover), and, for that track, its lyrics file and the artist picture in its folder and the folder above, even outside your library folders.</li>
+    <li>If you connect a cloud service (see below): the names of your folders and of the files in them while you browse to choose which ones to add (and the names of the folders above the chosen ones), then the contents of the chosen folders, read only.</li>
   </ul>
 
   <h2>What B-Side keeps, and where</h2>
   <ul>
-    <li>Only on your PC, in <code>%LOCALAPPDATA%\B-Side</code>: the library index (names, tags and folder or file ids, also of your connected cloud folders), thumbnails, the covers, artist pictures and lyrics it downloaded from a connected cloud, the play queue (track ids), and its helper program. Its settings are in Orca.</li>
+    <li>Only on your PC, in <code>%LOCALAPPDATA%\B-Side</code>: the library index (names, tags and folder or file ids, also of your connected cloud folders), thumbnails, the covers, artist pictures and lyrics it downloaded from a connected cloud, the play queue (the lists of tracks it hands AIMP: file paths, or for cloud tracks their ids, names and short-lived links), and its helper program. Its settings are in Orca.</li>
     <li>A cloud sign-in, if you connect one, is stored encrypted in Orca's secret storage, sealed with a key kept on your PC. Access tokens live only in memory.</li>
     <li>AIMP saves in its own playlists the addresses of the cloud tracks it played; those links stop working within hours.</li>
     <li>If you turn on <b>Agent skill</b> (off by default), B-Side writes a <code>SKILL.md</code> file that teaches AI agents how to use its DJ, in <code>~/.claude/skills/b-side</code> and <code>~/.agents/skills/b-side</code>, and removes it when you turn the setting off.</li>
@@ -39,9 +39,9 @@
 
   <h2>What goes over the network</h2>
   <ul>
-    <li><b>GitHub.</b> Once per version, B-Side downloads its own small helper program from <code>github.com/icaceresc/b-side/releases</code> (GitHub serves it from its download servers), checks it by SHA-256, and sends nothing but that request. After a failed download it tries again on later starts. You can turn this off in B-Side's settings (<b>Native helper</b>).</li>
+    <li><b>GitHub.</b> Once per version, B-Side downloads its own small helper program from <code>github.com/icaceresc/b-side/releases</code> (GitHub serves it from its download servers), checks it by SHA-256, and sends nothing but that request. After a failed download it tries again on a later start, waiting 10 minutes, then 1 hour, 6 hours and a day. You can turn this off in B-Side's settings (<b>Native helper</b>).</li>
     <li><b>The services you connect.</b> Only if you connect one, B-Side talks to it directly from your PC: to sign in on the service's own page, to list your folders and the chosen folders' contents, to read small covers, lyrics and the first bytes of each track (its tags), and so AIMP can stream the track you play.</li>
-    <li><b>A connection check.</b> While a track streamed from the cloud plays (from B-Side or from AIMP's own cloud feature), B-Side opens and closes a connection to <code>graph.microsoft.com</code> every 30 seconds to know whether you are online, sending nothing.</li>
+    <li><b>A connection check.</b> While a track streamed from the cloud plays (from B-Side or from AIMP's own cloud feature), B-Side opens and closes a connection to <code>graph.microsoft.com</code> (port 443) every 30 seconds (every 5 seconds after a failed check) to know whether you are online, sending nothing.</li>
     <li><b>The DJ for AI agents</b> is on by default (setting <b>Agent DJ</b>). It listens only on <code>127.0.0.1</code>, so only programs on your own PC can use it, not other computers or web pages. Any program on your PC can ask it, without asking you each time: what is playing, the names and ids of artists, albums, tracks and folders, and to play, pause, skip, change the volume and queue. It never hands out files, accounts or settings. If you ask an AI agent you run (such as Claude or Codex) to use it, that agent receives those answers, and what it does with them is up to the agent and its provider's terms. Turn <b>Agent DJ</b> off to close it.</li>
     <li>No telemetry, analytics, crash reports or advertising. Nothing goes to the B-Side project.</li>
   </ul>
@@ -61,7 +61,7 @@
   <ul>
     <li><b>Disconnect</b> in B-Side signs out and deletes from your PC the sign-in and what B-Side keeps for that service.</li>
     <li>You can also remove B-Side's access from your account: Microsoft at <code>account.live.com/consent/Manage</code>, Google at <code>myaccount.google.com/permissions</code>, Dropbox at <code>dropbox.com/account/connected_apps</code>.</li>
-    <li>Uninstalling B-Side and deleting <code>%LOCALAPPDATA%\B-Side</code> removes everything it kept on your PC.</li>
+    <li>Turning <b>Agent skill</b> off removes its skill files; then uninstalling B-Side and deleting <code>%LOCALAPPDATA%\B-Side</code> removes everything else it kept on your PC.</li>
   </ul>
 
   <h2>Contact</h2>

@@ -57,10 +57,13 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
       relaying, so the Worker ran it through `orca plugin dev request`, AIMP muted): whole collection
       (642) and one folder (24) start on a random track and Next moves across artists; AIMP put back
       (paused, unmuted, volume 64, its shuffle on), dev copy unloaded, its data restored.
-- [ ] Shuffle bug found live: with the whole collection (641 tracks appended through one .m3u8),
-      Next pressed about 3 s after the request returned left AIMP stopped with no track, and Play did
-      not start it; 25 s later the same works. Fix before 2.6.0 (wait until AIMP has taken the list,
-      or a smaller first chunk), then test again live, then the panel at 240 px with the owner.
+- [x] Shuffle with sound (owner present, coordinator relayed "unmute"): AIMP API and the DJ agree:
+      playing, random first track (Queen, Brighton Rock), position advancing, Next across artists;
+      AIMP left paused, unmuted, volume 64; dev copy unloaded; skill restored.
+- [ ] Shuffle bug seen once live: with the whole collection (641 tracks appended through one
+      .m3u8), Next about 3 s after the request returned left AIMP stopped with no track, and Play did
+      not start it; a second try with Next at 2 s worked. Reproduce and fix before 2.6.0 (wait until
+      AIMP has taken the list, or a smaller first chunk), then the panel at 240 px with the owner.
 - [ ] Dev copies and the owner's install: a dev copy with Agent skill off removed the installed
       plugin's skill files (their hash is in PAST_SKILLS) and both compete for 127.0.0.1:47729;
       restored by restarting the installed plugin. Before 2.6.0 decide whether `syncSkill(off)`

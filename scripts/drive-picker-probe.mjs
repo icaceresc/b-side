@@ -78,7 +78,14 @@ async function look(id, depth = 0) {
   if (f.mimeType !== FOLDER) {
     // The first 16 bytes only (a FLAC starts with "fLaC"): proof of reading without downloading the track.
     const r = await get(`/files/${encodeURIComponent(id)}?alt=media`, { Range: 'bytes=0-15' })
-    const bytes = r.ok ? Buffer.from(await r.arrayBuffer()).subarray(0, 16) : null
+    // Bounded even if the server ignores Range: read the first chunk only, then cancel the body.
+    let bytes = null
+    if (r.ok && r.body) {
+      const reader = r.body.getReader()
+      const { value } = await reader.read()
+      await reader.cancel().catch(() => {})
+      bytes = Buffer.from(value ?? []).subarray(0, 16)
+    } else await r.body?.cancel().catch(() => {})
     return console.log(`${pad}- ${f.name}: isAppAuthorized=${f.isAppAuthorized}, read first bytes: HTTP ${r.status}${bytes ? ` (${bytes.length} bytes, starts "${bytes.subarray(0, 4).toString('latin1')}")` : ''}`)
   }
   console.log(`${pad}+ ${f.name}/ (folder): isAppAuthorized=${f.isAppAuthorized}`)
