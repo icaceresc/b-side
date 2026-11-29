@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidad de B-Side</title>
-<meta name="description" content="Qué lee, guarda y envía B-Side: solo lectura, nada sale de tu PC salvo hacia los servicios que conectes, sin telemetría.">
+<meta name="description" content="Qué lee, guarda y envía B-Side: solo lee tu música, guarda sus datos en tu PC, habla solo con GitHub y con los servicios que conectes, y no tiene telemetría.">
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" hreflang="en" href="../privacy.html">
@@ -19,46 +19,49 @@
   <h1>Política de privacidad</h1>
   <p class="meta">Vigente desde el 29 de noviembre de 2026. Los cambios se publican aquí y en el historial del proyecto en GitHub. Si esta traducción y la <a href="../privacy.html">versión en inglés</a> difieren, vale la inglesa.</p>
 
-  <p>B-Side es un plugin gratuito y de código abierto para el editor Orca en Windows que reproduce tu propia colección de música con AIMP. Funciona por completo en tu PC. El proyecto B-Side no tiene servidores, ni cuentas, ni forma de recibir tus datos: nunca recopila, vende ni comparte nada sobre ti.</p>
+  <p>B-Side es un plugin gratuito y de código abierto para el editor Orca en Windows que reproduce tu propia colección de música con AIMP. Funciona en tu PC. El proyecto B-Side no tiene servidores ni cuentas, y no recibe nada de ti: no recopila, vende ni comparte nada sobre ti.</p>
 
   <h2>Qué lee B-Side</h2>
   <ul>
-    <li>Las carpetas de música que elijas, en solo lectura: la lista de archivos y las etiquetas, portadas, letras e imágenes de los archivos que están en tu PC. Los archivos que solo están en la nube no se abren.</li>
+    <li>Las carpetas de música que elijas, en solo lectura: la lista de archivos y las etiquetas, portadas, letras e imágenes de los archivos que están en tu PC. Los archivos que solo están en la nube (OneDrive a petición) se listan por nombre y no se abren.</li>
     <li>Lo que AIMP informa del tema que suena (título, artista, álbum, formato, portada).</li>
-    <li>Si conectas un servicio en la nube (ver abajo), las carpetas que elijas allí, en solo lectura.</li>
+    <li>Si conectas un servicio en la nube (ver abajo): los nombres de tus carpetas mientras eliges cuáles agregar (y los de las carpetas que las contienen), y después el contenido de las carpetas elegidas, en solo lectura.</li>
   </ul>
 
   <h2>Qué guarda B-Side y dónde</h2>
   <ul>
-    <li>Solo en tu PC: el índice de la biblioteca, miniaturas y la cola de reproducción en <code>%LOCALAPPDATA%\B-Side</code>, y sus ajustes en Orca.</li>
+    <li>Solo en tu PC, en <code>%LOCALAPPDATA%\B-Side</code>: el índice de la biblioteca (nombres, etiquetas e identificadores de carpetas y archivos, también de tus carpetas en la nube conectadas), miniaturas, las portadas, fotos de artista y letras que descargó de una nube conectada, la cola de reproducción (identificadores de temas) y su programa ayudante. Sus ajustes están en Orca.</li>
     <li>El inicio de sesión de un servicio en la nube, si conectas uno, se guarda cifrado en el almacén de secretos de Orca, sellado con una clave que queda en tu PC. Los tokens de acceso viven solo en memoria.</li>
+    <li>AIMP guarda en sus propias listas las direcciones de los temas de la nube que reprodujo; esos enlaces dejan de funcionar en pocas horas.</li>
+    <li>Si activas <b>Agent skill</b> (apagado por defecto), B-Side escribe un archivo <code>SKILL.md</code> que enseña a los agentes de IA a usar su DJ, en <code>~/.claude/skills/b-side</code> y <code>~/.agents/skills/b-side</code>, y lo borra cuando apagas el ajuste.</li>
     <li>Nunca escribe, mueve ni borra tus archivos de música, ni en tu PC ni en tu nube.</li>
   </ul>
 
   <h2>Qué viaja por la red</h2>
   <ul>
-    <li>Una vez por versión, B-Side descarga desde GitHub su propio programa ayudante (<code>github.com/icaceresc/b-side/releases</code>), lo verifica por SHA-256 y no envía nada más. Se puede desactivar en los ajustes de B-Side.</li>
-    <li>Solo si conectas un servicio en la nube, B-Side habla directamente con ese servicio desde tu PC: para iniciar sesión en la página del propio servicio, listar las carpetas que elegiste, leer portadas, letras y los primeros bytes de cada tema (sus etiquetas), y para que AIMP reproduzca en streaming el tema que pones. Mientras suena un tema de la nube, además comprueba la conexión abriendo una conexión hacia el servicio, sin enviar nada.</li>
-    <li>El DJ para agentes de IA escucha solo en <code>127.0.0.1</code> (tu propia PC) y no se puede alcanzar desde otras computadoras ni desde páginas web. Si le pides a un agente de IA que tú usas (como Claude o Codex) que lo use, ese agente recibe lo que pide: qué suena y nombres de artistas, álbumes y temas, nunca los archivos. Lo que el agente haga con eso depende del agente y de los términos de su proveedor. El ajuste <b>Agent DJ</b> apagado lo cierra.</li>
-    <li>Sin telemetría, analítica, informes de errores ni publicidad. Nada va al proyecto B-Side ni a nadie más.</li>
+    <li><b>GitHub.</b> Una vez por versión, B-Side descarga su propio programa ayudante desde <code>github.com/icaceresc/b-side/releases</code> (GitHub lo sirve desde sus servidores de descarga), lo verifica por SHA-256 y no envía nada más que ese pedido. Si la descarga falla, lo vuelve a intentar en inicios posteriores. Se puede apagar en los ajustes de B-Side (<b>Native helper</b>).</li>
+    <li><b>Los servicios que conectes.</b> Solo si conectas uno, B-Side habla directamente con él desde tu PC: para iniciar sesión en la página del propio servicio, listar tus carpetas y el contenido de las elegidas, leer portadas, letras y los primeros bytes de cada tema (sus etiquetas), y para que AIMP reproduzca en streaming el tema que pones.</li>
+    <li><b>Una comprobación de conexión.</b> Mientras suena un tema en streaming desde la nube (desde B-Side o desde la función de nube del propio AIMP), B-Side abre y cierra una conexión hacia <code>graph.microsoft.com</code> cada 30 segundos para saber si hay internet, sin enviar nada.</li>
+    <li><b>El DJ para agentes de IA</b> está encendido por defecto (ajuste <b>Agent DJ</b>). Escucha solo en <code>127.0.0.1</code>: solo los programas de tu propia PC pueden usarlo, no otras computadoras ni páginas web. Cualquier programa de tu PC puede pedirle, sin preguntarte cada vez: qué suena, los nombres e identificadores de artistas, álbumes, temas y carpetas, y reproducir, pausar, saltar, cambiar el volumen y encolar. Nunca entrega archivos, cuentas ni ajustes. Si le pides a un agente de IA que tú usas (como Claude o Codex) que lo use, ese agente recibe esas respuestas, y lo que haga con ellas depende del agente y de los términos de su proveedor. Apaga <b>Agent DJ</b> para cerrarlo.</li>
+    <li>Sin telemetría, analítica, informes de errores ni publicidad. Nada va al proyecto B-Side.</li>
   </ul>
 
   <h2>Servicios en la nube</h2>
   <ul>
-    <li><b>Microsoft OneDrive</b> (disponible): permisos <i>Files.Read</i> y <i>offline_access</i>.</li>
-    <li><b>Dropbox</b> (en desarrollo): permisos de solo lectura para listar y leer tus archivos.</li>
-    <li><b>Google Drive</b> (en desarrollo): acceso de solo lectura a los archivos o carpetas que elijas.</li>
+    <li><b>Microsoft OneDrive</b> (disponible): permisos <i>Files.Read</i> (leer tus archivos) y <i>offline_access</i> (mantener ese acceso sin iniciar sesión cada hora).</li>
+    <li><b>Dropbox</b> (en desarrollo): permisos de solo lectura para listar y leer archivos.</li>
+    <li><b>Google Drive</b> (en desarrollo): el permiso de Drive más acotado de Google, que cubre solo los archivos y carpetas que elijas. Ese permiso también permitiría cambiar esos elementos; B-Side solo los lee.</li>
   </ul>
-  <p>Para todos: B-Side usa el acceso solo para mostrar y reproducir tu música en tu PC. Nunca escribe, mueve, borra ni comparte nada en tu nube, y ninguna persona lee tus datos.</p>
+  <p>Para todos los servicios, B-Side usa el acceso solo para mostrar y reproducir tu música. Nunca escribe, mueve, borra ni comparte nada en tu nube, y nadie del proyecto B-Side puede ver tus datos.</p>
 
   <h2>Datos de usuario de Google</h2>
-  <p>El uso que B-Side haga de la información recibida de las API de Google, y su transferencia a cualquier otra app, se ajustará a la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de Uso limitado. Los datos de Google Drive se quedan en tu PC y se usan solo para listar y reproducir tu música; B-Side no los usa para publicidad, no los vende, no los transfiere a nadie ni los usa para entrenar modelos de IA. La única excepción es la que inicias tú: un agente de IA al que le pidas usar el DJ ve los nombres que pide, como se explica arriba.</p>
+  <p>El uso que B-Side haga de la información recibida de las API de Google, y su transferencia a cualquier otra app, se ajustará a la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de Uso limitado. B-Side usa los datos de Google Drive solo para listar y reproducir tu música en tu PC; no los envía al proyecto B-Side ni a ningún servidor propio, y no los usa para publicidad, no los vende ni los usa para entrenar modelos de IA.</p>
 
   <h2>Tu control</h2>
   <ul>
-    <li><b>Desconectar</b> en B-Side cierra la sesión y borra de tu PC todo lo que B-Side guarda para ese servicio.</li>
+    <li><b>Desconectar</b> en B-Side cierra la sesión y borra de tu PC el inicio de sesión y lo que B-Side guarda para ese servicio.</li>
     <li>También puedes quitarle el acceso a B-Side desde tu cuenta: Microsoft en <code>account.live.com/consent/Manage</code>, Google en <code>myaccount.google.com/permissions</code>, Dropbox en <code>dropbox.com/account/connected_apps</code>.</li>
-    <li>Desinstalar B-Side y borrar <code>%LOCALAPPDATA%\B-Side</code> elimina todo lo que guardó.</li>
+    <li>Desinstalar B-Side y borrar <code>%LOCALAPPDATA%\B-Side</code> elimina todo lo que guardó en tu PC.</li>
   </ul>
 
   <h2>Contacto</h2>

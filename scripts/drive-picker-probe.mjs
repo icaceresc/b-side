@@ -37,11 +37,12 @@ const state = b64url(randomBytes(16))
 const got = await new Promise((resolve, reject) => {
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1')
-    if (url.pathname !== '/callback') return res.writeHead(404).end()
+    // Only Google's answer to this request ends the wait: anything else (a favicon, a stale tab) is refused.
+    if (url.pathname !== '/callback' || url.searchParams.get('state') !== state) return res.writeHead(404).end()
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('B-Side probe: you can close this tab and go back to the terminal.')
     server.close()
-    if (url.searchParams.get('state') !== state) return reject(new Error('state mismatch'))
     if (url.searchParams.get('error')) return reject(new Error('Google answered: ' + url.searchParams.get('error')))
+    if (!url.searchParams.get('code')) return reject(new Error('Google sent no code'))
     resolve({ code: url.searchParams.get('code'), picked: (url.searchParams.get('picked_file_ids') || '').split(',').filter(Boolean), redirect: server.redirect })
   })
   server.listen(0, '127.0.0.1', () => {
@@ -66,7 +67,7 @@ if (!tokenRes.ok) {
 }
 const { access_token: token, refresh_token: refresh } = await tokenRes.json()
 console.log(`Exchanged without a secret: ${secret ? 'no (secret given)' : 'YES'}; refresh token: ${refresh ? 'yes' : 'no'}`)
-const get = (path) => fetch(DRIVE + path, { headers: { Authorization: `Bearer ${token}` } })
+const get = (path, headers = {}) => fetch(DRIVE + path, { headers: { Authorization: `Bearer ${token}`, ...headers } })
 
 // 3. What the grant reaches.
 async function look(id, depth = 0) {
@@ -75,8 +76,10 @@ async function look(id, depth = 0) {
   if (!meta.ok) return console.log(`${pad}- ${id}: metadata HTTP ${meta.status}`)
   const f = await meta.json()
   if (f.mimeType !== FOLDER) {
-    const head = await get(`/files/${encodeURIComponent(id)}?alt=media`).then((r) => r.status === 200 || r.status === 206 ? (r.body?.cancel(), r.status) : r.status)
-    return console.log(`${pad}- ${f.name}: isAppAuthorized=${f.isAppAuthorized}, read bytes: HTTP ${head}`)
+    // The first 16 bytes only (a FLAC starts with "fLaC"): proof of reading without downloading the track.
+    const r = await get(`/files/${encodeURIComponent(id)}?alt=media`, { Range: 'bytes=0-15' })
+    const bytes = r.ok ? Buffer.from(await r.arrayBuffer()).subarray(0, 16) : null
+    return console.log(`${pad}- ${f.name}: isAppAuthorized=${f.isAppAuthorized}, read first bytes: HTTP ${r.status}${bytes ? ` (${bytes.length} bytes, starts "${bytes.subarray(0, 4).toString('latin1')}")` : ''}`)
   }
   console.log(`${pad}+ ${f.name}/ (folder): isAppAuthorized=${f.isAppAuthorized}`)
   const list = await get(`/files?q=${encodeURIComponent(`'${id}' in parents and trashed = false`)}&fields=files(id,name,mimeType)&pageSize=100`)
@@ -89,12 +92,15 @@ const round = async (n) => {
   console.log(`\n--- Look ${n} ---`)
   for (const id of got.picked) await look(id)
 }
-await round(1)
-const again = Math.max(10, Math.min(1800, Number(process.argv[3]) || 180))
-console.log(`\nNow add a new track to the folder (or a subfolder) in Drive: looking again in ${again} s.`)
-await new Promise((r) => setTimeout(r, again * 1000))
-await round(2)
-
-// 4. Leave nothing behind.
-const revoke = await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: refresh || token }) })
-console.log(`\nGrant revoked: HTTP ${revoke.status}. Also check myaccount.google.com/permissions.`)
+try {
+  await round(1)
+  const again = Math.max(10, Math.min(1800, Number(process.argv[3]) || 180))
+  console.log(`\nNow add a new track to the folder (or a subfolder) in Drive: looking again in ${again} s.`)
+  await new Promise((r) => setTimeout(r, again * 1000))
+  await round(2)
+} finally {
+  // 4. Leave nothing behind, whatever happened above.
+  const revoke = await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: refresh || token }) }).catch(() => null)
+  if (revoke?.ok) console.log('\nGrant revoked (HTTP 200). You can confirm at myaccount.google.com/permissions.')
+  else console.log(`\nCOULD NOT REVOKE (${revoke ? 'HTTP ' + revoke.status : 'no answer'}): remove "B-Side test" at myaccount.google.com/permissions now.`)
+}

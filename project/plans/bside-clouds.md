@@ -53,11 +53,31 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
       OneDrive virtual path does not include PC-kept copies (agents never see those paths);
       generated menu labels could equal a literal folder name; Graph retries can outlast the panel's
       120 s wait (requests run in order, so nothing plays out of order).
-- [ ] Shuffle: live check on AIMP (muted) and at 240 px; it replaces AIMP's playlist, so it waits for
-      the owner's OK. Then, if the owner says so, release it alone (it touches no cloud code).
+- [x] Shuffle: live check on the owner's AIMP (owner's OK 2026-11-29; coordinator stopped before
+      relaying, so the Worker ran it through `orca plugin dev request`, AIMP muted): whole collection
+      (642) and one folder (24) start on a random track and Next moves across artists; AIMP put back
+      (paused, unmuted, volume 64, its shuffle on), dev copy unloaded, its data restored.
+- [ ] Shuffle bug found live: with the whole collection (641 tracks appended through one .m3u8),
+      Next pressed about 3 s after the request returned left AIMP stopped with no track, and Play did
+      not start it; 25 s later the same works. Fix before 2.6.0 (wait until AIMP has taken the list,
+      or a smaller first chunk), then test again live, then the panel at 240 px with the owner.
+- [ ] Dev copies and the owner's install: a dev copy with Agent skill off removed the installed
+      plugin's skill files (their hash is in PAST_SKILLS) and both compete for 127.0.0.1:47729;
+      restored by restarting the installed plugin. Before 2.6.0 decide whether `syncSkill(off)`
+      should leave alone a skill another install wrote (issue #33 family).
+- [ ] Release shuffle as 2.6.0 once the two items above are done (owner's decision 2026-11-29).
 - [x] Ask the coordinator for the owner's decisions and actions (Dropbox account, Google test,
       domain, shuffle release), with options: sent 2026-11-29 (msg_ed11437eca0a); the coordinator
       left them with buttons on item #75.
-- [ ] Act on the owner's answers to those four questions.
+- [x] Owner's answers (2026-11-29): shuffle tested live then 2.6.0; he creates a free Dropbox account
+      with demo albums; Google test guided with him; home page and privacy policy on GitHub Pages.
+- [x] Guided steps for the owner: project/guided-sessions.md; Google probe
+      `scripts/drive-picker-probe.mjs`; demo albums generated in scratch (not in Git).
+- [x] Home page and privacy policy (en, es) in `site/`, reviewed by Codex for truth against the code.
+- [ ] Publish `site/` on GitHub Pages from a `gh-pages` branch (owner's GO 2026-11-29), at
+      icaceresc.github.io/b-side.
+- [ ] Before asking Google for verification: decide whether the DJ may return Google Drive items to
+      agents under Google's Limited Use rules (the policy discloses the DJ today).
+- [ ] Guided sessions with the owner: Dropbox (account, app, App key), Google probe.
 - [ ] A provider adapter in src/cloud/ (only if cheap), then Dropbox, then Google Drive; tests;
       guide and README x6; independent review; release; owner's install updated.

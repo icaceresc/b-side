@@ -70,9 +70,9 @@ restringido ni la auditoría paga.
    Iniciá sesión; si aparece "Google no verificó esta app", tocá **Continuar** (es tu propia app
    de prueba); aceptá; en el selector elegí **solo la carpeta B-Side prueba** → **Select / Insert**.
 9. Cuando el Worker te avise (tenés 3 minutos), subí **un tercer tema** a la carpeta.
-10. **(Worker)** Lee el resultado (qué temas pudo ver y leer) y el script revoca el acceso. Podés
-    confirmarlo en **myaccount.google.com/permissions**. El proyecto *B-Side test* puede quedar
-    (gratis) o borrarse.
+10. **(Worker)** Lee el resultado (qué temas pudo ver y leer) y el script revoca el acceso; si el
+    script dice que no pudo, entrá a **myaccount.google.com/permissions** y quitá *B-Side test*. El
+    proyecto *B-Side test* puede quedar (gratis) o borrarse.
 
 ## 4. Página de inicio y privacidad (GitHub Pages, gratis)
 
@@ -80,7 +80,8 @@ Google pide, para cualquier app pública que use tu cuenta, una página que expl
 una política de privacidad que diga qué hace con los datos. Son dos páginas web simples:
 **icaceresc.github.io/b-side** (inicio) y **icaceresc.github.io/b-side/privacy.html**, en inglés y
 español, publicadas gratis por GitHub desde la rama `gh-pages`. Dicen lo que B-Side hace de
-verdad: solo lectura, nada sale de tu PC salvo hacia el servicio que conectes, sin telemetría.
+verdad: solo lectura, sus datos quedan en tu PC, habla solo con GitHub y con los servicios que
+conectes, el DJ responde solo a programas de tu PC, y sin telemetría.
 
 Solo para salir de *Testing* más adelante (no para la prueba de hoy): Google pide verificar el
 dominio en **Search Console**. Con GitHub Pages eso probablemente requiere un repositorio
