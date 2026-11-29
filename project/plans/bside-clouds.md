@@ -60,14 +60,18 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
 - [x] Shuffle with sound (owner present, coordinator relayed "unmute"): AIMP API and the DJ agree:
       playing, random first track (Queen, Brighton Rock), position advancing, Next across artists;
       AIMP left paused, unmuted, volume 64; dev copy unloaded; skill restored.
-- [ ] Shuffle bug seen once live: with the whole collection (641 tracks appended through one
-      .m3u8), Next about 3 s after the request returned left AIMP stopped with no track, and Play did
-      not start it; a second try with Next at 2 s worked. Reproduce and fix before 2.6.0 (wait until
-      AIMP has taken the list, or a smaller first chunk), then the panel at 240 px with the owner.
+- [x] Shuffle bug seen once live (whole collection, Next about 3 s after the request returned: AIMP
+      stopped with no track). Not reproduced in 8 more tries (Next at 0.5 to 3 s, after an album,
+      after a fresh worker). Inference: the first time, AIMP read the tags of 641 files it had not
+      seen, and a Next during that found the end of a one-track playlist. Fix: `appendLong` in
+      src/playback.mjs adds a long local list in two steps (20 tracks, then the rest); test "a long
+      list goes to AIMP in two steps"; live after the fix: Next at 0.5 s and 2 s play on.
+- [ ] The owner tries the shuffle button in the dev panel and looks at it at 240 px.
 - [ ] Dev copies and the owner's install: a dev copy with Agent skill off removed the installed
       plugin's skill files (their hash is in PAST_SKILLS) and both compete for 127.0.0.1:47729;
-      restored by restarting the installed plugin. Before 2.6.0 decide whether `syncSkill(off)`
-      should leave alone a skill another install wrote (issue #33 family).
+      restored by restarting the installed plugin. Test copies now skip skill sync (patched in the
+      scratch copy only) with `agentAccess` false in local.b-side's settings. Before 2.6.0 decide
+      whether `syncSkill(off)` should leave alone a skill another install wrote (issue #33 family).
 - [ ] Release shuffle as 2.6.0 once the two items above are done (owner's decision 2026-11-29).
 - [x] Ask the coordinator for the owner's decisions and actions (Dropbox account, Google test,
       domain, shuffle release), with options: sent 2026-11-29 (msg_ed11437eca0a); the coordinator

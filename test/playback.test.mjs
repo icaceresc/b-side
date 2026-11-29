@@ -316,6 +316,19 @@ test('old playlist files are removed once AIMP has had time to read them', async
   assert.equal([...fs.files.keys()].filter((k) => basename(k).startsWith('B-Side-')).length, 1)
 })
 
+test('a long list goes to AIMP in two steps, in order: a few tracks at once, then the rest', async () => {
+  const B = String.fromCharCode(92)
+  const many = Array.from({ length: 60 }, (_, i) => ({ id: 'L' + i, path: ['C:', 'Lib', `L${i}.flac`].join(B), cloudOnly: false }))
+  const { aimp, playback } = setup({ tracks: many })
+  await playback.playTracks({ trackIds: many.map((t) => t.id) })
+  assert.deepEqual(aimp.cmds(), ['openFile', 'insertFile', 'insertFile'])
+  assert.deepEqual(aimp.s.list, many.map((t) => t.path))
+  const short = many.slice(0, 41)
+  const two = setup({ tracks: short })
+  await two.playback.playTracks({ trackIds: short.map((t) => t.id) })
+  assert.deepEqual(two.aimp.cmds(), ['openFile', 'insertFile'], 'up to 40 more tracks go in one step')
+})
+
 test('requests run one at a time', async () => {
   const { aimp, playback } = setup({ lag: 3 })
   await Promise.all([playback.playTracks({ trackIds: ['t1', 't2'] }), playback.playTracks({ trackIds: ['r1', 'r2'] })])

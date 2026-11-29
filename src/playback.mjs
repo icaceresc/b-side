@@ -76,6 +76,7 @@ const START_TIMEOUT_MS = 15000 // until AIMP plays the opened file (AIMP startin
 const SETTLE_MS = 600 // AIMP reports "stopped" for a moment while it switches files
 const STEP_MS = 120 // between verified Next steps while AIMP is muted
 const APPEND_MS = 500 // AIMP adds tracks from /INSERT a moment after the request
+const FIRST_APPEND = 20 // a long local list: these first, then the rest (appendLong)
 
 function codedError(code, message) {
   const error = new Error(message)
@@ -524,6 +525,16 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
     throw codedError('aimp_timeout', 'AIMP did not start the track')
   }
 
+  // A long local list goes to AIMP in two steps: AIMP reads every added file before it lists it
+  // (seconds for hundreds of files it has not seen), and a Next pressed meanwhile finds the end of a
+  // one-track playlist and stops (seen live: 641 tracks, Next 3 s later). The first few are in at once.
+  async function appendLong(tracks) {
+    if (tracks.length <= FIRST_APPEND * 2) return append(tracks)
+    await append(tracks.slice(0, FIRST_APPEND))
+    await sleep(APPEND_MS) // in order: the first step before the rest
+    return append(tracks.slice(FIRST_APPEND))
+  }
+
   async function append(tracks) {
     if (tracks.some((t) => t.cloud)) {
       const list = await entriesOf(tracks)
@@ -584,7 +595,7 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
       // playlist that was playing before.
       const since = now()
       await started(first, before)
-      if (tracks.length > 1) await append(tracks.slice(1))
+      if (tracks.length > 1) await appendLong(tracks.slice(1))
       queue = tracks
       let offset = now() - since
       if (start > 0) {
@@ -597,7 +608,7 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
           const now0 = await state()
           await call('openFile', { path: from }, { timeout: OPEN_TIMEOUT_MS })
           await started(from, now0)
-          if (start + 1 < tracks.length) await append(tracks.slice(start + 1))
+          if (start + 1 < tracks.length) await appendLong(tracks.slice(start + 1))
           queue = tracks.slice(start)
           offset = 0
         }
