@@ -1,27 +1,51 @@
 'use strict'
-/* "Connect OneDrive": the page that signs B-Side in to the person's OneDrive (Microsoft's device
- * code: a short code approved at microsoft.com/link on any device), chooses the OneDrive
- * folders that join the library, syncs them and disconnects. Everything comes from the worker's
- * `onedrive.*` handlers; the panel never sees a token, only the code to show, folder names and
- * ids, counts and short error codes. */
+/* "Connect OneDrive" and "Connect Dropbox": the page that signs B-Side in to the person's cloud,
+ * chooses the folders that join the library, syncs them and disconnects. OneDrive signs in with
+ * Microsoft's device code (a short code approved at microsoft.com/link on any device); Dropbox in
+ * the browser, which comes back to the worker on 127.0.0.1. Everything comes from the worker's
+ * `onedrive.*` and `dropbox.*` handlers; the panel never sees a token, only the code or Dropbox's
+ * sign-in page to open, folder names and ids, counts and short error codes. */
 
 const OD_TIMEOUT = { timeoutMs: 30000 }
-const odApi = {
-  status: () => ask('onedrive.status', {}, { timeoutMs: 15000 }),
-  connect: () => ask('onedrive.connect', {}, OD_TIMEOUT),
-  cancel: () => ask('onedrive.cancel', {}, OD_TIMEOUT),
-  disconnect: () => ask('onedrive.disconnect', {}, OD_TIMEOUT),
-  browse: (id) => ask('onedrive.browse', id ? { id } : {}, OD_TIMEOUT),
-  setFolders: (ids) => ask('onedrive.setFolders', { ids }, { timeoutMs: 120000 }),
-  sync: () => ask('onedrive.sync', {}, OD_TIMEOUT)
+const CLOUD_API = {
+  onedrive: {
+    status: () => ask('onedrive.status', {}, { timeoutMs: 15000 }),
+    connect: () => ask('onedrive.connect', {}, OD_TIMEOUT),
+    cancel: () => ask('onedrive.cancel', {}, OD_TIMEOUT),
+    disconnect: () => ask('onedrive.disconnect', {}, OD_TIMEOUT),
+    browse: (id) => ask('onedrive.browse', id ? { id } : {}, OD_TIMEOUT),
+    setFolders: (ids) => ask('onedrive.setFolders', { ids }, { timeoutMs: 120000 }),
+    sync: () => ask('onedrive.sync', {}, OD_TIMEOUT)
+  },
+  dropbox: {
+    status: () => ask('dropbox.status', {}, { timeoutMs: 15000 }),
+    connect: () => ask('dropbox.connect', {}, OD_TIMEOUT),
+    cancel: () => ask('dropbox.cancel', {}, OD_TIMEOUT),
+    disconnect: () => ask('dropbox.disconnect', {}, OD_TIMEOUT),
+    browse: (id) => ask('dropbox.browse', id ? { id } : {}, OD_TIMEOUT),
+    setFolders: (ids) => ask('dropbox.setFolders', { ids }, { timeoutMs: 120000 }),
+    sync: () => ask('dropbox.sync', {}, OD_TIMEOUT)
+  }
 }
 const OD_MAX_FOLDERS = 8 // as the worker takes them (src/cloud/library.mjs)
-const OD_ERRORS = { declined: 'odErrDeclined', expired: 'odErrExpired', revoked: 'odErrRevoked', no_keyring: 'no_keyring', auth_failed: 'auth_failed' }
+const OD_ERRORS = { declined: 'odErrDeclined', expired: 'odErrExpired', revoked: 'odErrRevoked', no_keyring: 'no_keyring', auth_failed: 'auth_failed', port_busy: 'port_busy' }
+// Dropbox's words where OneDrive's name the service.
+const DBX_KEYS = {
+  odTitle: 'dbTitle', odConnect: 'dbConnect', odIntro: 'dbIntro', odPrivacy: 'dbPrivacy', odUnconfigured: 'dbUnconfigured', odApprove: 'dbApprove', odConnected: 'dbConnected',
+  odFolders: 'dbFolders', odNoFolders: 'dbNoFolders', odDisconnected: 'dbDisconnected', odRevoke: 'dbRevoke', odRoot: 'dbRoot', odErrRevoked: 'dbErrRevoked',
+  signed_out: 'dbSignedOut', offline: 'dbOffline', busy: 'dbBusy', forbidden: 'dbForbidden', graph_error: 'dbError', unconfigured: 'dbUnconfigured'
+}
 
-function onedrivePage() {
-  const page = makePage('onedrive')
-  page.key = 'onedrive:'
-  page.titleEl.textContent = t('odTitle')
+const onedrivePage = () => cloudPage('onedrive')
+const dropboxPage = () => cloudPage('dropbox')
+
+function cloudPage(kind) {
+  const odApi = CLOUD_API[kind]
+  const T = (key, vars) => t(kind === 'dropbox' && DBX_KEYS[key] ? DBX_KEYS[key] : key, vars)
+  const msg = (code) => (kind === 'dropbox' && DBX_KEYS[code] ? t(DBX_KEYS[code]) : MESSAGES[code])
+  const page = makePage(kind)
+  page.key = kind + ':'
+  page.titleEl.textContent = T('odTitle')
   page.scroll.innerHTML = '<section class="picker od" aria-live="polite"></section>'
   const box = page.scroll.firstElementChild
   // view: 'status' or 'browse'; trail: the folders opened from the root, for "Up".
@@ -48,7 +72,7 @@ function onedrivePage() {
       draw()
     } catch (e) {
       if (page.disposed) return
-      P.error = (e && MESSAGES[e.code]) || t('failed')
+      P.error = (e && msg(e.code)) || t('failed')
       draw()
     }
     schedule()
@@ -59,50 +83,60 @@ function onedrivePage() {
     `<button class="btn${ghost ? ' ghost' : ''}" data-od="${act}"${disabled ? ' disabled' : ''}>${ic ? icon(ic) : ''}<span>${esc(label)}</span></button>`
 
   function statusView(st) {
-    if (st.state === 'unconfigured') return `<h2 class="pk-title">${esc(t('odTitle'))}</h2><p class="pk-intro">${esc(t('odUnconfigured'))}</p>`
+    if (st.state === 'unconfigured') return `<h2 class="pk-title">${esc(T('odTitle'))}</h2><p class="pk-intro">${esc(T('odUnconfigured'))}</p>`
+    if (st.state === 'pending' && kind === 'dropbox') {
+      // Dropbox's page in the browser; it comes back to B-Side by itself once allowed.
+      return (
+        `<h2 class="pk-title">${esc(T('odApprove'))}</h2>` +
+        `<p class="pk-intro">${esc(t('dbStep'))}</p>` +
+        btn('open', t('dbOpen'), { ic: 'open' }) +
+        `<p class="pk-now">${esc(T('odWaiting'))}</p>` +
+        btn('cancel', T('odCancel'), { ghost: true })
+      )
+    }
     if (st.state === 'pending') {
       const mins = Math.max(1, Math.round((st.code.expiresAt - Date.now()) / 60000))
       return (
-        `<h2 class="pk-title">${esc(t('odApprove'))}</h2>` +
-        `<p class="pk-intro">${esc(t('odStep1'))}</p>` +
-        btn('open', t('odOpen', { site: String(st.code.verifyUri || '').replace(/^https:\/\//, '').replace(/\/$/, '') }), { ic: 'open' }) +
-        `<p class="pk-intro">${esc(t('odStep2'))}</p>` +
-        `<div class="od-code"><output aria-label="${esc(t('odCodeLabel'))}">${esc(st.code.userCode)}</output>${btn('copy', t('odCopy'), { ghost: true })}</div>` +
-        `<p class="pk-now">${esc(t('odWaiting'))} ${esc(t('odExpires', { m: mins }))}</p>` +
-        btn('cancel', t('odCancel'), { ghost: true })
+        `<h2 class="pk-title">${esc(T('odApprove'))}</h2>` +
+        `<p class="pk-intro">${esc(T('odStep1'))}</p>` +
+        btn('open', T('odOpen', { site: String(st.code.verifyUri || '').replace(/^https:\/\//, '').replace(/\/$/, '') }), { ic: 'open' }) +
+        `<p class="pk-intro">${esc(T('odStep2'))}</p>` +
+        `<div class="od-code"><output aria-label="${esc(T('odCodeLabel'))}">${esc(st.code.userCode)}</output>${btn('copy', T('odCopy'), { ghost: true })}</div>` +
+        `<p class="pk-now">${esc(T('odWaiting'))} ${esc(T('odExpires', { m: mins }))}</p>` +
+        btn('cancel', T('odCancel'), { ghost: true })
       )
     }
     if (st.state === 'signed-out') {
-      const why = st.error && OD_ERRORS[st.error] ? t(OD_ERRORS[st.error]) : ''
+      const why = st.error && OD_ERRORS[st.error] ? T(OD_ERRORS[st.error]) : ''
       return (
-        `<h2 class="pk-title">${esc(t('odConnect'))}</h2>` +
-        `<p class="pk-intro">${esc(t('odIntro'))}</p>` +
+        `<h2 class="pk-title">${esc(T('odConnect'))}</h2>` +
+        `<p class="pk-intro">${esc(T('odIntro'))}</p>` +
         errLine(why || P.error) +
-        btn('connect', P.busy ? t('pickSaving') : t('odConnect'), { ic: 'cloud', disabled: P.busy }) +
-        `<p class="pk-also">${icon('cloud')}<span>${esc(t('odPrivacy'))}</span></p>`
+        btn('connect', P.busy ? t('pickSaving') : T('odConnect'), { ic: 'cloud', disabled: P.busy }) +
+        `<p class="pk-also">${icon('cloud')}<span>${esc(T('odPrivacy'))}</span></p>`
       )
     }
     // Signed in.
     const folders = st.folders || []
     const total = folders.reduce((n, f) => n + (f.tracks || 0), 0)
-    const sync = st.syncing ? t('odSyncing', { n: num((st.progress && st.progress.items) || 0) }) : st.error ? (MESSAGES[st.error] || t('failed')) : st.syncedAt ? t('odSynced') : ''
+    const sync = st.syncing ? T('odSyncing', { n: num((st.progress && st.progress.items) || 0) }) : st.error ? (msg(st.error) || t('failed')) : st.syncedAt ? T('odSynced') : ''
     return (
-      `<h2 class="pk-title">${esc(t('odConnected'))}</h2>` +
+      `<h2 class="pk-title">${esc(T('odConnected'))}</h2>` +
       (folders.length
-        ? `<p class="pk-intro">${esc(t('odFolders'))}</p><div class="pk-list">${folders.map((f) => `<div class="pk-card od-folder"><span class="sicon">${icon('folder')}</span><span class="pk-text"><b>${esc(f.name)}</b><span>${esc(tn('tracksN', f.tracks || 0))}</span></span></div>`).join('')}</div>` +
+        ? `<p class="pk-intro">${esc(T('odFolders'))}</p><div class="pk-list">${folders.map((f) => `<div class="pk-card od-folder"><span class="sicon">${icon('folder')}</span><span class="pk-text"><b>${esc(f.name)}</b><span>${esc(tn('tracksN', f.tracks || 0))}</span></span></div>`).join('')}</div>` +
           `<p class="pk-now" role="status">${esc([sync, folders.length > 1 ? tn('tracksN', total) : ''].filter(Boolean).join(' · '))}</p>`
-        : `<p class="pk-intro">${esc(t('odNoFolders'))}</p>`) +
+        : `<p class="pk-intro">${esc(T('odNoFolders'))}</p>`) +
       errLine(P.error) +
-      `<div class="state-actions">${btn('choose', t('odChoose'), { ic: 'folder' })}${folders.length ? btn('sync', t('odSync'), { ghost: true, ic: 'refresh', disabled: st.syncing }) : ''}</div>` +
-      btn('disconnect', P.sure ? t('odDisconnectSure') : t('odDisconnect'), { ghost: true, ic: 'close' }) +
-      `<p class="pk-also">${icon('warn')}<span>${esc(t('odRevoke'))}</span></p>`
+      `<div class="state-actions">${btn('choose', T('odChoose'), { ic: 'folder' })}${folders.length ? btn('sync', T('odSync'), { ghost: true, ic: 'refresh', disabled: st.syncing }) : ''}</div>` +
+      btn('disconnect', P.sure ? T('odDisconnectSure') : T('odDisconnect'), { ghost: true, ic: 'close' }) +
+      `<p class="pk-also">${icon('warn')}<span>${esc(T('odRevoke'))}</span></p>`
     )
   }
 
   function browseView() {
     const L = P.listing
-    const here = P.trail.length ? P.trail[P.trail.length - 1].name : t('odRoot')
-    const crumbs = [t('odRoot'), ...P.trail.map((f) => f.name)].join(' › ')
+    const here = P.trail.length ? P.trail[P.trail.length - 1].name : T('odRoot')
+    const crumbs = [T('odRoot'), ...P.trail.map((f) => f.name)].join(' › ')
     const rows = !L
       ? '<span class="pk-card pk-skel" aria-hidden="true"><span class="skel" style="width:55%;height:12px"></span></span>'.repeat(3)
       : L.folders.length
@@ -110,20 +144,20 @@ function onedrivePage() {
             .map(
               (f) =>
                 `<div class="od-row"><button class="pk-card" role="checkbox" aria-checked="${P.chosen.has(f.id)}" data-pick="${esc(f.id)}" data-name="${esc(f.name)}"><span class="pk-check" aria-hidden="true">${icon('check')}</span><span class="pk-text"><b>${esc(f.name)}</b></span></button>` +
-                (f.children ? `<button class="ib" data-into="${esc(f.id)}" data-name="${esc(f.name)}" aria-label="${esc(t('odOpenFolder', { name: f.name }))}" title="${esc(t('odOpenFolder', { name: f.name }))}">${icon('chev')}</button>` : '') +
+                (f.children ? `<button class="ib" data-into="${esc(f.id)}" data-name="${esc(f.name)}" aria-label="${esc(T('odOpenFolder', { name: f.name }))}" title="${esc(T('odOpenFolder', { name: f.name }))}">${icon('chev')}</button>` : '') +
                 `</div>`
             )
             .join('')
-        : `<p class="pk-intro">${esc(t('odEmpty'))}</p>`
+        : `<p class="pk-intro">${esc(T('odEmpty'))}</p>`
     const n = P.chosen.size
     return (
-      `<h2 class="pk-title">${esc(t('odChoose'))}</h2>` +
+      `<h2 class="pk-title">${esc(T('odChoose'))}</h2>` +
       `<p class="pk-now">${esc(crumbs)}</p>` +
-      (P.trail.length ? `<button class="btn ghost" data-od="up">${icon('back')}<span>${esc(t('odUp'))}</span></button>` : '') +
+      (P.trail.length ? `<button class="btn ghost" data-od="up">${icon('back')}<span>${esc(T('odUp'))}</span></button>` : '') +
       `<div class="pk-list" role="group" aria-label="${esc(here)}">${rows}</div>` +
       errLine(P.error) +
       `<button class="btn pk-use" data-od="use"${!n || P.busy ? ' disabled' : ''}>${icon('check')}<span>${esc(P.busy ? t('pickSaving') : n ? tn('pickUseN', n) : t('pickUse'))}</span></button>` +
-      ((P.st && P.st.folders && P.st.folders.length) ? btn('back', t('odCancel'), { ghost: true }) : '')
+      ((P.st && P.st.folders && P.st.folders.length) ? btn('back', T('odCancel'), { ghost: true }) : '')
     )
   }
 
@@ -149,9 +183,16 @@ function onedrivePage() {
       for (const f of r.folders) if (f.chosen && !P.chosen.has(f.id)) P.chosen.set(f.id, f.name)
     } catch (e) {
       P.listing = { folders: [] }
-      P.error = (e && MESSAGES[e.code]) || t('failed')
+      P.error = (e && msg(e.code)) || t('failed')
     }
     draw()
+  }
+
+  // The sign-in page, in the person's browser (Orca asks first for a site it does not know). The
+  // address comes from the worker: Microsoft's sign-in hosts, or Dropbox's own page.
+  async function openSignIn() {
+    const uri = kind === 'dropbox' ? P.st && P.st.authorizeUrl : P.st && P.st.code && P.st.code.verifyUri
+    if (uri) await orca.shell.openExternal(uri)
   }
 
   async function act(what) {
@@ -163,16 +204,15 @@ function onedrivePage() {
         draw()
         P.st = await odApi.connect()
         P.busy = false
+        // Dropbox signs in in the browser: open its page from this press (the button stays, too).
+        if (kind === 'dropbox') await openSignIn().catch(() => {})
       } else if (what === 'open') {
-        // Microsoft's page, in the person's browser (Orca asks first for a site it does not know).
-        // The address comes from the worker, which only passes Microsoft's sign-in hosts.
-        const uri = P.st && P.st.code && P.st.code.verifyUri
-        if (uri) await orca.shell.openExternal(uri)
+        await openSignIn()
         return
       } else if (what === 'copy') {
         const code = P.st && P.st.code && P.st.code.userCode
         if (code) {
-          await navigator.clipboard.writeText(code).then(() => toast(t('odCopied')), () => {
+          await navigator.clipboard.writeText(code).then(() => toast(T('odCopied')), () => {
             const out = box.querySelector('.od-code output')
             if (out) getSelection().selectAllChildren(out)
           })
@@ -188,7 +228,7 @@ function onedrivePage() {
         P.st = await odApi.disconnect()
         P.chosen.clear()
         P.view = 'status'
-        toast(t('odDisconnected'))
+        toast(T('odDisconnected'))
         LIB.memo.clear()
         refreshStatus()
       } else if (what === 'sync') P.st = await odApi.sync()
@@ -213,7 +253,7 @@ function onedrivePage() {
       }
     } catch (e) {
       P.busy = false
-      P.error = (e && MESSAGES[e.code]) || t('failed')
+      P.error = (e && msg(e.code)) || t('failed')
     }
     draw()
     schedule()

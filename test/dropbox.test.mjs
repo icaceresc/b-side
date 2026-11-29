@@ -1,0 +1,225 @@
+// Dropbox (src/cloud/dropbox.mjs): the PKCE sign-in through 127.0.0.1, the sealed grant, the read-only
+// drive under the shared cloud library, and several clouds as one (src/cloud/clouds.mjs).
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { after, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { combineClouds } from '../src/cloud/clouds.mjs'
+import { APP_KEY, createDropbox, DROPBOX_ROOT, SECRET_KEY } from '../src/cloud/dropbox.mjs'
+import { isVirtualPath, VIRTUAL_ROOT } from '../src/cloud/library.mjs'
+
+const SCRATCH = fileURLToPath(new URL('../scratch/', import.meta.url))
+const dirs = []
+async function tempDir() {
+  await mkdir(SCRATCH, { recursive: true })
+  const d = await mkdtemp(join(SCRATCH, 'tmp-dbx-'))
+  dirs.push(d)
+  return d
+}
+after(async () => {
+  for (const d of dirs) await rm(d, { recursive: true, force: true })
+})
+
+const B = String.fromCharCode(92)
+const SECRETS = { access: 'sl.ACCESS-secret-' + 'a'.repeat(40), refresh: 'REFRESH-secret-' + 'r'.repeat(40), link: 'https://uc123.dl.dropboxusercontent.com/cd/0/get/LINK-secret' }
+const json = (status, body) => ({ status, ok: status >= 200 && status < 300, headers: { get: () => null }, json: async () => body, body: null, arrayBuffer: async () => new ArrayBuffer(0) })
+
+// A Dropbox with /B-Side demo/Halcyon Tapedeck/Chrome Coastline/{01 Golden Hour Static.flac, cover.jpg}.
+const ENTRIES = [
+  { '.tag': 'folder', id: 'id:FOLDER1', name: 'B-Side demo', path_lower: '/b-side demo' },
+  { '.tag': 'folder', id: 'id:ART1', name: 'Halcyon Tapedeck', path_lower: '/b-side demo/halcyon tapedeck' },
+  { '.tag': 'folder', id: 'id:ALB1', name: 'Chrome Coastline', path_lower: '/b-side demo/halcyon tapedeck/chrome coastline' },
+  { '.tag': 'file', id: 'id:TRK1', name: '01 Golden Hour Static.flac', path_lower: '/b-side demo/halcyon tapedeck/chrome coastline/01 golden hour static.flac', size: 1000, server_modified: '2026-11-29T10:00:00Z' },
+  { '.tag': 'file', id: 'id:COV1', name: 'cover.jpg', path_lower: '/b-side demo/halcyon tapedeck/chrome coastline/cover.jpg', size: 10, server_modified: '2026-11-29T10:00:00Z' }
+]
+
+function fakeDropbox() {
+  const calls = []
+  const byId = new Map(ENTRIES.map((e) => [e.id, e]))
+  const byPath = new Map(ENTRIES.map((e) => [e.path_lower, e]))
+  const fetch = async (url, init = {}) => {
+    calls.push({ url, init })
+    if (url === 'https://api.dropboxapi.com/oauth2/token') {
+      const f = new URLSearchParams(init.body)
+      assert.equal(f.get('client_id'), APP_KEY)
+      assert.equal(f.get('client_secret'), null, 'no secret: PKCE')
+      if (f.get('grant_type') === 'authorization_code') {
+        assert.equal(f.get('code'), 'THE-CODE')
+        assert.ok(f.get('code_verifier')?.length >= 43)
+        assert.equal(f.get('redirect_uri'), 'http://127.0.0.1:47731/dropbox')
+        return json(200, { access_token: SECRETS.access, refresh_token: SECRETS.refresh, expires_in: 14400 })
+      }
+      if (f.get('grant_type') === 'refresh_token') return json(200, { access_token: SECRETS.access, expires_in: 14400 })
+      return json(400, { error: 'invalid_grant' })
+    }
+    if (url.startsWith('https://api.dropboxapi.com/2/')) {
+      assert.equal(init.headers?.authorization, `Bearer ${SECRETS.access}`)
+      const endpoint = url.slice('https://api.dropboxapi.com/2/'.length)
+      const body = JSON.parse(init.body ?? 'null')
+      const at = (path) => (path.startsWith('id:') ? byId.get(path) : byPath.get(path))
+      if (endpoint === 'auth/token/revoke') return json(200, null)
+      if (endpoint === 'users/get_current_account') return json(200, { account_id: 'dbid:ACCOUNT' })
+      if (endpoint === 'files/get_metadata') return at(body.path) ? json(200, at(body.path)) : json(409, { error_summary: 'path/not_found/..' })
+      if (endpoint === 'files/get_temporary_link') return json(200, { link: SECRETS.link, metadata: at(body.path) })
+      if (endpoint === 'files/list_folder') {
+        const base = body.path ? at(body.path).path_lower : ''
+        const inside = ENTRIES.filter((e) => e.path_lower.startsWith(base + '/') && (body.recursive || !e.path_lower.slice(base.length + 1).includes('/')))
+        // Two pages, to follow the cursor.
+        return json(200, { entries: inside.slice(0, 2), cursor: 'C1:' + base + ':' + body.recursive, has_more: inside.length > 2 })
+      }
+      if (endpoint === 'files/list_folder/continue') {
+        const [, base, rec] = body.cursor.split(':')
+        const inside = ENTRIES.filter((e) => e.path_lower.startsWith(base + '/') && (rec === 'true' || !e.path_lower.slice(base.length + 1).includes('/')))
+        return json(200, { entries: inside.slice(2), cursor: 'C2', has_more: false })
+      }
+      return json(400, { error_summary: 'unknown' })
+    }
+    if (url === SECRETS.link) return json(200, {})
+    throw new Error('unexpected ' + url)
+  }
+  return { fetch, calls }
+}
+
+function memory() {
+  const m = new Map()
+  return { m, get: async (k) => m.get(k) ?? null, set: async (k, v) => void m.set(k, v), delete: async (k) => void m.delete(k) }
+}
+
+// The loopback page, without a real port: start() hands the request handler here.
+function fakeListen() {
+  const l = { onRequest: null, closed: false }
+  l.listen = async (port, onRequest) => {
+    assert.equal(port, 47731)
+    l.onRequest = onRequest
+    return { close: async () => void (l.closed = true) }
+  }
+  l.visit = (path) => {
+    const res = { status: 0, body: '', writeHead(s) { this.status = s; return this }, end(b) { this.body = String(b ?? ''); return this } }
+    l.onRequest({ url: path }, res)
+    return res
+  }
+  return l
+}
+
+async function setup() {
+  const dir = await tempDir()
+  const dbx = fakeDropbox()
+  const secrets = memory()
+  const storage = memory()
+  const listen = fakeListen()
+  const logs = []
+  const dropbox = createDropbox({ secrets, storage, fetch: dbx.fetch, dir: join(dir, 'cloud-dropbox'), log: (m) => logs.push(m), listen: listen.listen, sleep: async () => {} })
+  return { dropbox, dbx, secrets, storage, listen, logs, dir }
+}
+
+test('sign-in: PKCE in the browser, back on 127.0.0.1 with the state, the grant sealed in secrets', async () => {
+  const { dropbox, secrets, listen, dbx } = await setup()
+  const h = dropbox.handlers
+  assert.equal((await h['dropbox.status']()).state, 'signed-out')
+  const pending = await h['dropbox.connect']()
+  assert.equal(pending.state, 'pending')
+  const u = new URL(pending.authorizeUrl)
+  assert.equal(u.origin + u.pathname, 'https://www.dropbox.com/oauth2/authorize')
+  assert.equal(u.searchParams.get('client_id'), APP_KEY)
+  assert.equal(u.searchParams.get('code_challenge_method'), 'S256')
+  assert.equal(u.searchParams.get('token_access_type'), 'offline')
+  assert.equal(u.searchParams.get('redirect_uri'), 'http://127.0.0.1:47731/dropbox')
+  const state = u.searchParams.get('state')
+  assert.ok(state.length >= 20)
+  // Anything but Dropbox's answer to this sign-in is refused.
+  assert.equal(listen.visit('/dropbox?code=THE-CODE&state=wrong').status, 404)
+  assert.equal(listen.visit('/favicon.ico').status, 404)
+  const back = listen.visit(`/dropbox?code=THE-CODE&state=${state}`)
+  assert.equal(back.status, 200)
+  assert.match(back.body, /Dropbox is connected/)
+  await dropbox.auth.settled()
+  assert.equal(listen.closed, true, 'the page is closed once used')
+  assert.equal((await h['dropbox.status']()).state, 'signed-in')
+  const sealed = secrets.m.get(SECRET_KEY)
+  assert.ok(sealed && !sealed.includes(SECRETS.refresh), 'the grant is sealed, never stored in clear')
+  assert.equal(await dropbox.auth.token(), SECRETS.access)
+  // Disconnect: Dropbox is told, the secret goes.
+  await h['dropbox.disconnect']()
+  assert.ok(dbx.calls.some((c) => c.url.endsWith('/auth/token/revoke')))
+  assert.equal(secrets.m.has(SECRET_KEY), false)
+  assert.equal((await h['dropbox.status']()).state, 'signed-out')
+})
+
+test('a declined sign-in says so; the code challenge is the verifier hashed', async () => {
+  const { dropbox, listen, dbx } = await setup()
+  const { authorizeUrl } = await dropbox.handlers['dropbox.connect']()
+  const u = new URL(authorizeUrl)
+  listen.visit(`/dropbox?error=access_denied&state=${u.searchParams.get('state')}`)
+  await dropbox.auth.settled()
+  const st = await dropbox.handlers['dropbox.status']()
+  assert.deepEqual([st.state, st.error], ['signed-out', 'declined'])
+  assert.ok(!dbx.calls.some((c) => c.url.includes('oauth2/token')), 'nothing traded')
+  // A second sign-in: the challenge is S256 of the verifier sent with the code.
+  const again = new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl)
+  listen.visit(`/dropbox?code=THE-CODE&state=${again.searchParams.get('state')}`)
+  await dropbox.auth.settled()
+  const sent = new URLSearchParams(dbx.calls.find((c) => c.url.includes('oauth2/token')).init.body)
+  assert.equal(createHash('sha256').update(sent.get('code_verifier')).digest('base64url'), again.searchParams.get('code_challenge'))
+})
+
+test('folders: browse, choose, list in pages; tracks under \\\\b-side-dropbox\\, played by temporary link', async () => {
+  const { dropbox, listen, storage, logs } = await setup()
+  const h = dropbox.handlers
+  const s = new URL((await h['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+  listen.visit(`/dropbox?code=THE-CODE&state=${s}`)
+  await dropbox.auth.settled()
+  const root = await h['dropbox.browse']({})
+  assert.deepEqual(root.folders.map((f) => [f.id, f.name, f.children > 0]), [['FOLDER1', 'B-Side demo', true]])
+  assert.equal(root.folder.id, null, 'the root')
+  const inside = await h['dropbox.browse']({ id: 'FOLDER1' })
+  assert.deepEqual(inside.folders.map((f) => f.name), ['Halcyon Tapedeck'])
+  assert.equal(inside.folder.parentId, null, 'a folder at the top goes Up to the root')
+  await h['dropbox.setFolders']({ ids: ['FOLDER1'] })
+  await dropbox.cloud.idle()
+  assert.deepEqual(storage.m.get('dropbox'), { folders: [{ id: 'FOLDER1', name: 'B-Side demo' }] })
+  const recs = dropbox.cloud.records()
+  const track = recs.find((r) => r.kind === 'audio')
+  assert.equal(track.path, DROPBOX_ROOT + ['FOLDER1', 'Halcyon Tapedeck', 'Chrome Coastline', '01 Golden Hour Static.flac'].join(B))
+  assert.ok(isVirtualPath(track.path))
+  assert.equal(recs.filter((r) => r.kind === 'image').length, 1)
+  assert.deepEqual((await h['dropbox.status']()).folders, [{ id: 'FOLDER1', name: 'B-Side demo', tracks: 1 }])
+  assert.equal(dropbox.cloud.owns(track.path), true)
+  assert.equal(dropbox.cloud.owns(VIRTUAL_ROOT + 'X' + B + 'a.flac'), false, "OneDrive's paths are not Dropbox's")
+  const entry = await dropbox.cloud.playEntry(track.path)
+  assert.deepEqual(entry, { kind: 'url', entry: SECRETS.link })
+  assert.equal(dropbox.cloud.pathOf(SECRETS.link), track.path, 'what AIMP plays is found again')
+  const everything = JSON.stringify([await h['dropbox.status'](), root, inside, logs])
+  assert.ok(!everything.includes(SECRETS.access) && !everything.includes(SECRETS.refresh) && !everything.includes('LINK-secret'), 'no token or link reaches the panel or the log')
+})
+
+test('several clouds as one: records together, each path to its own cloud', async () => {
+  const mk = (name, root) => ({
+    owns: (p) => p.toLowerCase().startsWith(root),
+    records: () => [{ path: root + 'F' + B + name + '.flac' }],
+    folderPaths: () => [],
+    folderRoots: () => [{ id: 'F', name, root: root + 'F' + B }],
+    thumbDir: name + '-thumbs',
+    status: () => ({ folders: [{ id: 'F', name, tracks: 1 }], syncing: name === 'b', readingTags: false, progress: null, syncedAt: 5, error: null }),
+    ensureLoaded: async () => {},
+    touch: async () => {},
+    localCopy: async () => name + '.jpg',
+    lyricsCopy: async () => null,
+    playEntry: async () => ({ kind: 'url', entry: name }),
+    pathOf: (f) => (f === name + '-url' ? root + 'F' + B + name + '.flac' : null)
+  })
+  assert.equal(combineClouds([null, null]), null)
+  const one = mk('a', VIRTUAL_ROOT)
+  assert.equal(combineClouds([one, null]), one, 'one cloud stays itself')
+  const both = combineClouds([mk('a', VIRTUAL_ROOT), mk('b', DROPBOX_ROOT)])
+  assert.equal(both.records().length, 2)
+  assert.deepEqual(both.folderRoots().map((f) => f.name), ['a', 'b'])
+  assert.equal(both.status().syncing, true)
+  assert.equal(both.status().folders.length, 2)
+  assert.equal(await both.localCopy(DROPBOX_ROOT + 'F' + B + 'c.jpg'), 'b.jpg')
+  assert.deepEqual(await both.playEntry(VIRTUAL_ROOT + 'F' + B + 'a.flac'), { kind: 'url', entry: 'a' })
+  assert.equal(both.thumbDirFor(DROPBOX_ROOT + 'F' + B + 'c.jpg'), 'b-thumbs')
+  assert.equal(both.pathOf('b-url'), DROPBOX_ROOT + 'F' + B + 'b.flac')
+  assert.throws(() => both.playEntry('C:' + B + 'x.flac'), { code: 'not_found' })
+})

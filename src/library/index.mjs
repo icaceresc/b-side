@@ -5,7 +5,7 @@
 import { execFile } from 'node:child_process'
 import { readdir, stat } from 'node:fs/promises'
 import { win32 } from 'node:path'
-import { isVirtualPath, VIRTUAL_ROOT } from '../cloud/library.mjs'
+import { isVirtualPath } from '../cloud/library.mjs'
 import { localPath } from '../lyrics.mjs'
 import { defaultCacheDir, loadIndex, saveIndex } from './cache.mjs'
 import { collectionIds } from './collection.mjs'
@@ -203,7 +203,7 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
   let loading = null
   let musicFolder // resolved once per worker: undefined until asked
   let version = 0 // changes with every new model (a scan, a OneDrive sync), for the panel
-  const images = createImageStore({ helper, cacheDir, localCopy: (path) => cloud?.localCopy(path) ?? null, cloudDir: cloud?.thumbDir ?? null })
+  const images = createImageStore({ helper, cacheDir, localCopy: (path) => cloud?.localCopy(path) ?? null, cloudDir: cloud?.thumbDirFor ?? cloud?.thumbDir ?? null })
 
   let drives = [] // the PC's personal OneDrive and its account, for oneCopy(); read when the library loads
   let droppedCopies = new Set() // path keys of PC tracks oneCopy() left out for their OneDrive twin
@@ -347,7 +347,8 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
   // where oneCopy() may have kept some of its albums.
   const shuffleRoots = () => {
     const local = indexFolders.map((path) => ({ id: shortId('f', pathKey(path)), path, name: folderName(path), cloud: false }))
-    const online = (cloud?.status().folders ?? []).map((f) => ({ id: shortId('f', `${VIRTUAL_ROOT}${f.id}`), path: `${VIRTUAL_ROOT}${f.id}\\`, name: f.name, cloud: true, folderId: f.id }))
+    // A cloud folder's id: its virtual root without the closing backslash (as it was for OneDrive).
+    const online = (cloud?.folderRoots?.() ?? []).map((f) => ({ id: shortId('f', f.root.slice(0, -1)), path: f.root, name: f.name, cloud: true, folderId: f.id }))
     const twins = twinFolders(cloud?.folderPaths?.() ?? [], drives)
     const copies = online.flatMap((r) => twins.filter((t) => t.id === r.folderId).map((t) => ({ ...r, path: t.local, twin: true })))
     return [...local, ...online, ...copies]

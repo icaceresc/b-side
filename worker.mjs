@@ -9,6 +9,7 @@
 import { createDj, createMcpServer } from './src/agent.mjs'
 import { syncSkill } from './src/agent-skill.mjs'
 import { createAimp } from './src/aimp.mjs'
+import { createDropbox } from './src/cloud/dropbox.mjs'
 import { createOneDrive } from './src/cloud/onedrive.mjs'
 import { redact } from './src/cloud/redact.mjs'
 import { connectNativeHelper, pluginVersion } from './src/native-helper.mjs'
@@ -37,12 +38,13 @@ export default function activate(orca, deps = {}) {
   // One-off cloud play lists a previous worker left behind (they may hold download URLs).
   void cleanCloudLists(deps.queueDir).catch(() => {})
   const onedrive = deps.onedrive !== undefined ? deps.onedrive : createOneDrive({ secrets: orca.secrets ?? null, storage: orca.storage ?? null, protection: secretsProtection(orca), log, ...deps.onedriveOptions })
+  const dropbox = deps.dropbox !== undefined ? deps.dropbox : createDropbox({ secrets: orca.secrets ?? null, storage: orca.storage ?? null, protection: secretsProtection(orca), log, ...deps.dropboxOptions })
   if (deps.aimp) aimp = deps.aimp
   else {
     native = connectNativeHelper({ settings: orca.settings ?? null, log, ...deps.native })
     aimp = native.attach(createAimp({ nativePath: null, ready: native.ready, log }))
   }
-  const handlers = createHandlers({ aimp, settings: orca.settings ?? null, log, onedrive, ...deps.handlers })
+  const handlers = createHandlers({ aimp, settings: orca.settings ?? null, log, onedrive, dropbox, ...deps.handlers })
   for (const [name, handler] of Object.entries(handlers)) {
     orca.panels.handle(name, async (input) => {
       try {

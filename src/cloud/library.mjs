@@ -16,6 +16,11 @@
 // Playing goes through Graph's short-lived download addresses, which AIMP streams without writing
 // the track to disk (measured 2026-11-23). Not through My Clouds' `cloud://` addresses: My Clouds
 // resolves only the folders someone opened in AIMP, so a whole library cannot play that way.
+//
+// Other clouds (Dropbox, src/cloud/dropbox.mjs) use the same library through a `drive`: the few
+// read-only operations below, answered in Graph's shapes (items with id, name, parentReference.id,
+// folder or file, size, lastModifiedDateTime; pages with `value` and `@odata.deltaLink`), and a
+// `provider` that names their storage key, virtual root and words.
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -25,10 +30,11 @@ import { AUDIO_EXT, codecOfExt, LOSSLESS_CODECS, readTags } from '../library/tag
 import { graphError, isDownloadUrl } from './graph.mjs'
 
 export const VIRTUAL_ROOT = '\\\\b-side-onedrive\\'
+const VIRTUAL_PREFIX = '\\\\b-side-' // every cloud's virtual root starts so (\\b-side-dropbox\...)
+export const ONEDRIVE = { key: 'onedrive', label: 'OneDrive', root: VIRTUAL_ROOT, myClouds: true }
 export const INDEX_VERSION = 1
 export const MAX_FOLDERS = 8
 export const MAX_SIDECAR_BYTES = { image: 8 * 1024 * 1024, lyrics: 512 * 1024 }
-const STORAGE_KEY = 'onedrive'
 const STALE_MS = 15 * 60 * 1000
 const RETRY_MS = 60 * 1000
 const MAX_ITEMS = 200000
@@ -56,7 +62,7 @@ export function cloudDir(env = process.env) {
 }
 
 export const isItemId = (v) => typeof v === 'string' && ITEM_ID.test(v)
-export const isVirtualPath = (p) => typeof p === 'string' && p.toLowerCase().startsWith(VIRTUAL_ROOT)
+export const isVirtualPath = (p) => typeof p === 'string' && p.toLowerCase().startsWith(VIRTUAL_PREFIX)
 const extOf = (name) => (/\.([a-z0-9]{2,5})$/i.exec(name)?.[1] ?? '').toLowerCase()
 export const kindOf = (name) => {
   const ext = extOf(name)
@@ -137,7 +143,7 @@ export function cloudTags(tags) {
  * A read-only file handle over a download address, for readTags: each read is an HTTP Range request
  * of at least TAG_CHUNK bytes (the last one is kept), and the whole file may cost `budget` bytes.
  */
-export function remoteFile(graph, url, size = 0, budget = MAX_TAG_BYTES) {
+export function remoteFile(drive, url, size = 0, budget = MAX_TAG_BYTES) {
   let used = 0
   let last = { start: 0, buf: Buffer.alloc(0) }
   async function fetchAt(pos, len) {
@@ -145,7 +151,7 @@ export function remoteFile(graph, url, size = 0, budget = MAX_TAG_BYTES) {
     if (want <= 0) return Buffer.alloc(0)
     if (used + want > budget) throw graphError('too_big', 'The tags of that file are bigger than B-Side reads')
     used += want
-    last = { start: pos, buf: await graph.range(url, pos, want) }
+    last = { start: pos, buf: await drive.range(url, pos, want) }
     return last.buf
   }
   return {
@@ -166,11 +172,31 @@ const needsTags = (it) => !it.d && TAG_EXT.has(extOf(it.n)) && !(it.t && it.tv =
 
 const emptyIndex = () => ({ version: INDEX_VERSION, rootId: null, folders: {} })
 
+/** OneDrive's drive over a graph.mjs client: the Graph requests this library makes. */
+export function graphDrive(graph) {
+  const at = (id) => `/me/drive/items/${encodeURIComponent(id)}`
+  return {
+    item: (id) => graph.get(`${at(id)}?$select=id,name,folder,parentReference,root`),
+    root: () => graph.get('/me/drive/root?$select=id,name,folder,parentReference,root'),
+    rootId: async () => (await graph.get('/me/drive/root?$select=id'))?.id ?? null,
+    delta: (folderId, deltaLink) => graph.pages(deltaLink || `${at(folderId)}/delta?$select=${SELECT}`),
+    children: (id) => graph.pages(`${id ? at(id) : '/me/drive/root'}/children?$select=id,name,folder,file&$top=200`),
+    // No $select: OneDrive personal leaves the download address out of a selection (seen 2026-11-23).
+    downloadUrl: async (id) => (await graph.get(at(id)))?.['@microsoft.graph.downloadUrl'],
+    download: (url, options) => graph.download(url, options),
+    range: (url, start, length) => graph.range(url, start, length)
+  }
+}
+
 /**
- * graph: graph.mjs client; storage: Orca's StorageApi or null. onChange(): called after the records
- * changed (a sync, new folders, a disconnect).
+ * drive: graphDrive(graph) or another cloud's (see the header); graph: a graph.mjs client, for
+ * OneDrive. storage: Orca's StorageApi or null. onChange(): called after the records changed (a
+ * sync, new folders, a disconnect).
  */
-export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), now = () => Date.now(), log = () => {}, onChange = () => {}, canSync = async () => true }) {
+export function createCloudLibrary({ graph = null, drive = graphDrive(graph), provider = ONEDRIVE, storage = null, dir = cloudDir(), now = () => Date.now(), log = () => {}, onChange = () => {}, canSync = async () => true }) {
+  const STORAGE_KEY = provider.key
+  const ROOT = provider.root
+  const owns = (p) => typeof p === 'string' && p.toLowerCase().startsWith(ROOT)
   let index = emptyIndex()
   let loaded = null
   let config = { folders: [] }
@@ -185,12 +211,12 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
   // Rises on Disconnect: a sync or download still running then writes nothing back.
   let generation = 0
   const stale = (gen) => {
-    if (gen !== generation) throw graphError('cancelled', 'OneDrive was disconnected')
+    if (gen !== generation) throw graphError('cancelled', `${provider.label} was disconnected`)
   }
 
   const indexFile = () => join(dir, 'index.json')
   const filesDir = () => join(dir, 'files')
-  // Thumbnails of OneDrive pictures live here too, so Disconnect removes them with the rest.
+  // Thumbnails of the cloud's pictures live here too, so Disconnect removes them with the rest.
 
   async function readConfig() {
     try {
@@ -238,7 +264,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
     for (const f of config.folders) {
       const entry = index.folders[f.id]
       if (!entry?.items) continue
-      const root = `${VIRTUAL_ROOT}${f.id}\\`
+      const root = `${ROOT}${f.id}\\`
       const all = entry.items
       // Folder path inside the chosen folder, by id (memoized walk up the parents).
       const rel = new Map([[f.id, []]])
@@ -304,24 +330,23 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
       }
       entry.items[it.id] = next
     }
-    if (Object.keys(entry.items).length > MAX_ITEMS) throw graphError('too_big', 'That OneDrive folder holds more files than B-Side lists')
+    if (Object.keys(entry.items).length > MAX_ITEMS) throw graphError('too_big', `That ${provider.label} folder holds more files than B-Side lists`)
   }
 
   async function syncFolder(f, gen) {
     let entry = index.folders[f.id]
     if (!entry) entry = index.folders[f.id] = { name: f.name, chain: [], deltaLink: null, items: {} }
     // The folders above it (for My Clouds addresses), when the index lost them.
-    if (!entry.chain?.length) entry.chain = await chainOf(await graph.get(`/me/drive/items/${encodeURIComponent(f.id)}?$select=id,name,parentReference,root`))
+    if (!entry.chain?.length) entry.chain = await chainOf(await drive.item(f.id))
     if (!index.rootId) {
-      const rootId = (await graph.get('/me/drive/root?$select=id'))?.id ?? null
+      const rootId = (await drive.rootId()) ?? null
       stale(gen)
       index.rootId = rootId
     }
     const fresh = !entry.deltaLink
     const work = fresh ? { ...entry, items: {} } : entry
-    let url = fresh ? `/me/drive/items/${encodeURIComponent(f.id)}/delta?$select=${SELECT}` : entry.deltaLink
     try {
-      for await (const page of graph.pages(url)) {
+      for await (const page of drive.delta(f.id, fresh ? null : entry.deltaLink)) {
         stale(gen)
         apply(work, f.id, Array.isArray(page.value) ? page.value : [], entry.items)
         if (progress) progress.items = Object.keys(work.items).length
@@ -349,12 +374,12 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
         for (const f of config.folders) await syncFolder(f, gen)
         stale(gen)
         lastSync = { at: now(), error: null, failedAt: -Infinity }
-        await saveIndex().catch((error) => log(`onedrive: cannot save the index (${error.code ?? error.message})`))
+        await saveIndex().catch((error) => log(`${STORAGE_KEY}: cannot save the index (${error.code ?? error.message})`))
         startTagging(gen)
       } catch (error) {
         if (error.code === 'cancelled' || gen !== generation) return
         lastSync = { ...lastSync, error: error.code ?? 'graph_error', failedAt: now() }
-        log(`onedrive: sync failed (${error.code ?? 'error'}${error.status ? ` ${error.status}` : ''})`)
+        log(`${STORAGE_KEY}: sync failed (${error.code ?? 'error'}${error.status ? ` ${error.status}` : ''})`)
       } finally {
         progress = null
         syncing = null
@@ -378,7 +403,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
     let failed = 0
     const flush = async () => {
       stale(gen)
-      await saveIndex().catch((error) => log(`onedrive: cannot save the index (${error.code ?? error.message})`))
+      await saveIndex().catch((error) => log(`${STORAGE_KEY}: cannot save the index (${error.code ?? error.message})`))
       rebuild()
       onChange()
     }
@@ -389,7 +414,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
         try {
           const url = await downloadUrlOf(id)
           stale(gen)
-          tags = cloudTags(await readTags(it.n, { size: it.s, openFile: async () => remoteFile(graph, url, it.s) }))
+          tags = cloudTags(await readTags(it.n, { size: it.s, openFile: async () => remoteFile(drive, url, it.s) }))
         } catch (error) {
           if (PASS_ERRORS.has(error.code)) throw error
           failed++
@@ -410,14 +435,14 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
       await Promise.all(Array.from({ length: Math.min(TAG_CONCURRENCY, todo.length) }, worker))
     } finally {
       if (gen === generation) await flush()
-      if (failed) log(`onedrive: the tags of ${failed} of ${todo.length} tracks could not be read`)
+      if (failed) log(`${STORAGE_KEY}: the tags of ${failed} of ${todo.length} tracks could not be read`)
     }
   }
 
   function startTagging(gen) {
     tagging ??= readCloudTags(gen)
       .catch((error) => {
-        if (error.code !== 'cancelled' && gen === generation) log(`onedrive: reading tags stopped (${error.code ?? 'error'}${error.status ? ` ${error.status}` : ''})`)
+        if (error.code !== 'cancelled' && gen === generation) log(`${STORAGE_KEY}: reading tags stopped (${error.code ?? 'error'}${error.status ? ` ${error.status}` : ''})`)
       })
       .finally(() => {
         tagging = null
@@ -430,7 +455,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
     const chain = [{ id: item.id, name: item.name }]
     let parent = item.parentReference?.id
     for (let depth = 0; parent && depth < 64; depth++) {
-      const p = await graph.get(`/me/drive/items/${encodeURIComponent(parent)}?$select=id,name,parentReference,root`)
+      const p = await drive.item(parent)
       if (p.root) break
       chain.unshift({ id: p.id, name: p.name })
       parent = p.parentReference?.id
@@ -445,10 +470,9 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
 
   // A pre-authenticated download address for one of the indexed files (short-lived).
   async function downloadUrlOf(id) {
-    const item = await graph.get(`/me/drive/items/${encodeURIComponent(id)}`) // no $select: OneDrive personal leaves the download address out of a selection (seen 2026-11-23)
-    const url = item?.['@microsoft.graph.downloadUrl']
+    const url = await drive.downloadUrl(id)
     // Only an https address (never a share, a file or Graph itself) goes to AIMP or a download.
-    if (typeof url !== 'string' || !isDownloadUrl(url)) throw graphError('graph_error', 'OneDrive gave no download address')
+    if (typeof url !== 'string' || !isDownloadUrl(url)) throw graphError('graph_error', `${provider.label} gave no download address`)
     return url
   }
 
@@ -463,11 +487,16 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
      */
     folderPaths: () =>
       config.folders
-        .map((f) => ({ id: f.id, root: `${VIRTUAL_ROOT}${f.id}\\`, names: (index.folders[f.id]?.chain ?? []).map((c) => c?.name) }))
+        .map((f) => ({ id: f.id, root: `${ROOT}${f.id}\\`, names: (index.folders[f.id]?.chain ?? []).map((c) => c?.name) }))
         .filter((f) => f.names.length && f.names.every((n) => typeof n === 'string' && n && !/[\\/]/.test(n))),
     /** Where the library keeps the thumbnails of OneDrive pictures (removed by clear()). */
     thumbDir: join(dir, 'thumbs'),
     isCloudPath: isVirtualPath,
+    /** Whether a virtual path is this cloud's. */
+    owns,
+    /** The chosen folders with their virtual roots (worker side only: never sent to the panel). */
+    folderRoots: () => config.folders.map((f) => ({ id: f.id, name: f.name, root: `${ROOT}${f.id}` + String.fromCharCode(92) })),
+    provider: provider.key,
 
     status: () => ({
       folders: config.folders.map((f) => ({ id: f.id, name: f.name, tracks: [...byPath.values()].filter((x) => x.kind === 'audio' && x.folderId === f.id).length })),
@@ -488,12 +517,11 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
 
     /** Child folders of a OneDrive folder (the root when id is null), for the folder chooser. */
     async browse(id) {
-      if (id !== null && !isItemId(id)) throw graphError('invalid', 'Not a OneDrive folder id')
-      const base = id ? `/me/drive/items/${encodeURIComponent(id)}` : '/me/drive/root'
-      const self = await graph.get(`${base}?$select=id,name,folder,parentReference,root`)
+      if (id !== null && !isItemId(id)) throw graphError('invalid', `Not a ${provider.label} folder id`)
+      const self = id ? await drive.item(id) : await drive.root()
       if (!self.folder && !self.root) throw graphError('invalid', 'That is not a folder')
       const folders = []
-      for await (const page of graph.pages(`${base}/children?$select=id,name,folder,file&$top=200`)) {
+      for await (const page of drive.children(id)) {
         for (const it of page.value ?? []) if (it.folder && isItemId(it.id) && typeof it.name === 'string') folders.push({ id: it.id, name: it.name, children: Number(it.folder.childCount) || 0 })
         if (folders.length > 2000) break
       }
@@ -507,15 +535,15 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
     /** Chooses the folders to index (ids from browse) and syncs them. */
     async setFolders(ids) {
       await ensureLoaded()
-      if (!Array.isArray(ids) || ids.length > MAX_FOLDERS || !ids.every(isItemId)) throw graphError('invalid', `folders needs up to ${MAX_FOLDERS} OneDrive folder ids`)
-      const root = await graph.get('/me/drive/root?$select=id')
-      if (!isItemId(root?.id)) throw graphError('graph_error', 'OneDrive gave no root folder')
-      if (index.rootId && index.rootId !== root.id) index = emptyIndex() // another account
-      index.rootId = root.id
+      if (!Array.isArray(ids) || ids.length > MAX_FOLDERS || !ids.every(isItemId)) throw graphError('invalid', `folders needs up to ${MAX_FOLDERS} ${provider.label} folder ids`)
+      const rootId = await drive.rootId()
+      if (!isItemId(rootId)) throw graphError('graph_error', `${provider.label} gave no root folder`)
+      if (index.rootId && index.rootId !== rootId) index = emptyIndex() // another account
+      index.rootId = rootId
       const chosen = []
       for (const id of [...new Set(ids)]) {
-        const item = await graph.get(`/me/drive/items/${encodeURIComponent(id)}?$select=id,name,folder,parentReference,root`)
-        if (!item.folder || item.root) throw graphError('invalid', 'Choose folders inside your OneDrive')
+        const item = await drive.item(id)
+        if (!item.folder || item.root) throw graphError('invalid', `Choose folders inside your ${provider.label}`)
         chosen.push({ id: item.id, name: item.name, chain: await chainOf(item) })
       }
       config.folders = chosen.map(({ id, name }) => ({ id, name }))
@@ -531,7 +559,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
       return { folders: config.folders.map((f) => f.name) }
     },
 
-    /** Forgets everything about OneDrive on this PC: chosen folders, index, downloaded sidecars. */
+    /** Forgets everything about this cloud on this PC: chosen folders, index, downloaded sidecars. */
     /** Stops what runs (a sync, a download) from writing anything back; clear() then deletes. */
     cancel() {
       generation++
@@ -580,7 +608,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
       }
       const gen = generation
       try {
-        const bytes = await graph.download(await downloadUrlOf(it.id), { maxBytes: cap })
+        const bytes = await drive.download(await downloadUrlOf(it.id), { maxBytes: cap })
         if (!bytes || gen !== generation) return null
         await mkdir(filesDir(), { recursive: true })
         const tmp = `${file}.${process.pid}.tmp`
@@ -588,7 +616,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
         await rename(tmp, file)
         return file
       } catch (error) {
-        log(`onedrive: cannot fetch a ${it.kind} (${error.code ?? 'error'}${error.status ? ` ${error.status}` : ''}: ${error.message})`)
+        log(`${STORAGE_KEY}: cannot fetch a ${it.kind} (${error.code ?? 'error'}${error.status ? ` ${error.status}` : ''}: ${error.message})`)
         return null
       }
     },
@@ -602,7 +630,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
     /** What AIMP gets to play a cloud track: a short-lived download address (it holds a credential). */
     async playEntry(path) {
       const it = await itemOfPath(path)
-      if (!it || it.kind !== 'audio') throw graphError('not_found', 'That track is no longer in OneDrive')
+      if (!it || it.kind !== 'audio') throw graphError('not_found', `That track is no longer in ${provider.label}`)
       const url = await downloadUrlOf(it.id)
       urlPaths.set(url, path)
       if (urlPaths.size > 500) urlPaths.delete(urlPaths.keys().next().value)
@@ -616,7 +644,7 @@ export function createCloudLibrary({ graph, storage = null, dir = cloudDir(), no
      */
     pathOf(fileName) {
       const f = String(fileName ?? '')
-      if (MY_CLOUDS.test(f)) {
+      if (provider.myClouds && MY_CLOUDS.test(f)) {
         const id = /\/([^/]+)\.[a-z0-9]{2,5}$/i.exec(f)?.[1]
         return (id && byItem.get(id)) ?? null
       }

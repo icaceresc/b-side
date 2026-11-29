@@ -72,7 +72,8 @@ test('the panel asks only for handlers of the shared contract', () => {
     'player.playAlbum', 'player.playTracks', 'player.enqueue', 'player.playCollection',
     'library.status', 'library.rescan', 'library.artists', 'library.albums', 'library.album', 'library.artist',
     'library.genres', 'library.tracks', 'library.search', 'library.image', 'library.suggestFolders', 'library.setFolders',
-    'onedrive.status', 'onedrive.connect', 'onedrive.cancel', 'onedrive.disconnect', 'onedrive.browse', 'onedrive.setFolders', 'onedrive.sync'
+    'onedrive.status', 'onedrive.connect', 'onedrive.cancel', 'onedrive.disconnect', 'onedrive.browse', 'onedrive.setFolders', 'onedrive.sync',
+    'dropbox.status', 'dropbox.connect', 'dropbox.cancel', 'dropbox.disconnect', 'dropbox.browse', 'dropbox.setFolders', 'dropbox.sync'
   ])
   // Lyrics and the artist picture go through loadExtra(name, ...), which asks with that name.
   const asked = new Set([...all.matchAll(/\b(?:ask|loadExtra)\('([a-zA-Z]+\.[a-zA-Z]+)'/g)].map((m) => m[1]))
@@ -85,11 +86,12 @@ test('the panel never reaches the network or another window', () => {
     assert.doesNotMatch(code, /\bfetch\(|XMLHttpRequest|WebSocket|EventSource|postMessage|importScripts|https?:\/\//, src)
   }
   assert.doesNotMatch(html, /(src|href)="https?:/)
-  // The only window the panel opens: Microsoft's sign-in page, at the address the worker gave
-  // (src/cloud/auth.mjs passes only Microsoft's sign-in hosts), after a press.
+  // The only window the panel opens: the sign-in page at the address the worker gave, after a
+  // press: Microsoft's (src/cloud/auth.mjs passes only its sign-in hosts) or Dropbox's
+  // (src/cloud/dropbox.mjs builds it on www.dropbox.com/oauth2/authorize).
   const opens = all.match(/openExternal\([^)]*\)/g) ?? []
   assert.deepEqual(opens, ['openExternal(uri)'])
-  assert.match(sources['views/onedrive.js'], /const uri = P\.st && P\.st\.code && P\.st\.code\.verifyUri\n\s+if \(uri\) await orca\.shell\.openExternal\(uri\)/)
+  assert.match(sources['views/onedrive.js'], /const uri = kind === 'dropbox' \? P\.st && P\.st\.authorizeUrl : P\.st && P\.st\.code && P\.st\.code\.verifyUri\n\s+if \(uri\) await orca\.shell\.openExternal\(uri\)/)
 })
 
 test('core.js loads without a DOM, so its helpers can be tested in Node', () => {

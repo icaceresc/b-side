@@ -12,6 +12,7 @@ import { readFile } from 'node:fs/promises'
 import { connect as netConnect } from 'node:net'
 import { join } from 'node:path'
 import { findArtistImage } from './artist.mjs'
+import { combineClouds } from './cloud/clouds.mjs'
 import { createLibrary } from './library/index.mjs'
 import { cloudOnlyFile, listedAttrs } from './library/scan.mjs'
 import { decodeTextFile, isStream, lyricsFromText, readLyrics } from './lyrics.mjs'
@@ -250,13 +251,17 @@ export function createHandlers({
   settings = null,
   log,
   onedrive = null,
-  library = createLibrary({ helper: aimp, settings, log, cloud: onedrive?.cloud ?? null }),
+  dropbox = null,
+  // OneDrive and Dropbox as one cloud for the library and playback (src/cloud/clouds.mjs).
+  clouds = combineClouds([onedrive?.cloud, dropbox?.cloud]),
+  library = createLibrary({ helper: aimp, settings, log, cloud: clouds }),
   resolveTracks = libraryTracks(library).resolveTracks,
   albumTracks = libraryTracks(library).albumTracks,
   playback: playbackOptions = {}
 }) {
-  const cloud = onedrive?.cloud ?? null
+  const cloud = clouds
   if (onedrive) onedrive.onChange = () => library.rebuild()
+  if (dropbox) dropbox.onChange = () => library.rebuild()
   let artCache = { key: null, dataUrl: null }
   // Opening a sidecar (.lrc, artist picture) that is only in OneDrive would download it; the
   // helper's folder listing settles the files stat cannot (see cloudOnlyFile).
@@ -415,6 +420,16 @@ export function createHandlers({
       ? {
           'onedrive.disconnect': async (input) => {
             const out = await onedrive.handlers['onedrive.disconnect'](input)
+            await playback.forgetCloud?.().catch(() => {})
+            return out
+          }
+        }
+      : {}),
+    ...(dropbox?.handlers ?? {}),
+    ...(dropbox?.handlers?.['dropbox.disconnect']
+      ? {
+          'dropbox.disconnect': async (input) => {
+            const out = await dropbox.handlers['dropbox.disconnect'](input)
             await playback.forgetCloud?.().catch(() => {})
             return out
           }
