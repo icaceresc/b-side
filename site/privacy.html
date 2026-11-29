@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-Side privacy policy</title>
+<meta name="description" content="What B-Side reads, keeps and sends: read only, nothing leaves your PC except to the services you connect, no telemetry.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="es" href="es/privacy.html">
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <a class="name" href="./">B-Side</a>
+  <nav><a href="es/privacy.html" hreflang="es" lang="es">Español</a></nav>
+</header>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="meta">Effective 29 November 2026. Changes are published here and in the project's history on GitHub.</p>
+
+  <p>B-Side is a free, open-source plugin for the Orca editor on Windows that plays your own music collection through AIMP. It runs entirely on your PC. The B-Side project has no servers, no accounts and no way to receive your data: it never collects, sells or shares anything about you.</p>
+
+  <h2>What B-Side reads</h2>
+  <ul>
+    <li>The music folders you choose, read only: the file list, and the tags, covers, lyrics and pictures of the files on your PC. Files that are only in the cloud are not opened.</li>
+    <li>What AIMP reports about the track it plays (title, artist, album, format, cover).</li>
+    <li>If you connect a cloud service (see below), the folders you choose there, read only.</li>
+  </ul>
+
+  <h2>What B-Side keeps, and where</h2>
+  <ul>
+    <li>Only on your PC: its library index, thumbnails and play queue in <code>%LOCALAPPDATA%\B-Side</code>, and its settings in Orca.</li>
+    <li>A cloud sign-in, if you connect one, is stored encrypted in Orca's secret storage, sealed with a key kept on your PC. Access tokens live only in memory.</li>
+    <li>It never writes to, moves or deletes your music files, on your PC or in your cloud.</li>
+  </ul>
+
+  <h2>What goes over the network</h2>
+  <ul>
+    <li>Once per version, B-Side downloads its own small helper program from GitHub (<code>github.com/icaceresc/b-side/releases</code>), checks it by SHA-256, and sends nothing else. You can turn this off in B-Side's settings.</li>
+    <li>Only if you connect a cloud service, B-Side talks to that service directly from your PC: to sign in on the service's own page, to list the folders you chose, to read small covers, lyrics and the first bytes of each track (its tags), and so AIMP can stream the track you play. While a cloud track plays, it also checks the connection by opening a connection to the service, sending nothing.</li>
+    <li>The DJ for AI agents listens only on <code>127.0.0.1</code> (your own PC) and is not reachable from other computers or web pages. If you ask an AI agent you run (such as Claude or Codex) to use it, that agent receives what it asks for: what is playing and the names of artists, albums and tracks, never the files. What the agent does with them is up to the agent and its provider's terms. Turn the <b>Agent DJ</b> setting off to close it.</li>
+    <li>No telemetry, analytics, crash reports or advertising. Nothing goes to the B-Side project or to anyone else.</li>
+  </ul>
+
+  <h2>Cloud services</h2>
+  <ul>
+    <li><b>Microsoft OneDrive</b> (available): permission <i>Files.Read</i> and <i>offline_access</i>.</li>
+    <li><b>Dropbox</b> (in development): read-only permissions to list and read your files.</li>
+    <li><b>Google Drive</b> (in development): read-only access to the files or folders you choose.</li>
+  </ul>
+  <p>For every service: B-Side uses the access only to show and play your music on your PC. It never writes, moves, deletes or shares anything in your cloud, and no person reads your data.</p>
+
+  <h2>Google user data</h2>
+  <p>B-Side's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Data from Google Drive stays on your PC and is used only to list and play your music; B-Side does not use it for advertising, sell it, transfer it to anyone or use it to train AI models. The only exception is the one you start yourself: an AI agent you ask to use the DJ sees the names it asks for, as described above.</p>
+
+  <h2>Your control</h2>
+  <ul>
+    <li><b>Disconnect</b> in B-Side signs out and deletes from your PC everything B-Side keeps for that service.</li>
+    <li>You can also remove B-Side's access from your account: Microsoft at <code>account.live.com/consent/Manage</code>, Google at <code>myaccount.google.com/permissions</code>, Dropbox at <code>dropbox.com/account/connected_apps</code>.</li>
+    <li>Uninstalling B-Side and deleting <code>%LOCALAPPDATA%\B-Side</code> removes everything it kept.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions or requests: <a href="https://github.com/icaceresc/b-side/issues">github.com/icaceresc/b-side/issues</a>.</p>
+</main>
+<footer>
+  B-Side is open source under the MIT license; its code shows exactly what it does: <a href="https://github.com/icaceresc/b-side">github.com/icaceresc/b-side</a>.
+</footer>
+</body>
+</html>

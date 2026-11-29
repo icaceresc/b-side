@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad de B-Side</title>
+<meta name="description" content="Qué lee, guarda y envía B-Side: solo lectura, nada sale de tu PC salvo hacia los servicios que conectes, sin telemetría.">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../privacy.html">
+</head>
+<body>
+<header>
+  <img src="../icon.png" alt="">
+  <a class="name" href="./">B-Side</a>
+  <nav><a href="../privacy.html" hreflang="en" lang="en">English</a></nav>
+</header>
+<main>
+  <h1>Política de privacidad</h1>
+  <p class="meta">Vigente desde el 29 de noviembre de 2026. Los cambios se publican aquí y en el historial del proyecto en GitHub. Si esta traducción y la <a href="../privacy.html">versión en inglés</a> difieren, vale la inglesa.</p>
+
+  <p>B-Side es un plugin gratuito y de código abierto para el editor Orca en Windows que reproduce tu propia colección de música con AIMP. Funciona por completo en tu PC. El proyecto B-Side no tiene servidores, ni cuentas, ni forma de recibir tus datos: nunca recopila, vende ni comparte nada sobre ti.</p>
+
+  <h2>Qué lee B-Side</h2>
+  <ul>
+    <li>Las carpetas de música que elijas, en solo lectura: la lista de archivos y las etiquetas, portadas, letras e imágenes de los archivos que están en tu PC. Los archivos que solo están en la nube no se abren.</li>
+    <li>Lo que AIMP informa del tema que suena (título, artista, álbum, formato, portada).</li>
+    <li>Si conectas un servicio en la nube (ver abajo), las carpetas que elijas allí, en solo lectura.</li>
+  </ul>
+
+  <h2>Qué guarda B-Side y dónde</h2>
+  <ul>
+    <li>Solo en tu PC: el índice de la biblioteca, miniaturas y la cola de reproducción en <code>%LOCALAPPDATA%\B-Side</code>, y sus ajustes en Orca.</li>
+    <li>El inicio de sesión de un servicio en la nube, si conectas uno, se guarda cifrado en el almacén de secretos de Orca, sellado con una clave que queda en tu PC. Los tokens de acceso viven solo en memoria.</li>
+    <li>Nunca escribe, mueve ni borra tus archivos de música, ni en tu PC ni en tu nube.</li>
+  </ul>
+
+  <h2>Qué viaja por la red</h2>
+  <ul>
+    <li>Una vez por versión, B-Side descarga desde GitHub su propio programa ayudante (<code>github.com/icaceresc/b-side/releases</code>), lo verifica por SHA-256 y no envía nada más. Se puede desactivar en los ajustes de B-Side.</li>
+    <li>Solo si conectas un servicio en la nube, B-Side habla directamente con ese servicio desde tu PC: para iniciar sesión en la página del propio servicio, listar las carpetas que elegiste, leer portadas, letras y los primeros bytes de cada tema (sus etiquetas), y para que AIMP reproduzca en streaming el tema que pones. Mientras suena un tema de la nube, además comprueba la conexión abriendo una conexión hacia el servicio, sin enviar nada.</li>
+    <li>El DJ para agentes de IA escucha solo en <code>127.0.0.1</code> (tu propia PC) y no se puede alcanzar desde otras computadoras ni desde páginas web. Si le pides a un agente de IA que tú usas (como Claude o Codex) que lo use, ese agente recibe lo que pide: qué suena y nombres de artistas, álbumes y temas, nunca los archivos. Lo que el agente haga con eso depende del agente y de los términos de su proveedor. El ajuste <b>Agent DJ</b> apagado lo cierra.</li>
+    <li>Sin telemetría, analítica, informes de errores ni publicidad. Nada va al proyecto B-Side ni a nadie más.</li>
+  </ul>
+
+  <h2>Servicios en la nube</h2>
+  <ul>
+    <li><b>Microsoft OneDrive</b> (disponible): permisos <i>Files.Read</i> y <i>offline_access</i>.</li>
+    <li><b>Dropbox</b> (en desarrollo): permisos de solo lectura para listar y leer tus archivos.</li>
+    <li><b>Google Drive</b> (en desarrollo): acceso de solo lectura a los archivos o carpetas que elijas.</li>
+  </ul>
+  <p>Para todos: B-Side usa el acceso solo para mostrar y reproducir tu música en tu PC. Nunca escribe, mueve, borra ni comparte nada en tu nube, y ninguna persona lee tus datos.</p>
+
+  <h2>Datos de usuario de Google</h2>
+  <p>El uso que B-Side haga de la información recibida de las API de Google, y su transferencia a cualquier otra app, se ajustará a la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de Uso limitado. Los datos de Google Drive se quedan en tu PC y se usan solo para listar y reproducir tu música; B-Side no los usa para publicidad, no los vende, no los transfiere a nadie ni los usa para entrenar modelos de IA. La única excepción es la que inicias tú: un agente de IA al que le pidas usar el DJ ve los nombres que pide, como se explica arriba.</p>
+
+  <h2>Tu control</h2>
+  <ul>
+    <li><b>Desconectar</b> en B-Side cierra la sesión y borra de tu PC todo lo que B-Side guarda para ese servicio.</li>
+    <li>También puedes quitarle el acceso a B-Side desde tu cuenta: Microsoft en <code>account.live.com/consent/Manage</code>, Google en <code>myaccount.google.com/permissions</code>, Dropbox en <code>dropbox.com/account/connected_apps</code>.</li>
+    <li>Desinstalar B-Side y borrar <code>%LOCALAPPDATA%\B-Side</code> elimina todo lo que guardó.</li>
+  </ul>
+
+  <h2>Contacto</h2>
+  <p>Preguntas o pedidos: <a href="https://github.com/icaceresc/b-side/issues">github.com/icaceresc/b-side/issues</a>.</p>
+</main>
+<footer>
+  B-Side es código abierto con licencia MIT; su código muestra exactamente lo que hace: <a href="https://github.com/icaceresc/b-side">github.com/icaceresc/b-side</a>.
+</footer>
+</body>
+</html>
