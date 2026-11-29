@@ -44,10 +44,20 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
 - [x] "My whole collection, shuffled": `library.collection` (src/library/collection.mjs),
       `player.playCollection`, DJ tool `play_collection`, agent skill (old text hash in PAST_SKILLS),
       panel shuffle button and per-folder items in the library menu, i18n x6, guide x6, CHANGELOG
-      (Unreleased); `node --test` 250 pass, 0 fail, 7 skipped; `orca plugin validate .` ok.
+      (Unreleased); `node --test` 253 pass, 0 fail, 7 skipped; `orca plugin validate .` ok.
+- [x] Shuffle: independent review (Codex `gpt-6.2-sol` high, read only, 5 rounds): important findings
+      fixed in 17af7a6, 32bdad9, 5d69026, ffa4e69 (folders by opaque id in `library.status`
+      `shuffleFolders`, OneDrive folders with their synced PC copy via `twinFolders`/`twinAlias`
+      and oneCopy's record of dropped copies, 120 s panel wait, scrolling menu, no echoed paths);
+      last answer on ffa4e69: no blocking or important finding. Known and accepted: a typed
+      OneDrive virtual path does not include PC-kept copies (agents never see those paths);
+      generated menu labels could equal a literal folder name; Graph retries can outlast the panel's
+      120 s wait (requests run in order, so nothing plays out of order).
 - [ ] Shuffle: live check on AIMP (muted) and at 240 px; it replaces AIMP's playlist, so it waits for
       the owner's OK. Then, if the owner says so, release it alone (it touches no cloud code).
 - [x] Ask the coordinator for the owner's decisions and actions (Dropbox account, Google test,
-      domain, shuffle release), with options.
+      domain, shuffle release), with options: sent 2026-11-29 (msg_ed11437eca0a); the coordinator
+      left them with buttons on item #75.
+- [ ] Act on the owner's answers to those four questions.
 - [ ] A provider adapter in src/cloud/ (only if cheap), then Dropbox, then Google Drive; tests;
       guide and README x6; independent review; release; owner's install updated.
