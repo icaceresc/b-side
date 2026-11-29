@@ -62,6 +62,14 @@ test('within: the folders chosen by id, a OneDrive folder with its synced copy o
   assert.deepEqual(r, { trackIds: ['d', 'e'], total: 2 })
 })
 
+test('aliasOf: a OneDrive track kept instead of its synced copy belongs to the PC folder too', () => {
+  const aliasOf = (p) => (p === FILES.e ? P('C:', 'Music', 'Cloud', 'Ríos', '01.flac') : null)
+  assert.deepEqual(collectionIds({ tracks, pathOf, roots: ROOTS, folder: 'Music', aliasOf, shuffle: false }).trackIds, ['a', 'b', 'c', 'e', 'f'])
+  assert.deepEqual(collectionIds({ tracks, pathOf, roots: ROOTS, folder: 'cloud', aliasOf, shuffle: false }).trackIds, ['e'])
+  assert.deepEqual(collectionIds({ tracks, pathOf, roots: ROOTS, within: [P('C:', 'Music', 'Cloud')], aliasOf, shuffle: false }).trackIds, ['e'])
+  assert.deepEqual(collectionIds({ tracks, pathOf, roots: ROOTS, folder: P('C:', 'Music', 'Cloud'), aliasOf, shuffle: false }).trackIds, ['e'])
+})
+
 test('shuffleInPlace keeps every item', () => {
   const list = Array.from({ length: 100 }, (_, i) => i)
   shuffleInPlace(list)

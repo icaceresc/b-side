@@ -1127,26 +1127,25 @@ function foldersPage() {
 }
 
 // The library's own menu, beside the section chips.
-const MENU_FOLDERS = 8
 function libraryMenuItems(opener) {
   const st = LIB.status || {}
   const folders = (st.shuffleFolders || []).filter((f) => f && f.id && f.name)
-  // Two folders with one name: OneDrive's says so, the others get a number.
+  // Two folders with one label (a name, plus "· OneDrive" for OneDrive's): the second gets (2).
+  const base = (f) => (f.cloud && folders.some((g) => g !== f && g.name === f.name && !g.cloud) ? f.name + ' · OneDrive' : f.name)
   const seen = new Map()
   const named = folders.map((f) => {
-    const n = (seen.get(f.name) || 0) + 1
-    seen.set(f.name, n)
-    const twice = folders.filter((g) => g.name === f.name).length > 1
-    return { id: f.id, name: !twice ? f.name : f.cloud ? f.name + ' · OneDrive' : n > 1 ? `${f.name} (${n})` : f.name }
+    const label = base(f)
+    const n = (seen.get(label) || 0) + 1
+    seen.set(label, n)
+    return { id: f.id, name: n > 1 ? `${label} (${n})` : label }
   })
   return [
     { label: t('changeFolders'), icon: 'folder', run: () => openFolders(opener) },
     { label: t('libOneDrive'), icon: 'cloud', run: () => openOneDrive(opener) },
     { label: t('rescan'), icon: 'refresh', run: () => rescan() },
     { label: t('libShuffle'), icon: 'shuffle', run: () => playCollection() },
-    // One folder only when there are several (with one it is everything), at most eight: agents
-    // reach any folder by name.
-    ...(named.length > 1 ? named.slice(0, MENU_FOLDERS).map((f) => ({ label: t('libShuffleFolder', { name: f.name }), icon: 'shuffle', run: () => playCollection(f.id) })) : [])
+    // One folder only when there are several (with one it is everything); the menu scrolls.
+    ...(named.length > 1 ? named.map((f) => ({ label: t('libShuffleFolder', { name: f.name }), icon: 'shuffle', run: () => playCollection(f.id) })) : [])
   ]
 }
 

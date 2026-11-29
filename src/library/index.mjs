@@ -492,7 +492,14 @@ export function createLibrary({ helper, settings = null, env = process.env, oneD
       const given = typeof folder === 'string' ? folder.trim() : ''
       const isPath = /[\\/:]/.test(given)
       const label = chosen ? chosen[0].name : given ? (isPath ? folderName(given) || given.replace(/^.*[\\/]/, '') : given) : null
-      const r = collectionIds({ tracks: model.tracks, pathOf: (id) => model.paths.get(id), roots, folder: given || undefined, within: chosen?.map((c) => c.path), shuffle: shuffle !== false, limit: intArg(limit, undefined, 1, Number.MAX_SAFE_INTEGER) })
+      // A OneDrive track kept instead of its synced copy (oneCopy) still belongs to the PC folder.
+      const twins = twinFolders(cloud?.folderPaths?.() ?? [], drives)
+      const aliasOf = (p) => {
+        const key = pathKey(p)
+        const t = twins.find((x) => key.startsWith(x.root))
+        return t ? `${t.local}\${key.slice(t.root.length)}` : null
+      }
+      const r = collectionIds({ tracks: model.tracks, pathOf: (id) => model.paths.get(id), roots, folder: given || undefined, within: chosen?.map((c) => c.path), aliasOf, shuffle: shuffle !== false, limit: intArg(limit, undefined, 1, Number.MAX_SAFE_INTEGER) })
       const names = [...new Set(roots.map((x) => x.name))].join(', ') || 'none'
       if (!r) throw Object.assign(new Error(`No folder of the library is called "${label}". Library folders: ${names}`), { code: 'not_found' })
       if (!r.total) throw Object.assign(new Error(label ? `The folder "${label}" has no tracks in the library` : 'The library has no tracks yet'), { code: 'not_found' })

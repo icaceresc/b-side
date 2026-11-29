@@ -27,17 +27,17 @@ export function shuffleInPlace(list, random = Math.random) {
  * folder inside one ("Hi-Fi Collection", an artist's or an album's folder); accents and case do not
  * matter. Returns a predicate over a track's path, or null when nothing has that name.
  */
-export function folderFilter(folder, roots, paths) {
+export function folderFilter(folder, roots, paths, aliasOf = () => null) {
   const given = String(folder ?? '').trim()
   if (!given) return () => true
   if (/[\\/:]/.test(given)) {
     const key = dirKey(given) + SEP
-    return (p) => pathKey(p).startsWith(key)
+    return either((p) => pathKey(p).startsWith(key), aliasOf)
   }
   const q = fold(given)
   const rootKeys = roots.map((r) => ({ key: dirKey(r.path) + SEP, name: fold(r.name) }))
   const named = rootKeys.filter((r) => r.name === q).map((r) => r.key)
-  if (named.length) return (p) => named.some((k) => pathKey(p).startsWith(k))
+  if (named.length) return either((p) => named.some((k) => pathKey(p).startsWith(k)), aliasOf)
   // A folder inside a library folder: any directory between the root and the file.
   const inside = (p) => {
     const key = pathKey(p)
@@ -46,19 +46,27 @@ export function folderFilter(folder, roots, paths) {
     const dirs = win32.dirname(p).slice(root.key.length).split(/[\\/]/)
     return dirs.some((d) => d && fold(d) === q)
   }
-  for (const p of paths) if (inside(p)) return inside
+  const found = either(inside, aliasOf)
+  for (const p of paths) if (found(p)) return found
   return null
+}
+
+// A track matches by its own path or by its alias (a OneDrive track's synced copy on this PC).
+const either = (keep, aliasOf) => (p) => {
+  if (keep(p)) return true
+  const twin = aliasOf(p)
+  return Boolean(twin) && keep(twin)
 }
 
 /**
  * The ids to play: every track (or a folder's), in library order or shuffled, at most `limit`.
  * Returns { trackIds, total } (total before the limit), or null for an unknown folder.
  */
-export function collectionIds({ tracks, pathOf, roots = [], folder, within, shuffle = true, limit = MAX_COLLECTION, random = Math.random }) {
+export function collectionIds({ tracks, pathOf, roots = [], folder, within, aliasOf = () => null, shuffle = true, limit = MAX_COLLECTION, random = Math.random }) {
   const withPath = tracks.map((t) => ({ id: t.id, path: pathOf(t.id) })).filter((t) => t.path)
   // `within`: the paths of the folders chosen by id (a folder and its synced copy on the PC).
   const keys = within?.map((p) => dirKey(p) + SEP)
-  const keep = keys ? (p) => keys.some((k) => pathKey(p).startsWith(k)) : folderFilter(folder, roots, withPath.map((t) => t.path))
+  const keep = keys ? either((p) => keys.some((k) => pathKey(p).startsWith(k)), aliasOf) : folderFilter(folder, roots, withPath.map((t) => t.path), aliasOf)
   if (!keep) return null
   const ids = withPath.filter((t) => keep(t.path)).map((t) => t.id)
   const total = ids.length
