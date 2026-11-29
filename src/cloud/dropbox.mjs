@@ -92,13 +92,23 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
     return signedIn ? v : null
   }
 
-  async function forget() {
-    grant++
-    access = null
-    signedIn = false
-    await Promise.resolve(secrets?.delete?.(SECRET_KEY)).catch(() => {})
-    await vault.destroy()
+  // Every write and removal of the stored grant (and its key) runs one at a time, each checking
+  // the session inside: an answer for an older sign-in can neither overwrite nor delete a newer grant.
+  let lock = Promise.resolve()
+  const locked = (fn) => {
+    const run = lock.then(fn)
+    lock = run.catch(() => {})
+    return run
   }
+
+  const forget = () =>
+    locked(async () => {
+      grant++
+      access = null
+      signedIn = false
+      await Promise.resolve(secrets?.delete?.(SECRET_KEY)).catch(() => {})
+      await vault.destroy()
+    })
 
   async function checkKeyring() {
     let p = null
@@ -114,19 +124,16 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
   async function accept(body, at) {
     if (at !== session) throw authError('signed_out', 'Signed out meanwhile')
     if (typeof body?.access_token !== 'string' || !body.access_token) throw authError('auth_failed', 'Dropbox answered without a token')
-    if (typeof body.refresh_token === 'string' && body.refresh_token) {
-      const sealed = await vault.seal(body.refresh_token)
-      if (at !== session) throw authError('signed_out', 'Signed out meanwhile')
-      await secrets.set(SECRET_KEY, sealed)
-      if (at !== session) {
-        await Promise.resolve(secrets.delete?.(SECRET_KEY)).catch(() => {})
-        throw authError('signed_out', 'Signed out meanwhile')
-      }
-      grant++
-      signedIn = true
-    }
     const seconds = Number(body.expires_in) > 0 ? Number(body.expires_in) : 14400
-    access = { token: body.access_token, expiresAt: now() + seconds * 1000 }
+    await locked(async () => {
+      if (at !== session) throw authError('signed_out', 'Signed out meanwhile')
+      if (typeof body.refresh_token === 'string' && body.refresh_token) {
+        await secrets.set(SECRET_KEY, await vault.seal(body.refresh_token))
+        grant++
+        signedIn = true
+      }
+      access = { token: body.access_token, expiresAt: now() + seconds * 1000 }
+    })
   }
 
   async function stopPending(p) {

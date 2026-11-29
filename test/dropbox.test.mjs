@@ -317,3 +317,39 @@ test('races: a disconnect never erases a sign-in made meanwhile; an old account 
   await dropbox.drive.rootId()
   assert.equal(count(), before + 1, 'asked again')
 })
+
+test('races: an older sign-in whose grant is still being written never replaces or deletes a newer one', async () => {
+  const { createVault } = await import('../src/cloud/vault.mjs')
+  const dir = await tempDir()
+  const dbx = fakeDropbox()
+  let n = 0
+  const fetch = async (url, init) => {
+    const res = await dbx.fetch(url, init)
+    if (url.endsWith('/oauth2/token') && new URLSearchParams(init.body).get('grant_type') === 'authorization_code') {
+      const body = await res.json()
+      return json(200, { ...body, refresh_token: `GRANT-${++n}-` + 'g'.repeat(40) })
+    }
+    return res
+  }
+  const store = memory()
+  let releaseFirst
+  const firstWrite = new Promise((r) => (releaseFirst = r))
+  let writes = 0
+  const secrets = { ...store, set: async (k, v) => (++writes === 1 ? firstWrite.then(() => store.set(k, v)) : store.set(k, v)) }
+  const listen = fakeListen()
+  const dropbox = createDropbox({ secrets, storage: memory(), fetch, dir: join(dir, 'cloud-dropbox'), listen: listen.listen, sleep: async () => {} })
+  const begin = async () => new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+  const s1 = await begin()
+  listen.visit(`/dropbox?code=THE-CODE&state=${s1}`) // its grant write hangs
+  await new Promise((r) => setTimeout(r, 10))
+  await dropbox.handlers['dropbox.cancel']()
+  const s2 = await begin()
+  listen.visit(`/dropbox?code=THE-CODE&state=${s2}`)
+  await new Promise((r) => setTimeout(r, 10))
+  releaseFirst()
+  await dropbox.auth.settled()
+  await new Promise((r) => setTimeout(r, 20))
+  const kept = await createVault({ keyFile: join(dir, 'dropbox.key') }).open(store.m.get(SECRET_KEY))
+  assert.match(kept, /^GRANT-2-/, 'the newer grant is the one kept')
+  assert.equal((await dropbox.auth.status()).state, 'signed-in')
+})
