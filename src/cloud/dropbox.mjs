@@ -101,8 +101,10 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
     return run
   }
 
-  const forget = () =>
+  // `still()`, when given, is asked inside the lock: false leaves everything as it is.
+  const forget = (still = null) =>
     locked(async () => {
+      if (still && !still()) return
       grant++
       access = null
       signedIn = false
@@ -121,12 +123,13 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
     if (!secrets?.get || !secrets?.set) throw authError('no_keyring', 'Orca did not give B-Side its secrets')
   }
 
-  async function accept(body, at) {
+  // `forGrant`: a renewal is for the grant it started with; another grant kept meanwhile wins.
+  async function accept(body, at, forGrant = null) {
     if (at !== session) throw authError('signed_out', 'Signed out meanwhile')
     if (typeof body?.access_token !== 'string' || !body.access_token) throw authError('auth_failed', 'Dropbox answered without a token')
     const seconds = Number(body.expires_in) > 0 ? Number(body.expires_in) : 14400
     await locked(async () => {
-      if (at !== session) throw authError('signed_out', 'Signed out meanwhile')
+      if (at !== session || (forGrant !== null && forGrant !== grant)) throw authError('signed_out', 'Signed out meanwhile')
       if (typeof body.refresh_token === 'string' && body.refresh_token) {
         await secrets.set(SECRET_KEY, await vault.seal(body.refresh_token))
         grant++
@@ -229,10 +232,13 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
       return { authorizeUrl: p.url, expiresAt: p.expiresAt }
     },
 
+    // Stops waiting for Dropbox. An answer that already arrived and is being kept finishes first
+    // (the status then says signed in: Disconnect undoes it).
     async cancel() {
       session++
       lastError = null
       await stopPending(pending)
+      await locked(async () => {})
     },
 
     /** A valid access token for Dropbox's API; renews it when needed. Throws `signed_out`. */
@@ -240,15 +246,17 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
       if (access && now() < access.expiresAt - EARLY_MS) return access.token
       refreshing ??= (async () => {
         const at = session
+        const forGrant = grant
         const refresh = await storedRefresh()
         if (!refresh) throw authError('signed_out', 'Not signed in to Dropbox')
         const r = await post(TOKEN_URL, { grant_type: 'refresh_token', refresh_token: refresh, client_id: appKey })
-        if (r.ok) return accept(r.body, at)
+        if (r.ok) return accept(r.body, at, forGrant)
         const name = errorName(r.body)
         log(`dropbox: renewing the sign-in failed (${name ?? `HTTP ${r.status}`})`)
         if (name === 'invalid_grant' || name === 'invalid_client') {
-          if (at !== session) throw authError('signed_out', 'Signed out meanwhile')
-          await forget()
+          // Only the grant this renewal used is forgotten, never a newer one (checked inside the lock).
+          await forget(() => at === session && forGrant === grant)
+          if (at !== session || forGrant !== grant) throw authError('signed_out', 'Signed out meanwhile')
           lastError = 'revoked'
           throw authError('signed_out', 'The Dropbox sign-in is no longer valid: connect again')
         }

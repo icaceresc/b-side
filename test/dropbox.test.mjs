@@ -342,14 +342,55 @@ test('races: an older sign-in whose grant is still being written never replaces 
   const s1 = await begin()
   listen.visit(`/dropbox?code=THE-CODE&state=${s1}`) // its grant write hangs
   await new Promise((r) => setTimeout(r, 10))
-  await dropbox.handlers['dropbox.cancel']()
-  const s2 = await begin()
-  listen.visit(`/dropbox?code=THE-CODE&state=${s2}`)
+  // Cancel and a new sign-in, pressed while that write hangs: they wait for it, in order.
+  const cancelling = dropbox.handlers['dropbox.cancel']()
+  const second = begin()
   await new Promise((r) => setTimeout(r, 10))
   releaseFirst()
+  await cancelling
+  const s2 = await second
+  listen.visit(`/dropbox?code=THE-CODE&state=${s2}`)
   await dropbox.auth.settled()
   await new Promise((r) => setTimeout(r, 20))
   const kept = await createVault({ keyFile: join(dir, 'dropbox.key') }).open(store.m.get(SECRET_KEY))
   assert.match(kept, /^GRANT-2-/, 'the newer grant is the one kept')
   assert.equal((await dropbox.auth.status()).state, 'signed-in')
+})
+
+test('races: a renewal with the old grant never replaces or forgets a grant kept meanwhile', async () => {
+  const { createVault } = await import('../src/cloud/vault.mjs')
+  const dir = await tempDir()
+  const dbx = fakeDropbox()
+  let releaseRenewal
+  const renewalGate = new Promise((r) => (releaseRenewal = r))
+  let n = 0
+  const fetch = async (url, init) => {
+    const kind = url.endsWith('/oauth2/token') ? new URLSearchParams(init.body).get('grant_type') : null
+    if (kind === 'refresh_token') {
+      await renewalGate
+      return json(400, { error: 'invalid_grant' }) // the old grant is dead by now
+    }
+    const res = await dbx.fetch(url, init)
+    if (kind === 'authorization_code') return json(200, { ...(await res.json()), refresh_token: `GRANT-${++n}-` + 'g'.repeat(40), expires_in: 1 })
+    return res
+  }
+  const secrets = memory()
+  const listen = fakeListen()
+  const dropbox = createDropbox({ secrets, storage: memory(), fetch, dir: join(dir, 'cloud-dropbox'), listen: listen.listen, sleep: async () => {} })
+  const sign = async () => {
+    const st = new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+    listen.visit(`/dropbox?code=THE-CODE&state=${st}`)
+    await dropbox.auth.settled()
+  }
+  await sign() // GRANT-1, its access token already stale (expires_in 1 s)
+  const st = new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+  const renewing = dropbox.auth.token().catch((e) => e.code) // with GRANT-1, hangs
+  listen.visit(`/dropbox?code=THE-CODE&state=${st}`)
+  await dropbox.auth.settled() // GRANT-2 kept
+  releaseRenewal()
+  assert.equal(await renewing, 'signed_out')
+  const kept = await createVault({ keyFile: join(dir, 'dropbox.key') }).open(secrets.m.get(SECRET_KEY))
+  assert.match(kept, /^GRANT-2-/, 'the renewal of the old grant forgot nothing')
+  // Cancel answers once an answer already being kept is in, so the status is the true one.
+  assert.equal((await dropbox.handlers['dropbox.cancel']()).state, 'signed-in')
 })
