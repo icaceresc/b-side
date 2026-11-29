@@ -107,7 +107,17 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
       account_info.read + files.metadata.read + files.content.read, redirect
       `http://127.0.0.1:47731/dropbox`, public clients (PKCE) on. App key `s8oc3bkmak7zfva` (public;
       the App secret was never read). Demo albums are in his Dropbox under "B-Side demo".
-- [ ] Dropbox adapter in src/cloud/ with that App key; live sign-in needs the owner's approval in
-      the browser (send him the short step with `ask` when ready).
+- [x] Dropbox adapter (e8afa43): src/cloud/dropbox.mjs (App key, PKCE back to
+      127.0.0.1:47731/dropbox with state, refresh token sealed in secrets:own with dropbox.key,
+      read-only API: list_folder, get_metadata, get_temporary_link), the library over a `drive` and
+      a `provider` (src/cloud/library.mjs, OneDrive's requests unchanged), OneDrive and Dropbox as
+      one cloud (src/cloud/clouds.mjs), the panel's cloud page for both, strings x6; status keeps
+      the sign-in's reason (also fixed for OneDrive); test/dropbox.test.mjs; 259 tests pass.
+- [ ] Dropbox live test with the owner (he does it later; the coordinator says when): load the dev
+      copy (skill sync off, agentAccess false in local.b-side), disable the installed plugin while
+      it runs, owner connects and picks "B-Side demo", check the 3 albums list and play (AIMP
+      muted), then unload, re-enable the installed plugin (approval re-given), check one entry.
+- [ ] Independent review of the Dropbox adapter, then release it (README, guide x6, privacy page:
+      Dropbox no longer "in development") once the live test passes.
 - [ ] A provider adapter in src/cloud/ (only if cheap), then Dropbox, then Google Drive; tests;
       guide and README x6; independent review; release; owner's install updated.
