@@ -253,17 +253,20 @@ export function createDropboxAuth({ secrets, vault = createVault(), protection =
       access = null
     },
 
-    /** Signs out: tells Dropbox to drop the grant (best effort), then forgets every token. */
+    /**
+     * Signs out: forgets every token on this PC, then tells Dropbox to drop the old grant (best
+     * effort). A sign-in started meanwhile is a new session: its grant is never erased here.
+     */
     async signOut() {
       // A token to revoke with, renewed from the stored grant when this worker has none (a restart).
       const token = await this.token().catch(() => null)
-      session++
+      const at = ++session
       lastError = null
       await stopPending(pending)
-      if (token) await fetchImpl(`${API}/auth/token/revoke`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' }).catch(() => {})
       await forget()
       await refreshing?.catch(() => {})
-      await forget()
+      if (at === session) await forget()
+      if (token) await fetchImpl(`${API}/auth/token/revoke`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' }).catch(() => {})
     },
 
     /** For tests: resolves when the trade after the browser came back is over. */
@@ -326,12 +329,15 @@ const parentOf = (pathLower) => pathLower.slice(0, Math.max(0, pathLower.lastInd
  */
 export function dropboxDrive({ call, download }) {
   let rootId = null
+  let generation = 0 // rises on forget(): an account asked for before it is not cached
   const getRootId = async () => {
     if (rootId) return rootId
+    const gen = generation
     const me = await call('users/get_current_account', null)
     if (typeof me?.account_id !== 'string') throw graphError('graph_error', 'Dropbox gave no account')
-    rootId = 'r' + createHash('sha256').update(me.account_id).digest('hex').slice(0, 24)
-    return rootId
+    const id = 'r' + createHash('sha256').update(me.account_id).digest('hex').slice(0, 24)
+    if (gen === generation) rootId = id
+    return id
   }
   const rootItem = async () => ({ id: await getRootId(), name: 'Dropbox', root: {}, folder: { childCount: 1 } })
   const shape = (e, parentId, atRoot = false) => ({
@@ -353,6 +359,7 @@ export function dropboxDrive({ call, download }) {
   return {
     /** Another sign-in may be another account: its root is asked again. */
     forget() {
+      generation++
       rootId = null
     },
     root: rootItem,

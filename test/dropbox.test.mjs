@@ -259,3 +259,49 @@ test('the drive asks for the account again after another sign-in', async () => {
   await dropbox.drive.rootId()
   assert.equal(dbx.calls.filter((c) => c.url.endsWith('/users/get_current_account')).length, 2)
 })
+
+test('races: a disconnect never erases a sign-in made meanwhile; an old account answer is not cached', async () => {
+  const dir = await tempDir()
+  const dbx = fakeDropbox()
+  const gates = {}
+  const gate = (name) => {
+    let open
+    gates[name] = new Promise((r) => (open = r))
+    return open
+  }
+  const releaseRevoke = gate('revoke')
+  const releaseAccount = gate('account')
+  let holdAccount = false
+  const fetch = async (url, init) => {
+    if (url.endsWith('/auth/token/revoke')) await gates.revoke
+    if (url.endsWith('/users/get_current_account') && holdAccount) await gates.account
+    return dbx.fetch(url, init)
+  }
+  const secrets = memory()
+  const listen = fakeListen()
+  const dropbox = createDropbox({ secrets, storage: memory(), fetch, dir: join(dir, 'cloud-dropbox'), listen: listen.listen, sleep: async () => {} })
+  const sign = async () => {
+    const st = new URL((await dropbox.handlers['dropbox.connect']()).authorizeUrl).searchParams.get('state')
+    listen.visit(`/dropbox?code=THE-CODE&state=${st}`)
+    await dropbox.auth.settled()
+  }
+  await sign()
+  const leaving = dropbox.handlers['dropbox.disconnect']() // waits on Dropbox's revoke
+  await new Promise((r) => setTimeout(r, 10))
+  await sign() // the person connects again meanwhile
+  releaseRevoke()
+  await leaving
+  assert.equal(secrets.m.has(SECRET_KEY), true, 'the new grant stays')
+  assert.equal((await dropbox.auth.status()).state, 'signed-in')
+  // An account lookup that started before forget() does not fill the cache after it.
+  holdAccount = true
+  const asking = dropbox.drive.rootId()
+  dropbox.drive.forget()
+  releaseAccount()
+  await asking
+  holdAccount = false
+  const count = () => dbx.calls.filter((c) => c.url.endsWith('/users/get_current_account')).length
+  const before = count()
+  await dropbox.drive.rootId()
+  assert.equal(count(), before + 1, 'asked again')
+})
