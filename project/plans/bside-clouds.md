@@ -113,10 +113,17 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
       a `provider` (src/cloud/library.mjs, OneDrive's requests unchanged), OneDrive and Dropbox as
       one cloud (src/cloud/clouds.mjs), the panel's cloud page for both, strings x6; status keeps
       the sign-in's reason (also fixed for OneDrive); test/dropbox.test.mjs; 259 tests pass.
-- [ ] Dropbox live test with the owner (he does it later; the coordinator says when): load the dev
-      copy (skill sync off, agentAccess false in local.b-side), disable the installed plugin while
-      it runs, owner connects and picks "B-Side demo", check the 3 albums list and play (AIMP
-      muted), then unload, re-enable the installed plugin (approval re-given), check one entry.
+- [x] Dropbox live test (2026-12-07, owner away with total autonomy; AIMP was closed, started and closed
+      again by the Worker, muted): dev copy loaded with the installed one disabled, Connect Dropbox on
+      the open session (Continue, Allow, no login asked), "B-Side demo" chosen: 3 albums, 7 tracks,
+      covers, a cloud badge; played muted, AIMP API and the DJ agree (playing, position advances), Next
+      and Previous work; disk after: about 124 KB under cloud-dropbox (cover, lrc, thumbnails, index)
+      plus a 64 KB queue stub, no audio file. Dev copy unloaded, Dropbox disconnected, installed 2.6.0
+      enabled (approval re-given), one B-Side, skill rewritten, DJ answers. Fixes 98b6ba2, 780f002
+      (DJ `source` is `cloud`; tool and skill text name Dropbox; tests use their own queue folder; Codex
+      medium review, no blocking finding). Seen, not changed: after a worker restart a playing cloud
+      track loses its cover and lyrics until the next track (the cloud queue lives in memory, as for
+      OneDrive); one "reading tags stopped (offline)" mid-sync, the next sync read the rest.
 - [x] Independent review of the Dropbox adapter (Codex `gpt-6.2-sol` high, read only, 7 rounds):
       fixed in cf3933c (revoke after a restart, odd loopback requests, account root per sign-in, a
       disconnect keeps another cloud's queue, honest browser page, Dropbox wording, only B-Side's
