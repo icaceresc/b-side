@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.7.0
+
+### Added
+
+- **Connect your Dropbox**, read only, like OneDrive. **Library › ⋯ › Dropbox › Connect Dropbox**
+  opens Dropbox's own page in your browser; press **Allow** there and B-Side notices by itself.
+  Choose the folders that hold your music: their albums join the library with covers, artist
+  pictures and lyrics, are searchable at once, and play in AIMP streamed, nothing written to disk.
+  Shuffle, the DJ for agents and `play_collection` work with Dropbox folders too.
+  Permissions: `account_info.read`, `files.metadata.read`, `files.content.read`. The sign-in is
+  sealed in Orca's secrets and **Disconnect** deletes it and what B-Side kept. No new plugin
+  permissions. Guide: [Connect your Dropbox](docs/guide.md#dropbox).
+
+### Changed
+
+- The DJ names a cloud track's source `cloud` (OneDrive or Dropbox) instead of `onedrive`.
+- The privacy page and the six READMEs and guides describe Dropbox: what it reads, its read-only
+  permissions, where the sign-in stays and how to disconnect.
+
 ## 2.6.0
 
 ### Added

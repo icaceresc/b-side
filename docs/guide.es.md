@@ -256,6 +256,40 @@ nada en tu OneDrive) y *offline_access* (mantener ese acceso sin preguntarte cad
 quitarle además el acceso a B-Side desde tu cuenta Microsoft, abre **account.live.com/consent/Manage**.
 Solo cuentas Microsoft personales.
 
+<a id="dropbox"></a>
+
+## Conecta tu Dropbox en B-Side
+
+Novedad de la 2.7. B-Side puede iniciar sesión en tu Dropbox por sí mismo, solo en lectura, y añadir
+a la biblioteca las carpetas que elijas, igual que con OneDrive: explora y busca cada álbum sin
+descargarlo, con portadas, fotos de artista y letras, y reprodúcelo en AIMP desde el tema que elijas.
+
+1. **Biblioteca › ⋯ › Dropbox › Conectar Dropbox**.
+2. La propia página de Dropbox se abre en tu navegador. Inicia sesión ahí y pulsa **Permitir**;
+   B-Side se da cuenta solo (mientras inicias sesión escucha en `127.0.0.1:47731` para recibir la
+   respuesta de Dropbox). B-Side nunca ve tu contraseña.
+3. De vuelta en B-Side, **Elegir carpetas**: abre tu Dropbox hasta la carpeta de música, márcala y
+   pulsa **Usar esta carpeta**. B-Side la lista y, una vez, lee las etiquetas de cada tema en los
+   primeros bytes del archivo, nunca el audio; busca cambios cada 15 minutos o al pulsar
+   **Sincronizar ahora**.
+
+**La reproducción** funciona como con OneDrive: AIMP reproduce cada tema en streaming por enlaces
+de corta vida que Dropbox da a B-Side y no escribe nada en el disco; B-Side renueva los enlaces
+mientras escuchas.
+
+**Qué guarda B-Side, y dónde.** La sesión: un token de renovación en los secretos cifrados de Orca,
+sellado con una clave que solo lee el worker de B-Side (`%LOCALAPPDATA%\B-Side\dropbox.key`); el
+token de acceso queda en memoria. Tus carpetas elegidas, en el almacenamiento de Orca de B-Side; la
+lista de sus archivos y las portadas, fotos de artista y letras descargadas, en
+`%LOCALAPPDATA%\B-Side\cloud-dropbox`.
+
+**Permisos y cómo revocarlos.** Solo lectura: *account_info.read* (qué cuenta está conectada, para
+que otra cuenta nunca se mezcle con la biblioteca de la anterior), *files.metadata.read* (listar tus
+carpetas y archivos) y *files.content.read* (leer los archivos que reproduces). B-Side nunca
+escribe, mueve ni borra nada de tu Dropbox. **Desconectar**, en la página de Dropbox, cierra la
+sesión y borra de este PC la sesión y todo lo que B-Side guarda arriba. Para quitar también el
+acceso de B-Side en tu cuenta de Dropbox, abre **dropbox.com/account/connected_apps**.
+
 <a id="my-clouds"></a>
 
 ## Streaming desde My Clouds
@@ -425,6 +459,7 @@ Sonando · Biblioteca · Buscar     índice, etiquetas,                        A
   (cada 5 s tras una comprobación fallida). Los archivos de tu PC no necesitan nada más. Solo escucha
   en 127.0.0.1, para el DJ ([El DJ para agentes](#dj)).
 - Con OneDrive conectado en B-Side, y solo entonces, también habla con Microsoft: `login.microsoftonline.com` para iniciar sesión, `graph.microsoft.com` para listar las carpetas elegidas (solo lectura) y los servidores de descarga de OneDrive para portadas, fotos de artista y letras, que son chicas (y el tema que AIMP reproduce por enlace). Qué guarda y cómo revocarlo: [Conecta tu OneDrive](#onedrive).
+- Con Dropbox conectado en B-Side, y solo entonces, también habla con Dropbox: `www.dropbox.com` para iniciar sesión, `api.dropboxapi.com` para listar las carpetas elegidas (solo lectura) y los servidores de descarga de Dropbox para las portadas, fotos de artista y letras pequeñas, los primeros bytes de cada tema (sus etiquetas) y el tema que AIMP reproduce por un enlace. Mientras inicias sesión escucha en `127.0.0.1:47731` para recibir la respuesta de Dropbox. Qué guarda y cómo revocarlo: [Conecta tu Dropbox](#dropbox).
 - Con **Agent skill** activado (está apagado si no lo activas), escribe su skill `SKILL.md` en `~/.claude/skills/b-side` y `~/.agents/skills/b-side`, solo donde existen esas carpetas, y la borra al desactivar el ajuste ([El DJ para agentes](#dj)).
 
 <a id="limitations"></a>
