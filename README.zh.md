@@ -5,7 +5,7 @@
 <h1 align="center"><img src="docs/icon.png" width="72" height="72" alt=""><br>B-Side</h1>
 
 <p align="center"><b>一边和智能体一起开发，一边在 Orca 里收听和管理你自己的音乐收藏。</b><br>
-音乐在 Windows 电脑上或 OneDrive 里都行，带同步歌词、三种皮肤，以及任何智能体都能操控的 DJ。<br>播放由免费播放器 AIMP 完成。</p>
+音乐在 Windows 电脑、OneDrive 或 Dropbox 里都行，带同步歌词、三种皮肤，以及任何智能体都能操控的 DJ。<br>播放由免费播放器 AIMP 完成。</p>
 
 <p align="center">
   <img src="docs/hero.webp" width="100%" alt="一个编辑器窗口，侧边栏里是 B-Side，正在播放带同步歌词的演示曲目：CD 皮肤先后换上两张封面的颜色，接着是黑胶和磁带，每套皮肤的标志都在转动">
@@ -35,7 +35,7 @@ CD 在深黑底色上披上每张封面的颜色，黑胶是皮革与低调的�
 
 ### 你的 OneDrive，无需下载
 
-在面板里连接你的个人 OneDrive：在任何设备上打开 Microsoft 的页面批准一个代码即可。其中的专辑会带着封面、艺人照片和歌词加入音乐库，立即可搜索，并在 AIMP 中串流播放：不往磁盘写入任何内容。只读。
+在面板里连接你的个人 OneDrive：在任何设备上打开 Microsoft 的页面批准一个代码即可。其中的专辑会带着封面、艺人照片和歌词加入音乐库，立即可搜索，并在 AIMP 中串流播放：不往磁盘写入任何内容。只读。Dropbox（2.7 新增）的用法相同，在 Dropbox 自己的页面上登录。
 
 <p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="用代码连接 OneDrive、已连接的文件夹，以及正在播放 OneDrive 曲目的音乐库"></p>
 
@@ -45,7 +45,7 @@ CD 在深黑底色上披上每张封面的颜色，黑胶是皮革与低调的�
 
 ### 本地、私密
 
-B-Side 只读取你的音乐文件夹，从不改动你的文件。无需账号，没有跟踪。它的联网用途：从 GitHub 下载一次它自己的0.5&nbsp;MB 辅助程序（经 SHA-256 校验，可关闭）；仅在你连接时访问 OneDrive；以及只在 127.0.0.1 上运行的智能体 DJ。
+B-Side 只读取你的音乐文件夹，从不改动你的文件。无需账号，没有跟踪。它的联网用途：从 GitHub 下载一次它自己的0.5&nbsp;MB 辅助程序（经 SHA-256 校验，可关闭）；仅在你连接时访问 OneDrive 或 Dropbox；以及只在 127.0.0.1 上运行的智能体 DJ。
 [它读取、写入和下载什么](docs/guide.zh.md#privacy)。
 
 ## 安装
@@ -69,6 +69,7 @@ Orca 会列出 B-Side 可以做的事，并打印末尾带 `--approve <代码>` 
 [更新](docs/guide.zh.md#update) ·
 [云端的音乐](docs/guide.zh.md#two-ways-to-use-it) ·
 [连接 OneDrive](docs/guide.zh.md#onedrive) ·
+[连接 Dropbox](docs/guide.zh.md#dropbox) ·
 [智能体 DJ](docs/guide.zh.md#dj) ·
 [工作原理](docs/guide.zh.md#how-it-works) ·
 [验证辅助程序](docs/guide.zh.md#verify-helper) ·

@@ -970,7 +970,7 @@ test('the whole flow through the worker: no token in logs, storage, answers or f
   const helper = { request: (cmd, args) => (cmd === 'musicFolder' ? Promise.resolve(null) : cmd === 'thumb' ? Promise.resolve(JPEG.toString('base64')) : aimp.call(cmd, args)), close() {} }
   const od = createOneDrive({ secrets, storage, protection: async () => 'os-keyring', clientId: CLIENT, fetch: ms.fetch, sleep: noSleep, dir: join(dir, 'cloud'), log: (m) => orca.log(redact(m)) })
   const library = createLibrary({ helper, settings, cacheDir: join(dir, 'cache'), cloud: od.cloud, log: (m) => orca.log(redact(m)) })
-  activate(orca, { aimp: helper, onedrive: od, queueDir: join(dir, 'queue'), agent: false, handlers: { library, playback: { dir: join(dir, 'queue'), sleep: noSleep } } })
+  activate(orca, { aimp: helper, onedrive: od, dropbox: null, queueDir: join(dir, 'queue'), agent: false, handlers: { library, playback: { dir: join(dir, 'queue'), sleep: noSleep } } })
   const ask = async (name, input) => handlers.get(name)(input)
   const answers = []
   const keep = async (p) => {

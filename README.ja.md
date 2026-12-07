@@ -5,7 +5,7 @@
 <h1 align="center"><img src="docs/icon.png" width="72" height="72" alt=""><br>B-Side</h1>
 
 <p align="center"><b>エージェントと開発しながら、自分の音楽コレクションを Orca で聴いて管理できます。</b><br>
-Windows PC でも OneDrive でも、同期歌詞と 3 つのスキン、どのエージェントでも操れる DJ 付き。<br>再生は無料プレーヤーの AIMP が担当します。</p>
+Windows PC でも OneDrive でも Dropbox でも、同期歌詞と 3 つのスキン、どのエージェントでも操れる DJ 付き。<br>再生は無料プレーヤーの AIMP が担当します。</p>
 
 <p align="center">
   <img src="docs/hero.webp" width="100%" alt="サイドバーに B-Side を表示したエディターのウィンドウ。デモ曲を同期歌詞つきで再生し、CD スキンが 2 枚のジャケットの色に変わり、続いてレコード、カセットに切り替わる。どのロゴも回転している">
@@ -35,7 +35,7 @@ CD は深い黒の上にジャケットごとの色をまとい、レコード�
 
 ### OneDrive をダウンロードせずに
 
-パネルから個人用 OneDrive をつなぎます。どの端末でも Microsoft のページでコードを承認するだけ。アルバムはジャケット、アーティスト画像、歌詞とともにライブラリに加わり、すぐに検索でき、AIMP でストリーミング再生されます。ディスクには何も書き込みません。読み取り専用です。
+パネルから個人用 OneDrive をつなぎます。どの端末でも Microsoft のページでコードを承認するだけ。アルバムはジャケット、アーティスト画像、歌詞とともにライブラリに加わり、すぐに検索でき、AIMP でストリーミング再生されます。ディスクには何も書き込みません。読み取り専用です。Dropbox（2.7 の新機能）も同じように使え、サインインは Dropbox 自身のページで行います。
 
 <p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="コードで OneDrive をつなぐ画面、接続済みのフォルダー、OneDrive の曲を再生中のライブラリ"></p>
 
@@ -45,7 +45,7 @@ B-Side の設定で **Agent skill** をオンにすれば、Claude や Codex な
 
 ### ローカルで、プライベート
 
-B-Side は音楽フォルダーを読むだけで、ファイルを変更しません。アカウント不要、トラッキングなし。ネットワークを使うのは、GitHub からの自前ヘルパー（0.5&nbsp;MB、SHA-256 で検証、オフにも可）の初回ダウンロード、接続した場合の OneDrive、そして 127.0.0.1 だけで動くエージェント用 DJ です。
+B-Side は音楽フォルダーを読むだけで、ファイルを変更しません。アカウント不要、トラッキングなし。ネットワークを使うのは、GitHub からの自前ヘルパー（0.5&nbsp;MB、SHA-256 で検証、オフにも可）の初回ダウンロード、接続した場合の OneDrive と Dropbox、そして 127.0.0.1 だけで動くエージェント用 DJ です。
 [何を読み、書き、ダウンロードするか](docs/guide.ja.md#privacy)。
 
 ## インストール
@@ -69,6 +69,7 @@ Orca が B-Side に許可される内容を表示し、`--approve <コード>` �
 [アップデート](docs/guide.ja.md#update) ·
 [クラウドにある音楽](docs/guide.ja.md#two-ways-to-use-it) ·
 [OneDrive に接続](docs/guide.ja.md#onedrive) ·
+[Dropbox に接続](docs/guide.ja.md#dropbox) ·
 [エージェント用 DJ](docs/guide.ja.md#dj) ·
 [しくみ](docs/guide.ja.md#how-it-works) ·
 [ヘルパーを確認する](docs/guide.ja.md#verify-helper) ·

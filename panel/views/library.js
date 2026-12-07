@@ -1142,6 +1142,7 @@ function libraryMenuItems(opener) {
   return [
     { label: t('changeFolders'), icon: 'folder', run: () => openFolders(opener) },
     { label: t('libOneDrive'), icon: 'cloud', run: () => openOneDrive(opener) },
+    { label: t('libDropbox'), icon: 'cloud', run: () => openDropbox(opener) },
     { label: t('rescan'), icon: 'refresh', run: () => rescan() },
     { label: t('libShuffle'), icon: 'shuffle', run: () => playCollection() },
     // One folder only when there are several (with one it is everything); the menu scrolls.

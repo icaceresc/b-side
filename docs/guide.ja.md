@@ -168,6 +168,22 @@ Music\
 
 **アクセス許可と取り消し。** *Files.Read*(ファイルの読み取り。B-Side が OneDrive に書き込み・移動・削除をすることはありません)と *offline_access*(1 時間ごとに確認せずアクセスを維持)。OneDrive ページの **接続を解除** でサインアウトし、B-Side が保持する上記のものをこの PC から削除します。AIMP が自分のプレイリストに保存したリンクは B-Side では削除せず、約 1 時間以内に使えなくなります。Microsoft アカウントから B-Side のアクセスも取り消すには **account.live.com/consent/Manage** を開きます。個人用 Microsoft アカウントのみ対応です。
 
+<a id="dropbox"></a>
+
+## B-Side で Dropbox に接続する
+
+2.7 の新機能。B-Side は Dropbox に自分でサインインし（読み取り専用）、選んだフォルダーを OneDrive と同じようにライブラリに加えます。アルバムをダウンロードせずに閲覧・検索でき、ジャケット、アーティスト画像、歌詞も付き、選んだ曲から AIMP で再生できます。
+
+1. **ライブラリ › ⋯ › Dropbox › Dropbox に接続**。
+2. ブラウザーで Dropbox 自身のページが開きます。そこでサインインして **許可** を押してください。B-Side は自動で気づきます（サインイン中は Dropbox の応答を受け取るため `127.0.0.1:47731` で待ち受けます）。B-Side がパスワードを見ることはありません。
+3. B-Side に戻って **フォルダーを選ぶ**：Dropbox を音楽フォルダーまで開き、チェックして **このフォルダーを使う** を押します。B-Side は一覧を作り、各曲のタグをファイルの先頭部分から一度だけ読みます（音声そのものは読みません）。15 分ごと、または **今すぐ同期** を押したときに変更を確認します。
+
+**再生**は OneDrive と同じです。AIMP は Dropbox が B-Side に渡す短時間有効なリンクで各曲をストリーミングし、ディスクには何も書き込みません。B-Side は聴いている間リンクを更新します。
+
+**B-Side が保存するもの、その場所。** サインイン：Orca の暗号化されたプラグインのシークレットにあるリフレッシュトークン。B-Side のワーカーだけが読めるキー（`%LOCALAPPDATA%\B-Side\dropbox.key`）で封印されています。アクセストークンはメモリ内だけです。選んだフォルダーは B-Side の Orca ストレージに、ファイル一覧とダウンロードしたジャケット・アーティスト画像・歌詞は `%LOCALAPPDATA%\B-Side\cloud-dropbox` にあります。
+
+**権限と取り消し方。** すべて読み取り専用です：*account_info.read*（どのアカウントが接続されているか。別のアカウントのライブラリと混ざらないようにするため）、*files.metadata.read*（フォルダーとファイルの一覧）、*files.content.read*（再生するファイルの読み取り）。B-Side が Dropbox 内のものを書き込み・移動・削除することはありません。Dropbox のページの **切断** はサインアウトし、上記のサインインと B-Side が保存したものをこの PC から削除します。Dropbox アカウント側でも B-Side のアクセスを外すには **dropbox.com/account/connected_apps** を開きます。
+
 <a id="my-clouds"></a>
 
 ## My Clouds からストリーミングする
@@ -273,6 +289,7 @@ Orca パネル ──plugin.request──▶ B-Side ワーカー (Node) ──st
   **設定 › Plugins › B-Side › Native helper** をオフにします。B-Side は常に PowerShell 版ヘルパーを使い、ダウンロードしなくなります。また、クラウドからストリーミングした曲の再生中、30 秒ごと（確認に失敗したあとは 5 秒ごと）に `graph.microsoft.com:443` への TCP 接続を開いて閉じ、何も送らずに接続を確認します。
   PC 上のファイルにはそれ以外何も要りません。待ち受けるのは 127.0.0.1 上の DJ だけです（[エージェント用 DJ](#dj)）。
 - B-Side で OneDrive に接続したときだけ、Microsoft とも通信します。サインインに `login.microsoftonline.com`、選んだフォルダーの一覧(読み取り専用)に `graph.microsoft.com`、小さなジャケット・アーティスト画像・歌詞(とリンク経由で AIMP が再生する曲)に OneDrive のダウンロードサーバーです。保存するものと取り消し方法: [B-Side で OneDrive に接続する](#onedrive)。
+- B-Side で Dropbox に接続している場合に限り、Dropbox とも通信します：サインインに `www.dropbox.com`、選んだフォルダーの一覧（読み取り専用）に `api.dropboxapi.com`、小さなジャケット・アーティスト画像・歌詞、各曲の先頭部分（タグ）、AIMP がリンクで再生する曲に Dropbox のダウンロードサーバー。サインイン中は Dropbox の応答を受け取るため `127.0.0.1:47731` で待ち受けます。保存内容と取り消し方：[B-Side で Dropbox に接続する](#dropbox)。
 - **Agent skill** をオンにした場合のみ（既定はオフ）、スキルファイル `SKILL.md` を `~/.claude/skills/b-side` と `~/.agents/skills/b-side` に書き込みます（そのフォルダーがある場合のみ）。設定をオフにすると削除します（[エージェント用 DJ](#dj)）。
 
 <a id="limitations"></a>

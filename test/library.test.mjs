@@ -480,7 +480,7 @@ test('player.state carries the library ids of the playing file', async () => {
     })
   }
   const library = { handlers: {}, idsForPath: (f) => (f === 'C:\\Lib\\a.flac' ? { trackId: 'tA', albumId: 'lA' } : { trackId: null, albumId: null }) }
-  const h = createHandlers({ aimp, library, online: { get: () => ({ online: true }) } })
+  const h = createHandlers({ aimp, library, online: { get: () => ({ online: true }) }, playback: { dir: SCRATCH } })
   const s = await h['player.state']()
   assert.equal(s.track.trackId, 'tA')
   assert.equal(s.track.albumId, 'lA')

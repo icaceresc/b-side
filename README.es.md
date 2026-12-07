@@ -5,7 +5,7 @@
 <h1 align="center"><img src="docs/icon.png" width="72" height="72" alt=""><br>B-Side</h1>
 
 <p align="center"><b>Escucha y maneja tu propia colección de música desde Orca mientras construyes con agentes.</b><br>
-En tu PC con Windows o en tu OneDrive, con letras sincronizadas, tres aspectos y un DJ que cualquier agente puede manejar.<br>Suena en AIMP, un reproductor gratuito.</p>
+En tu PC con Windows, en tu OneDrive o en tu Dropbox, con letras sincronizadas, tres aspectos y un DJ que cualquier agente puede manejar.<br>Suena en AIMP, un reproductor gratuito.</p>
 
 <p align="center">
   <img src="docs/hero.webp" width="100%" alt="Una ventana de editor con B-Side en su barra lateral reproduciendo una canción de demostración con letra sincronizada: el aspecto CD toma los colores de dos portadas, luego Vinilo y Casete, cada uno con su logo girando">
@@ -41,7 +41,7 @@ levanta al pausar y los carretes giran solo mientras suena la música.
 
 Conecta tu OneDrive personal desde el panel con un código que apruebas en la página de Microsoft,
 desde cualquier dispositivo. Sus álbumes entran a la biblioteca con portadas, fotos de artista y
-letras, se buscan al instante y suenan en AIMP en streaming: no se escribe nada en el disco. Solo lectura.
+letras, se buscan al instante y suenan en AIMP en streaming: no se escribe nada en el disco. Solo lectura. Dropbox (nuevo en 2.7) funciona igual, y se inicia sesión en la propia página de Dropbox.
 
 <p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="Conectar OneDrive con un código, la carpeta conectada y la biblioteca reproduciendo un tema de OneDrive"></p>
 
@@ -55,7 +55,7 @@ encola, salta y ajusta el volumen a través de B-Side, solo en este PC, y nunca 
 
 B-Side solo lee tus carpetas de música y nunca cambia tus archivos. Sin cuenta y sin rastreo. Usa la red
 para descargar una vez, desde GitHub, su propio ayudante de 0,5&nbsp;MB (verificado por SHA-256, se puede
-desactivar), para OneDrive solo si lo conectas, y el DJ de los agentes solo en 127.0.0.1.
+desactivar), para OneDrive o Dropbox solo si los conectas, y el DJ de los agentes solo en 127.0.0.1.
 [Qué lee, qué escribe y qué descarga](docs/guide.es.md#privacy).
 
 ## Instalación
@@ -82,6 +82,7 @@ ejecútalo. Luego abre **B-Side** en la barra lateral derecha y elige tus carpet
 [Actualizar](docs/guide.es.md#update) ·
 [Tu música en la nube](docs/guide.es.md#two-ways-to-use-it) ·
 [Conecta tu OneDrive](docs/guide.es.md#onedrive) ·
+[Conecta tu Dropbox](docs/guide.es.md#dropbox) ·
 [El DJ para agentes](docs/guide.es.md#dj) ·
 [Cómo funciona](docs/guide.es.md#how-it-works) ·
 [Comprobar el helper](docs/guide.es.md#verify-helper) ·

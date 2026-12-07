@@ -80,6 +80,7 @@ const openArtist = (id, opener) => id && pushPage(artistPage(id), opener)
 const openGenre = (name, opener) => name && pushPage(genrePage(name), opener)
 const openFolders = (opener) => pushPage(foldersPage(), opener)
 const openOneDrive = (opener) => pushPage(onedrivePage(), opener)
+const openDropbox = (opener) => pushPage(dropboxPage(), opener)
 function goBack() {
   if (!STACKS) return false
   const stack = STACKS[UI.tab]
@@ -89,7 +90,7 @@ function goBack() {
 // A page again from its key ("album:<id>"), for a new index or a new language.
 function remake(key) {
   const [kind, ...rest] = String(key || '').split(':')
-  const make = { album: albumPage, artist: artistPage, genre: genrePage, folders: foldersPage, onedrive: onedrivePage }[kind]
+  const make = { album: albumPage, artist: artistPage, genre: genrePage, folders: foldersPage, onedrive: onedrivePage, dropbox: dropboxPage }[kind]
   return make ? make(rest.join(':')) : null
 }
 // After a new index: the open pages show what they showed, from the new data.
@@ -402,6 +403,7 @@ globalThis.BSideApp = {
   openGenre: (name) => pushPage(genrePage(name), null, quietly),
   openFolders: () => pushPage(foldersPage(), null, quietly),
   openOneDrive: () => pushPage(onedrivePage(), null, quietly),
+  openDropbox: () => pushPage(dropboxPage(), null, quietly),
   section: setSection,
   skin: (name) => setSkin(name, { save: false }),
   search(q) {

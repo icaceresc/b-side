@@ -5,7 +5,7 @@
 <h1 align="center"><img src="docs/icon.png" width="72" height="72" alt=""><br>B-Side</h1>
 
 <p align="center"><b>Listen to and manage your own music collection from Orca while you build with agents.</b><br>
-On your Windows PC or in your OneDrive, with synced lyrics, three skins and a DJ any agent can drive.<br>AIMP, a free player, does the playing.</p>
+On your Windows PC, in your OneDrive or in your Dropbox, with synced lyrics, three skins and a DJ any agent can drive.<br>AIMP, a free player, does the playing.</p>
 
 <p align="center">
   <img src="docs/hero.webp" width="100%" alt="An editor window with B-Side in its sidebar, playing a demo track with synced lyrics: the CD skin takes the colours of two covers, then Vinyl and Cassette, each with its logo turning">
@@ -41,7 +41,7 @@ pause, the reels turn only while the music plays.
 
 Connect your personal OneDrive from the panel with a code you approve on Microsoft's page, from any
 device. Its albums join the library with covers, artist pictures and lyrics, searchable at once, and
-play in AIMP streamed: nothing is written to disk. Read only.
+play in AIMP streamed: nothing is written to disk. Read only. Dropbox (new in 2.7) works the same, signing in on Dropbox's own page.
 
 <p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="Connecting OneDrive with a code, the connected folder, and the library playing a track from OneDrive"></p>
 
@@ -55,7 +55,7 @@ skips and sets the volume through B-Side on this PC only, and never changes your
 
 B-Side only reads your music folders and never changes your files. No account, no tracking. Its
 network use: a one-time 0.5&nbsp;MB download of its own helper from GitHub (checked by SHA-256, can be
-turned off), OneDrive only if you connect it, and the agents' DJ on 127.0.0.1 only.
+turned off), OneDrive or Dropbox only if you connect one, and the agents' DJ on 127.0.0.1 only.
 [What it reads, writes and downloads](docs/guide.md#privacy).
 
 ## Install
@@ -82,6 +82,7 @@ Orca lists what B-Side may do and prints the same command with `--approve <code>
 [Update](docs/guide.md#update) ·
 [Your music in the cloud](docs/guide.md#two-ways-to-use-it) ·
 [Connect your OneDrive](docs/guide.md#onedrive) ·
+[Connect your Dropbox](docs/guide.md#dropbox) ·
 [The DJ for agents](docs/guide.md#dj) ·
 [How it works](docs/guide.md#how-it-works) ·
 [Check the helper](docs/guide.md#verify-helper) ·

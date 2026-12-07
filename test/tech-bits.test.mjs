@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createHandlers } from '../src/player.mjs'
+import { fileURLToPath } from 'node:url'
 
 const raw = (fileName) => ({
   running: true, state: 'playing', positionMs: 1, durationMs: 2, volume: 50, mute: false, shuffle: false, repeat: false,
@@ -13,7 +14,7 @@ const library = {
   model: { trackById: new Map([['t1', { albumId: 'a1', bits: 16 }]]) },
   handlers: {}
 }
-const handlers = (fileName) => createHandlers({ aimp: { request: async () => raw(fileName), close() {} }, online: { get: () => ({ online: true }) }, library })
+const handlers = (fileName) => createHandlers({ aimp: { request: async () => raw(fileName), close() {} }, online: { get: () => ({ online: true }) }, library, playback: { dir: fileURLToPath(new URL('../scratch/', import.meta.url)) } })
 
 test('a library track gets its bit depth in the playing quality', async () => {
   const s = await handlers('C:\Music\known.flac')['player.state']()

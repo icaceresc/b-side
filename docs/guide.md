@@ -248,6 +248,37 @@ hour). **Disconnect**, on the OneDrive page, signs out and deletes from this PC 
 remove B-Side's access from your Microsoft account too, open **account.live.com/consent/Manage**.
 Only personal Microsoft accounts.
 
+<a id="dropbox"></a>
+
+## Connect your Dropbox in B-Side
+
+New in 2.7. B-Side can sign in to your Dropbox itself, read only, and add the folders you choose to
+the library, the same way as OneDrive: browse and search every album without downloading it, with
+covers, artist pictures and lyrics, and play it in AIMP from the track you pick.
+
+1. **Library › ⋯ › Dropbox › Connect Dropbox**.
+2. Dropbox's own page opens in your browser. Sign in there and press **Allow**; B-Side notices by
+   itself (while you sign in it listens on `127.0.0.1:47731` to receive Dropbox's answer). B-Side
+   never sees your password.
+3. Back in B-Side, **Choose folders**: open your Dropbox down to your music folder, tick it and press
+   **Use this folder**. B-Side lists it, then reads each track's tags from the first bytes of the
+   file, never the audio, once; it looks for changes every 15 minutes, or when you press **Sync now**.
+
+**Playing** works as with OneDrive: AIMP streams each track through short-lived links Dropbox gives
+B-Side and writes nothing of it to disk; B-Side renews the links while you listen.
+
+**What B-Side keeps, and where.** The sign-in: a refresh token in Orca's encrypted plugin secrets,
+sealed with a key only B-Side's worker reads (`%LOCALAPPDATA%\B-Side\dropbox.key`); the access token
+stays in memory. Your chosen folders in B-Side's Orca storage; the list of their files and the
+covers, artist pictures and lyrics it downloaded in `%LOCALAPPDATA%\B-Side\cloud-dropbox`.
+
+**Permissions and how to revoke them.** Read only: *account_info.read* (which account is connected,
+so another account never mixes with the last one's library), *files.metadata.read* (list your
+folders and files) and *files.content.read* (read the files you play). B-Side never writes, moves or
+deletes anything in your Dropbox. **Disconnect**, on the Dropbox page, signs out and deletes from
+this PC the sign-in and everything B-Side keeps above. To remove B-Side's access from your Dropbox
+account too, open **dropbox.com/account/connected_apps**.
+
 <a id="my-clouds"></a>
 
 ## Stream from My Clouds
@@ -406,6 +437,7 @@ Playing · Library · Search             library index, tags,                   
   `graph.microsoft.com:443`, sending nothing, every 30 s (every 5 s after a failed check). Files
   on your PC need nothing else. It listens only on 127.0.0.1, for the DJ ([The DJ for agents](#dj)).
 - With OneDrive connected in B-Side, and only then, it also talks to Microsoft: `login.microsoftonline.com` to sign in, `graph.microsoft.com` to list the chosen folders (read only), and OneDrive's download servers for small covers, artist pictures and lyrics, the first bytes of each track (its tags), and the track AIMP plays through a link. What it keeps and how to revoke it: [Connect your OneDrive](#onedrive).
+- With Dropbox connected in B-Side, and only then, it also talks to Dropbox: `www.dropbox.com` to sign in, `api.dropboxapi.com` to list the chosen folders (read only), and Dropbox's download servers for small covers, artist pictures and lyrics, the first bytes of each track (its tags), and the track AIMP plays through a link. While you sign in it listens on `127.0.0.1:47731` to receive Dropbox's answer. What it keeps and how to revoke it: [Connect your Dropbox](#dropbox).
 - With **Agent skill** on (it is off unless you turn it on), it writes its skill file `SKILL.md` in `~/.claude/skills/b-side` and `~/.agents/skills/b-side`, only where those folders exist, and deletes it when you turn the setting off ([The DJ for agents](#dj)).
 
 <a id="limitations"></a>

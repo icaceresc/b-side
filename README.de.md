@@ -5,7 +5,7 @@
 <h1 align="center"><img src="docs/icon.png" width="72" height="72" alt=""><br>B-Side</h1>
 
 <p align="center"><b>Hör und verwalte deine eigene Musiksammlung in Orca, während du mit Agenten entwickelst.</b><br>
-Auf deinem Windows-PC oder in deinem OneDrive, mit synchronen Songtexten, drei Skins und einem DJ, den jeder Agent bedienen kann.<br>Abgespielt wird sie von AIMP, einem kostenlosen Player.</p>
+Auf deinem Windows-PC, in deinem OneDrive oder in deiner Dropbox, mit synchronen Songtexten, drei Skins und einem DJ, den jeder Agent bedienen kann.<br>Abgespielt wird sie von AIMP, einem kostenlosen Player.</p>
 
 <p align="center">
   <img src="docs/hero.webp" width="100%" alt="Ein Editorfenster mit B-Side in der Seitenleiste, das einen Demo-Titel mit synchronisiertem Songtext spielt: der Skin CD nimmt die Farben zweier Cover an, dann folgen Vinyl und Kassette, jeweils mit drehendem Logo">
@@ -41,7 +41,7 @@ Tonarm hebt sich bei Pause, die Spulen drehen sich nur, solange Musik läuft.
 
 Verbinde dein persönliches OneDrive im Panel mit einem Code, den du auf Microsofts Seite bestätigst,
 von jedem Gerät aus. Seine Alben kommen mit Covern, Künstlerbildern und Songtexten in die Bibliothek,
-sofort durchsuchbar, und laufen in AIMP als Stream: nichts wird auf die Platte geschrieben. Nur lesend.
+sofort durchsuchbar, und laufen in AIMP als Stream: nichts wird auf die Platte geschrieben. Nur lesend. Dropbox (neu in 2.7) funktioniert genauso, die Anmeldung läuft auf Dropboxs eigener Seite.
 
 <p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="OneDrive mit einem Code verbinden, der verbundene Ordner und die Bibliothek, die einen Titel aus OneDrive spielt"></p>
 
@@ -56,7 +56,7 @@ nie deine Dateien oder Konten.
 
 B-Side liest nur deine Musikordner und verändert nie deine Dateien. Kein Konto, kein Tracking. Das Netzwerk
 nutzt es für einen einmaligen Download seines eigenen Helfers von GitHub (0,5&nbsp;MB, per SHA-256 geprüft,
-abschaltbar), für OneDrive nur, wenn du es verbindest, und für den DJ der Agenten nur auf 127.0.0.1.
+abschaltbar), für OneDrive oder Dropbox nur, wenn du sie verbindest, und für den DJ der Agenten nur auf 127.0.0.1.
 [Was es liest, schreibt und herunterlädt](docs/guide.de.md#privacy).
 
 ## Installation
@@ -83,6 +83,7 @@ es für dich ein: [Installation im Detail](docs/guide.de.md#install).
 [Aktualisieren](docs/guide.de.md#update) ·
 [Deine Musik in der Cloud](docs/guide.de.md#two-ways-to-use-it) ·
 [OneDrive verbinden](docs/guide.de.md#onedrive) ·
+[Dropbox verbinden](docs/guide.de.md#dropbox) ·
 [Der DJ für Agenten](docs/guide.de.md#dj) ·
 [So funktioniert es](docs/guide.de.md#how-it-works) ·
 [Den Helfer prüfen](docs/guide.de.md#verify-helper) ·

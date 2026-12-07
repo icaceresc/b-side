@@ -38,7 +38,7 @@ export const TOOLS = [
   {
     name: 'now_playing',
     title: 'What is playing',
-    description: "What AIMP is playing through B-Side: title, artist, album, whether it plays or is paused, position, length, volume, shuffle and repeat, and whether the track is on this PC or in OneDrive.",
+    description: "What AIMP is playing through B-Side: title, artist, album, whether it plays or is paused, position, length, volume, shuffle and repeat, and whether the track is on this PC or in the cloud (OneDrive or Dropbox).",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
@@ -70,7 +70,7 @@ export const TOOLS = [
   {
     name: 'search_library',
     title: 'Search the music library',
-    description: "Searches the person's music library (their folders and OneDrive) by name; accents and case do not matter. Returns artists, albums and tracks with the ids that play and enqueue take.",
+    description: "Searches the person's music library (their folders, OneDrive and Dropbox) by name; accents and case do not matter. Returns artists, albums and tracks with the ids that play and enqueue take.",
     inputSchema: {
       type: 'object',
       properties: { query: { type: 'string', minLength: 1, maxLength: 200 }, limit: { type: 'integer', minimum: 1, maximum: MAX_RESULTS } },
@@ -113,7 +113,7 @@ export const TOOLS = [
     name: 'play_collection',
     title: 'Play the whole collection',
     description:
-      'Plays the whole library, or one folder of it, shuffled (`shuffle` false keeps library order), replacing what AIMP plays. `folder` is a library folder\'s name, a connected OneDrive folder\'s name, or any folder inside one (an artist\'s, an album\'s), by name; leave it out for everything. A library over 5000 tracks plays a random 5000.',
+      'Plays the whole library, or one folder of it, shuffled (`shuffle` false keeps library order), replacing what AIMP plays. `folder` is a library folder\'s name, a connected OneDrive or Dropbox folder\'s name, or any folder inside one (an artist\'s, an album\'s), by name; leave it out for everything. A library over 5000 tracks plays a random 5000.',
     inputSchema: {
       type: 'object',
       properties: { folder: { type: 'string', minLength: 1, maxLength: 400 }, shuffle: { type: 'boolean' } },
@@ -155,7 +155,7 @@ export function createDj(handlers) {
       muted: Boolean(s.mute),
       shuffle: Boolean(s.shuffle),
       repeat: Boolean(s.repeat),
-      source: t ? (t.cloud ? 'onedrive' : 'pc') : null
+      source: t ? (t.cloud ? 'cloud' : 'pc') : null
     }
     if (!t) return { text: `AIMP is ${s.state}; no track.`, data }
     const clock = (n) => (n == null ? '?' : `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`)

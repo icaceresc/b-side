@@ -257,6 +257,40 @@ fragen). **Trennen** auf der OneDrive-Seite meldet ab und löscht alles, was B-S
 Um B-Sides Zugriff auch in deinem Microsoft-Konto zu entfernen, öffne
 **account.live.com/consent/Manage**. Nur private Microsoft-Konten.
 
+<a id="dropbox"></a>
+
+## Dropbox in B-Side verbinden
+
+Neu in 2.7. B-Side kann sich selbst in deiner Dropbox anmelden, nur lesend, und die Ordner, die du
+wählst, in die Bibliothek aufnehmen, wie bei OneDrive: jedes Album ohne Download durchsuchen, mit
+Covern, Künstlerbildern und Songtexten, und in AIMP ab dem gewählten Titel abspielen.
+
+1. **Bibliothek › ⋯ › Dropbox › Dropbox verbinden**.
+2. Die eigene Seite von Dropbox öffnet sich in deinem Browser. Melde dich dort an und drück auf
+   **Zulassen**; B-Side merkt es von selbst (während der Anmeldung lauscht es auf
+   `127.0.0.1:47731`, um Dropboxs Antwort zu empfangen). B-Side sieht nie dein Passwort.
+3. Zurück in B-Side: **Ordner wählen**, öffne deine Dropbox bis zum Musikordner, hake ihn an und
+   drück auf **Diesen Ordner verwenden**. B-Side listet ihn und liest einmal die Tags jedes Titels
+   aus den ersten Bytes der Datei, nie das Audio; es sucht alle 15 Minuten nach Änderungen oder wenn
+   du **Jetzt synchronisieren** drückst.
+
+**Das Abspielen** läuft wie bei OneDrive: AIMP streamt jeden Titel über kurzlebige Links, die Dropbox
+B-Side gibt, und schreibt nichts auf die Platte; B-Side erneuert die Links, während du hörst.
+
+**Was B-Side speichert, und wo.** Die Anmeldung: ein Refresh-Token in Orcas verschlüsselten
+Plugin-Geheimnissen, versiegelt mit einem Schlüssel, den nur der Worker von B-Side liest
+(`%LOCALAPPDATA%\B-Side\dropbox.key`); das Access-Token bleibt im Speicher. Deine gewählten Ordner
+liegen in B-Sides Orca-Speicher; die Liste ihrer Dateien sowie heruntergeladene Cover,
+Künstlerbilder und Songtexte in `%LOCALAPPDATA%\B-Side\cloud-dropbox`.
+
+**Berechtigungen und wie du sie widerrufst.** Nur lesend: *account_info.read* (welches Konto
+verbunden ist, damit ein anderes Konto sich nie mit der Bibliothek des vorigen mischt),
+*files.metadata.read* (deine Ordner und Dateien auflisten) und *files.content.read* (die Dateien
+lesen, die du abspielst). B-Side schreibt, verschiebt oder löscht nie etwas in deiner Dropbox.
+**Trennen** auf der Dropbox-Seite meldet ab und löscht von diesem PC die Anmeldung und alles oben
+Genannte. Um B-Sides Zugriff auch in deinem Dropbox-Konto zu entfernen, öffne
+**dropbox.com/account/connected_apps**.
+
 <a id="my-clouds"></a>
 
 ## Aus My Clouds streamen
@@ -427,6 +461,7 @@ Läuft · Mediathek · Suche      Mediathek-Index, Tags,                 Remote 
   (und schließt), ohne etwas zu senden, alle 30 s (alle 5 s nach einer fehlgeschlagenen Prüfung).
   Dateien auf deinem PC brauchen sonst nichts. Es lauscht nur auf 127.0.0.1, für den DJ ([Der DJ für Agenten](#dj)).
 - Mit in B-Side verbundenem OneDrive, und nur dann, spricht es auch mit Microsoft: `login.microsoftonline.com` zum Anmelden, `graph.microsoft.com` zum Auflisten der gewählten Ordner (nur lesend) und OneDrives Download-Server für kleine Cover, Künstlerbilder und Songtexte (und den Titel, den AIMP über einen Link spielt). Was es aufbewahrt und wie du widerrufst: [Dein OneDrive verbinden](#onedrive).
+- Ist Dropbox in B-Side verbunden, und nur dann, spricht es auch mit Dropbox: `www.dropbox.com` zur Anmeldung, `api.dropboxapi.com`, um die gewählten Ordner aufzulisten (nur lesend), und Dropboxs Download-Server für kleine Cover, Künstlerbilder und Songtexte, die ersten Bytes jedes Titels (seine Tags) und den Titel, den AIMP über einen Link abspielt. Während der Anmeldung lauscht es auf `127.0.0.1:47731`, um Dropboxs Antwort zu empfangen. Was es speichert und wie du es widerrufst: [Dropbox verbinden](#dropbox).
 - Mit **Agent skill** an (aus, solange du es nicht einschaltest) schreibt es seine Skill-Datei `SKILL.md` nach `~/.claude/skills/b-side` und `~/.agents/skills/b-side`, nur wo diese Ordner existieren, und löscht sie, wenn du die Einstellung ausschaltest ([Der DJ für Agenten](#dj)).
 
 <a id="limitations"></a>

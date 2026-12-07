@@ -381,6 +381,26 @@ test('a long list stops going in, and nothing is reopened, when AIMP plays somet
   assert.deepEqual(aimp.cmds().filter((c) => c === 'openFile' || c === 'insertFile'), ['openFile', 'insertFile'], 'no step and no reopen of track 30')
 })
 
+test('disconnecting one cloud keeps a queue of another cloud', async () => {
+  const fs = fakeFs()
+  const B = String.fromCharCode(92)
+  const od = { id: 'c1', path: B + B + ['b-side-onedrive', 'F', 'a.flac'].join(B), cloud: true, title: 'A', artist: 'X', album: 'Y', durationMs: 1000, number: 1, disc: 1, albumId: 'al' }
+  let known = [od]
+  fs.readFile = async (p) => {
+    if (!fs.files.has(p)) throw Object.assign(new Error('missing'), { code: 'ENOENT' })
+    return fs.files.get(p).text
+  }
+  // A OneDrive queue as a previous worker left it.
+  await fs.writeFile(join(DIR, 'cloud-queue.json'), JSON.stringify({ list: [{ id: 'c1' }], added: [{ i: 0, at: 0 }], last: -1 }))
+  const again = createPlayback({ call: async (cmd) => (cmd === 'state' ? { running: true, state: 'stopped', track: { active: false } } : true), resolveTracks: async (ids) => known.filter((t) => ids.includes(t.id)), albumTracks: async () => [], dir: DIR, fs, sleep: async () => {}, random: () => 'r' })
+  await again.restored
+  await again.forgetCloud((p) => p.toLowerCase().startsWith(B + B + 'b-side-dropbox' + B))
+  assert.equal(fs.files.has(join(DIR, 'cloud-queue.json')), true, "Dropbox's disconnect leaves OneDrive's queue")
+  known = [] // OneDrive cleared: its tracks are unknown now
+  await again.forgetCloud((p) => p.toLowerCase().startsWith(B + B + 'b-side-onedrive' + B))
+  assert.equal(fs.files.has(join(DIR, 'cloud-queue.json')), false)
+})
+
 test('requests run one at a time', async () => {
   const { aimp, playback } = setup({ lag: 3 })
   await Promise.all([playback.playTracks({ trackIds: ['t1', 't2'] }), playback.playTracks({ trackIds: ['r1', 'r2'] })])

@@ -38,7 +38,11 @@ async function readRaw(path) {
 export function createImageStore({ helper, cacheDir, timeout = 20000, localCopy = async () => null, cloudDir = null }) {
   const dir = join(cacheDir, 'images')
   // OneDrive pictures (src/cloud) are kept apart, so disconnecting OneDrive removes them.
-  const dirFor = (source) => (source.type === 'cloud' && cloudDir ? cloudDir : dir)
+  // cloudDir: a folder, or a function of the picture's virtual path (one folder per cloud).
+  const dirFor = (source) => {
+    const d = source.type === 'cloud' ? (typeof cloudDir === 'function' ? cloudDir(source.path) : cloudDir) : null
+    return d || dir
+  }
   const inflight = new Map()
 
   async function make(source, px) {

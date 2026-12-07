@@ -25,7 +25,9 @@ export function createOneDrive({ secrets = null, storage = null, protection, fet
     await cloud.ensureLoaded()
     const a = await auth.status()
     if (a.state === 'signed-in') void cloud.touch().catch(() => {})
-    return { ...a, ...cloud.status() }
+    // Signed out, the sign-in's reason (declined, revoked...) is the one to show; signed in, the sync's.
+    const c = cloud.status()
+    return { ...a, ...c, error: a.state === 'signed-in' ? c.error : (a.error ?? c.error ?? null) }
   }
 
   const handlers = {

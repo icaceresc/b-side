@@ -165,6 +165,22 @@ Music\
 
 **权限及撤销方法。** *Files.Read*(读取你的文件：B-Side 从不在 OneDrive 中写入、移动或删除任何内容)和 *offline_access*(无需每小时询问即可保持访问)。在 OneDrive 页面按 **断开连接** 会退出登录，并从这台电脑删除 B-Side 保存的以上内容；AIMP 存在它自己播放列表里的链接不由 B-Side 删除，它们在约一小时内失效。若要在 Microsoft 账户中一并移除 B-Side 的访问权限，请打开 **account.live.com/consent/Manage**。仅支持个人 Microsoft 账户。
 
+<a id="dropbox"></a>
+
+## 在 B-Side 中连接 Dropbox
+
+2.7 新增。B-Side 可以自行登录你的 Dropbox（只读），并像 OneDrive 一样把你选的文件夹加入音乐库：无需下载即可浏览和搜索每张专辑，带封面、艺人照片和歌词，并从你选的曲目开始在 AIMP 中播放。
+
+1. **音乐库 › ⋯ › Dropbox › 连接 Dropbox**。
+2. 浏览器会打开 Dropbox 自己的页面。在那里登录并点击 **允许**；B-Side 会自动知道（登录期间它在 `127.0.0.1:47731` 上监听，以接收 Dropbox 的回复）。B-Side 从不看到你的密码。
+3. 回到 B-Side，**选择文件夹**：在 Dropbox 中打开到你的音乐文件夹，勾选并点击 **使用此文件夹**。B-Side 列出其内容，并只一次从文件开头的几个字节读取每首曲目的标签（不读音频）；每 15 分钟检查一次变化，或在你点击 **立即同步** 时检查。
+
+**播放**与 OneDrive 相同：AIMP 通过 Dropbox 交给 B-Side 的短时有效链接串流每首曲目，不向磁盘写入任何内容；你收听时 B-Side 会更新这些链接。
+
+**B-Side 保存什么，保存在哪里。** 登录信息：Orca 加密的插件密钥中的刷新令牌，用只有 B-Side 的 worker 能读取的密钥（`%LOCALAPPDATA%\B-Side\dropbox.key`）封存；访问令牌只在内存中。你选的文件夹在 B-Side 的 Orca 存储中；其文件列表以及下载的封面、艺人照片和歌词在 `%LOCALAPPDATA%\B-Side\cloud-dropbox`。
+
+**权限与撤销方法。** 全部只读：*account_info.read*（连接的是哪个账号，避免另一个账号与上一个的音乐库混在一起）、*files.metadata.read*（列出你的文件夹和文件）、*files.content.read*（读取你播放的文件）。B-Side 从不写入、移动或删除你 Dropbox 中的任何内容。Dropbox 页面上的 **断开连接** 会退出登录，并从这台电脑删除上述登录信息和 B-Side 保存的内容。若还要在你的 Dropbox 账号中移除 B-Side 的访问权限，请打开 **dropbox.com/account/connected_apps**。
+
 <a id="my-clouds"></a>
 
 ## 从私有云串流
@@ -265,6 +281,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
   下载它的原生辅助程序（约 0.5 MB；GitHub 从它自己的下载服务器提供），除了这个请求不发送任何内容；下载失败时，会在之后的某次启动时重试，依次等待 10 分钟、1 小时、6 小时和一天。要关闭它，在 **设置 › Plugins › B-Side ›
   Native helper** 中关掉：B-Side 就会一直使用 PowerShell 辅助程序，从不下载。另外，播放从云端串流的歌曲时，每 30 秒（检查失败后每 5 秒）打开并关闭一次到 `graph.microsoft.com:443` 的 TCP 连接来检查联网，不发送任何内容。电脑上的文件不需要别的。只在 127.0.0.1 上为 DJ 监听（[智能体 DJ](#dj)）。
 - 仅当在 B-Side 中连接了 OneDrive 时，它还会与 Microsoft 通信：用 `login.microsoftonline.com` 登录，用 `graph.microsoft.com` 列出所选文件夹(只读)，用 OneDrive 的下载服务器获取小巧的封面、艺人图片和歌词(以及 AIMP 通过链接播放的曲目)。保存的内容和撤销方法：[在 B-Side 中连接 OneDrive](#onedrive)。
+- 只有在 B-Side 中连接了 Dropbox 时，它才会与 Dropbox 通信：`www.dropbox.com` 用于登录，`api.dropboxapi.com` 用于列出所选文件夹（只读），Dropbox 的下载服务器用于小封面、艺人照片和歌词、每首曲目开头的几个字节（标签）以及 AIMP 通过链接播放的曲目。登录期间它在 `127.0.0.1:47731` 上监听，以接收 Dropbox 的回复。它保存什么以及如何撤销：[在 B-Side 中连接 Dropbox](#dropbox)。
 - 仅在你打开 **Agent skill** 时（默认关闭），它会把技能文件 `SKILL.md` 写入 `~/.claude/skills/b-side` 和 `~/.agents/skills/b-side`（仅在这些文件夹存在时），关闭该设置时删除（[智能体 DJ](#dj)）。
 
 <a id="limitations"></a>
