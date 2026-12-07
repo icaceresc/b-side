@@ -76,7 +76,7 @@ function fakeAimp(replies) {
 const closedError = Object.assign(new Error('AIMP is not running'), { code: 'aimp_closed' })
 
 test('handlers report AIMP closed without throwing on state, and no connectivity without a stream', async () => {
-  const h = createHandlers({ aimp: fakeAimp({ state: { running: false } }), online: { get: () => ({ online: false, error: 'timeout' }) } })
+  const h = createHandlers({ aimp: fakeAimp({ state: { running: false } }), online: { get: () => ({ online: false, error: 'timeout' }) }, playback: { dir: fileURLToPath(new URL('../scratch/', import.meta.url)) } })
   assert.deepEqual(await h['player.state'](), { running: false, online: null })
 })
 
@@ -84,13 +84,13 @@ test('offline is reported for a cloud track only: a local file never probes nor 
   let probes = 0
   const online = { get: () => (probes++, { online: false, error: 'ETIMEDOUT' }) }
   const logs = []
-  const local = createHandlers({ aimp: fakeAimp({ state: raw({ track: track({ fileName: 'C:\\Music\\01 Song.flac' }) }) }), online, log: (m) => logs.push(m) })
+  const local = createHandlers({ aimp: fakeAimp({ state: raw({ track: track({ fileName: 'C:\\Music\\01 Song.flac' }) }) }), online, log: (m) => logs.push(m), playback: { dir: fileURLToPath(new URL('../scratch/', import.meta.url)) } })
   const s = await local['player.state']()
   assert.equal(s.track.cloud, false)
   assert.equal(s.online, null)
   assert.equal('onlineError' in s, false)
   assert.equal(probes, 0)
-  const cloud = createHandlers({ aimp: fakeAimp({ state: raw() }), online, log: (m) => logs.push(m) })
+  const cloud = createHandlers({ aimp: fakeAimp({ state: raw() }), online, log: (m) => logs.push(m), playback: { dir: fileURLToPath(new URL('../scratch/', import.meta.url)) } })
   const c = await cloud['player.state']()
   assert.equal(c.online, false)
   assert.equal(c.onlineError, 'ETIMEDOUT')

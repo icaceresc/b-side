@@ -28,7 +28,7 @@ ${MARKER}
 
 # B-Side: the person's music, from the terminal
 
-B-Side plays the person's own collection (their PC folders and OneDrive) in AIMP. Each action is a
+B-Side plays the person's own collection (their PC folders, OneDrive and Dropbox) in AIMP. Each action is a
 POST of JSON to \`${base}<tool>\` on this computer (127.0.0.1 only). The answer is JSON:
 \`text\` (say it to the person) and \`data\`. Errors come as \`{ "error": { "code", "message" } }\`.
 
@@ -57,7 +57,7 @@ printf '%s' '{"query":"coast"}' | curl -s -X POST -H 'Content-Type: application/
 | \`search_library\` | \`{"query":"rio","limit":10}\` | artists, albums and tracks with their ids; accents and case do not matter |
 | \`play\` | one of \`{"albumId":"..."}\` (+ \`"trackId"\`), \`{"artistId":"..."}\`, \`{"trackIds":["...","..."]}\`, \`{"query":"...","kind":"album"}\` | replaces what plays |
 | \`enqueue\` | \`{"trackIds":[...],"mode":"next"}\` or \`{"albumId":"...","mode":"end"}\` | adds after the playing track or at the end |
-| \`play_collection\` | \`{}\`, \`{"folder":"Jazz"}\` or \`{"folder":"Jazz","shuffle":false}\` | plays everything, or one folder (a library or OneDrive folder, or any folder inside one, by name), shuffled unless \`shuffle\` is false |
+| \`play_collection\` | \`{}\`, \`{"folder":"Jazz"}\` or \`{"folder":"Jazz","shuffle":false}\` | plays everything, or one folder (a library, OneDrive or Dropbox folder, or any folder inside one, by name), shuffled unless \`shuffle\` is false |
 
 ## How to work
 
@@ -76,7 +76,8 @@ const sha = (text) => createHash('sha256').update(text).digest('hex')
 // remove. Add the hash of the old text whenever skillText() changes.
 export const PAST_SKILLS = new Set([
   'd4e9ac1f857043bc24824d50ede3710b6c00495291e2bbaa27c5481a30cf7289', // 2.5.0
-  '9d3af0205073b91b54a6b0ee149e103ea959fb6606e50d0648736f293c08b8e0' // 2.5.1, 2.5.2
+  '9d3af0205073b91b54a6b0ee149e103ea959fb6606e50d0648736f293c08b8e0', // 2.5.1, 2.5.2
+  '40d85595829df9a7ee7f52688fb291329b34e0244b6406636c502534badfe509' // 2.6.0
 ])
 const isOurs = (text, port) => text === skillText(port) || PAST_SKILLS.has(sha(text))
 
