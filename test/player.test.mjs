@@ -235,7 +235,8 @@ test("a local track's cover is AIMP's, else its album's in the library", async (
 test('concurrent state requests share one AIMP read', async () => {
   let reads = 0
   const aimp = { request: async () => (reads++, await new Promise((r) => setTimeout(r, 20)), { running: false }), close() {} }
-  const h = createHandlers({ aimp, online: { get: () => ({ online: true }) } })
+  // Its own queue folder: the real one may hold a cloud queue a live run left, which the state read would tick.
+  const h = createHandlers({ aimp, online: { get: () => ({ online: true }) }, playback: { dir: fileURLToPath(new URL('../scratch/', import.meta.url)) } })
   await Promise.all([h['player.state'](), h['player.state'](), h['player.state']()])
   assert.equal(reads, 1)
 })

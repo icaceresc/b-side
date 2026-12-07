@@ -62,6 +62,9 @@ test('the tools: what plays, controls, volume, search, play and queue', async ()
   const now = await dj.call('now_playing', {})
   assert.match(now.text, /^Playing: Golden Hour Static by Halcyon Tapedeck \(Chrome Coastline\), 1:01 of 3:20, volume 40 \(muted\)\.$/)
   assert.equal(now.data.source, 'pc')
+  f.state.track.cloud = true
+  assert.equal((await dj.call('now_playing', {})).data.source, 'cloud', 'a OneDrive or Dropbox track is not "onedrive"')
+  f.state.track.cloud = false
   await dj.call('control', { action: 'next' })
   assert.deepEqual(f.calls.at(-1), ['player.command', { command: 'next', args: {} }])
   await dj.call('control', { action: 'shuffle_on' })

@@ -38,7 +38,7 @@ export const TOOLS = [
   {
     name: 'now_playing',
     title: 'What is playing',
-    description: "What AIMP is playing through B-Side: title, artist, album, whether it plays or is paused, position, length, volume, shuffle and repeat, and whether the track is on this PC or in OneDrive.",
+    description: "What AIMP is playing through B-Side: title, artist, album, whether it plays or is paused, position, length, volume, shuffle and repeat, and whether the track is on this PC or in the cloud (OneDrive or Dropbox).",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
@@ -155,7 +155,7 @@ export function createDj(handlers) {
       muted: Boolean(s.mute),
       shuffle: Boolean(s.shuffle),
       repeat: Boolean(s.repeat),
-      source: t ? (t.cloud ? 'onedrive' : 'pc') : null
+      source: t ? (t.cloud ? 'cloud' : 'pc') : null
     }
     if (!t) return { text: `AIMP is ${s.state}; no track.`, data }
     const clock = (n) => (n == null ? '?' : `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`)
