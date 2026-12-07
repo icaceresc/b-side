@@ -29,6 +29,7 @@ re-checked at Google's pages by this Worker. No account was created, used or ask
 
 ## Steps
 
+- [x] Dropbox: implemented, reviewed by Codex, tested live, released as 2.7.0 (PR #40, tag v2.7.0, installed; the catalog holds 2.7.0 as under-review: update).
 - [x] Google: research from Google's own sources what verification needs today: project/clouds-research.md
       (scopes, 7-day Testing expiry, 100-user caps, branding with home page, privacy policy and a
       Search Console verified domain, restricted-scope review and CASA; Google publishes no CASA price).
