@@ -12,6 +12,7 @@
 - **艺术家和专辑页面**：按专辑封面或艺术家图片着色。专辑页面显示从文件读取的格式（编码、采样率、位深）、碟片和时长，并标出有歌词或仅在云端的歌曲。
 - **播放**：在专辑页面播放整张专辑，在艺术家页面播放该艺术家的专辑，或点一首歌，从它一直播放到专辑结尾。歌曲或专辑的菜单（**⋯**）里有 **下一首播放**、**添加到队列**、**前往专辑** 和 **前往艺术家**。如果 AIMP
   没有打开，播放时会启动它。
+- **全部随机播放**：音乐库各分区旁边的随机按钮会以随机顺序播放整个收藏。如果有多个文件夹（在这台电脑上或在云端），音乐库菜单（**⋯**）还可以只随机播放其中一个。超过 5000 首的音乐库会随机播放其中 5000 首。
 - **搜索**：即时搜索艺术家、专辑和歌曲。不区分大小写和重音（`rios` 能找到 *Ríos de Ámbar y Sal*），也能找到日文或中文名称中的词。在面板任何地方按 `/` 或 `Ctrl+K` 都能回到搜索。
 - **正在播放**：封面、标题、艺术家和专辑（各自打开它在音乐库中的页面），一行显示的格式（`FLAC | 16 位 | 44.1 kHz | 738 kbps | 立体声`），还有全部控制：播放/暂停、上一首、下一首、跳转（拖动进度条或用 ←/→）、音量、静音、随机和循环。`空格键` 切换播放和暂停。
 - **歌词**：来自文件标签（FLAC `LYRICS`/`UNSYNCEDLYRICS`、MP3 `USLT`/`SYLT`）或歌曲旁边的 `.lrc`，只要歌曲有歌词，就显示在正在播放页面上。同步歌词跟随歌曲滚动并高亮当前行；点一行即可跳到那里。标题旁的圆形
@@ -41,7 +42,9 @@
 - Windows 10 或 11
 - [Git](https://git-scm.com/download/win)（仅在第 2 步运行 `install.ps1` 时需要）
 - [Orca](https://github.com/stablyai/orca) 1.4.276 或更高版本
-- Microsoft Store 版 AIMP（安装脚本会为你按用户安装，无需管理员权限）
+- AIMP（免费），任选其一：
+  - Microsoft Store 版（4.60）：安装脚本会为你按用户安装，无需管理员权限
+  - [aimp.ru](https://www.aimp.ru) 版（已用 5.40.2731 64 位测试）：安装在 Program Files 中，或无需管理员权限解压到 `%LOCALAPPDATA%\Programs\AIMP`
 
 <a id="install"></a>
 
@@ -55,7 +58,7 @@
 orca plugin install icaceresc/b-side
 ```
 
-B-Side 会在你的电脑上运行代码：一个由 Orca 启动、用来读取音乐库并和 AIMP 通信的小 worker（*trusted worker*）。所以第一次安装时 Orca 会先停下，列出插件将获得的权限（只有它自己的存储空间和它自己的设置），并打印出末尾带
+B-Side 会在你的电脑上运行代码：一个由 Orca 启动、用来读取音乐库并和 AIMP 通信的小 worker（*trusted worker*）。所以第一次安装时 Orca 会先停下，列出插件将获得的权限（只有它自己的存储空间、设置和机密），并打印出末尾带
 `--approve <代码>` 的同一条命令。运行这条命令即可批准并安装。
 
 **2. 准备 AIMP**
@@ -66,14 +69,14 @@ cd b-side
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Windows 默认会阻止脚本，`-ExecutionPolicy Bypass` 只对这一次运行生效。`install.ps1` 会在缺少 AIMP
-时安装它，修复 Store 版无法保存设置的问题，并在 My Clouds 中开启串流。它也会替你完成第 1 步：从
+Windows 默认会阻止脚本，`-ExecutionPolicy Bypass` 只对这一次运行生效。`install.ps1` 会在缺少 Microsoft Store 版 AIMP
+时安装它，修复该版本无法保存设置的问题，并在 My Clouds 中开启串流。如果你使用 aimp.ru 版 AIMP，请跳过这一步：脚本会另外安装 Store 版。它也会替你完成第 1 步：从
 GitHub 安装或更新插件，并在 Orca 要求批准时打印批准命令，所以在新电脑上只运行这个脚本就够了。脚本可以放心重复运行。选项：
 
 - `-SkipSettings`: 安装 AIMP 并修复设置保存问题，但不改动 AIMP 的设置。
 - `-SkipPlugin`: 只准备 AIMP，不安装插件。
 
-然后在 Orca 右侧边栏打开 **B-Side**，选择你的音乐文件夹。
+然后在 Orca 右侧边栏打开 **B-Side**，选择你的音乐文件夹。它的图标是一张分成两半的唱片；B-Side 在 Orca 底部栏中没有按钮。
 
 <a id="library-folders"></a>
 
@@ -115,7 +118,7 @@ File adding › Open files from external applications › Default action: Add to
 
 ## 云端的音乐
 
-2026 年 11 月用一个包含 324 首 FLAC 曲目（8.1 GB）的 OneDrive 收藏测试过。存放音乐有三种方式，B-Side 都能用：
+2026 年 11 月用一个包含 324 首 FLAC 曲目（8.1 GB）的 OneDrive 收藏测试过。B-Side 可以自己登录你的 [OneDrive](#onedrive) 或 [Dropbox](#dropbox) 并从那里串流播放。它也支持以下三种存放音乐的方式：
 
 **在这台电脑上：全部功能。** 把音乐放在这台电脑的文件夹里（或放在设为 *始终保留在此设备上* 的 OneDrive 中）。磁盘上的文件可以使用全部功能：标签、封面、歌词和艺术家图片。按下面的结构存放，B-Side 就能找到它需要的文件：
 
@@ -147,11 +150,11 @@ Music\
 
 ## 在 B-Side 中连接 OneDrive
 
-2.4 新增。B-Side 可以自己以只读方式登录你的个人 OneDrive，并把你选择的文件夹加入音乐库：无需下载即可浏览和搜索每张专辑，带封面、艺人图片和歌词，并从你选的曲目开始在 AIMP 中播放。
+B-Side 可以自己以只读方式登录你的个人 OneDrive，并把你选择的文件夹加入音乐库：无需下载即可浏览和搜索每张专辑，带封面、艺人图片和歌词，并从你选的曲目开始在 AIMP 中播放。
 
 1. **音乐库 › ⋯ › OneDrive › 连接 OneDrive**(首次运行界面上：**或连接你的 OneDrive**)。
 2. B-Side 显示一个代码。在这台电脑、手机或其他设备上打开 **microsoft.com/link**，输入代码并用个人 Microsoft 账户登录。Microsoft 会询问是否允许 B-Side *读取你的文件* 并 *保持此访问权限*：点击接受。B-Side 从不接触你的密码。
-3. 回到 B-Side，**选择文件夹**：打开 OneDrive 直到音乐文件夹，勾选它并按 **使用此文件夹**。B-Side 会列出其内容(几百首只需几秒)，专辑以云标记加入音乐库。每 15 分钟或按 **立即同步** 时检查更改。
+3. 回到 B-Side，**选择文件夹**：打开 OneDrive 直到音乐文件夹，勾选它并按 **使用此文件夹**。B-Side 会列出其内容(几百首只需几秒)，专辑以云标记加入音乐库。随后它只一次从文件开头的几个字节读取每首曲目的标签（不读音频）。每 15 分钟或按 **立即同步** 时检查更改。
 
 **播放。** B-Side 把专辑（或你的列表）放进 AIMP 正在使用的播放列表，连同你所选曲目之前的曲目，因此"上一首"可以回到它们：它先打开自己几秒钟的静音文件（`B-Side.wav`）开始一个新列表，加入链接，并在静音状态下（不到一秒）跳到你选的曲目。AIMP 通过 OneDrive 的下载链接串流每首歌，不往磁盘写入任何内容，也不需要 My Clouds（2026 年 11 月在 324 首 FLAC 的收藏上测得：2 到 8 秒出声，"下一首"约 2 秒，除 B-Side 的小图片和歌词外磁盘不变）。一个链接大约有效一小时，所以 B-Side 每次交给 AIMP 约 40 分钟的音乐，并在播放最后几首时追加下一部分；长时间暂停后它会更新链接，AIMP 仍停在原处。这需要 B-Side 在 Orca 中运行，插件启用期间它一直在运行。如果你也从 AIMP 的 My Clouds 播放这些文件，B-Side 会识别它们并显示歌词和艺人照片。
 
@@ -160,7 +163,7 @@ Music\
 **B-Side 保存什么，保存在哪里。**
 
 - 登录：刷新令牌保存在 Orca 的加密插件机密中(由 Windows 针对你的账户保护)，并用只有 B-Side 工作进程读取的密钥 (`%LOCALAPPDATA%\B-Side\onedrive.key`) 加封。有效期约一小时的访问令牌只在内存中。两者都不会写入文件、日志或面板。
-- 你选择的文件夹(名称和 ID)保存在 B-Side 的 Orca 存储中；其文件列表(名称、大小、日期和 OneDrive 的音乐标签)在 `%LOCALAPPDATA%\B-Side\cloud\index.json`；下载的封面、艺人图片和歌词在 `%LOCALAPPDATA%\B-Side\cloud\files`。
+- 你选择的文件夹(名称和 ID)保存在 B-Side 的 Orca 存储中；其文件列表(名称、大小、日期和标签)在 `%LOCALAPPDATA%\B-Side\cloud\index.json`；下载的封面、艺人图片和歌词在 `%LOCALAPPDATA%\B-Side\cloud\files`。
 - 交给 AIMP 的播放列表在 `%LOCALAPPDATA%\B-Side\queue`，AIMP 开始播放后(或下次启动时)删除。AIMP 会在自己的播放列表中保存这些地址；下载链接约一小时后失效。
 
 **权限及撤销方法。** *Files.Read*(读取你的文件：B-Side 从不在 OneDrive 中写入、移动或删除任何内容)和 *offline_access*(无需每小时询问即可保持访问)。在 OneDrive 页面按 **断开连接** 会退出登录，并从这台电脑删除 B-Side 保存的以上内容；AIMP 存在它自己播放列表里的链接不由 B-Side 删除，它们在约一小时内失效。若要在 Microsoft 账户中一并移除 B-Side 的访问权限，请打开 **account.live.com/consent/Manage**。仅支持个人 Microsoft 账户。
@@ -169,7 +172,7 @@ Music\
 
 ## 在 B-Side 中连接 Dropbox
 
-2.7 新增。B-Side 可以自行登录你的 Dropbox（只读），并像 OneDrive 一样把你选的文件夹加入音乐库：无需下载即可浏览和搜索每张专辑，带封面、艺人照片和歌词，并从你选的曲目开始在 AIMP 中播放。
+B-Side 可以自行登录你的 Dropbox（只读），并像 OneDrive 一样把你选的文件夹加入音乐库：无需下载即可浏览和搜索每张专辑，带封面、艺人照片和歌词，并从你选的曲目开始在 AIMP 中播放。
 
 1. **音乐库 › ⋯ › Dropbox › 连接 Dropbox**。
 2. 浏览器会打开 Dropbox 自己的页面。在那里登录并点击 **允许**；B-Side 会自动知道（登录期间它在 `127.0.0.1:47731` 上监听，以接收 Dropbox 的回复）。B-Side 从不看到你的密码。
@@ -230,7 +233,7 @@ B-Side 从不碰音频本身：解码和播放都由 AIMP 完成。安装脚本�
 
 ## 智能体 DJ
 
-2.5 新增。你在 Orca 中使用的任何智能体（Claude Code、Codex 等）都能播放你的音乐：让它*放一张专辑*、*做一个慢歌歌单*、*把这张专辑加到最后*、*切到下一首*、*调小音量*，或者问*正在放什么*。
+你在 Orca 中使用的任何智能体（Claude Code、Codex 等）都能播放你的音乐：让它*放一张专辑*、*做一个慢歌歌单*、*把这张专辑加到最后*、*切到下一首*、*调小音量*，或者问*正在放什么*。
 
 1. **设置 › Plugins › B-Side › Agent skill**：打开。B-Side 会把 `b-side` 技能写入 `~/.claude/skills` 和 `~/.agents/skills`（仅在这些文件夹存在时）；关闭后会删除。
 2. 开启一个新的智能体会话并提出请求。
@@ -243,7 +246,7 @@ B-Side 从不碰音频本身：解码和播放都由 AIMP 完成。安装脚本�
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-命令面板里有 **B-Side: Play or pause**、**Next track** 和 **Previous track**。
+B-Side 在 Orca 底部栏中没有按钮；命令面板里有 **B-Side: Play or pause**、**Next track** 和 **Previous track**。
 
 <a id="how-it-works"></a>
 
@@ -266,7 +269,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
   `AIMP2_RemoteInfo`）。所有命令都在允许列表内。
 - **辅助程序** 是一个小型原生程序（`bside-helper-x64.exe`，或 `-arm64.exe`，约 0.5 MB），由
   `native/helper` 中的 Rust 代码构建：不需要安装任何东西，只占用几 MB 内存，响应只需不到一秒。仓库中不包含任何程序：首次使用时，B-Side 从它自己这个版本的 GitHub 发布中下载适合你电脑的那一个，并且只有当它的 SHA-256 与该版本代码中固定的值一致时才运行（[验证辅助程序](#verify-helper)）。在此之前（下载中、离线、下载或校验失败），或者它无法启动时，例如被杀毒软件或工作电脑的策略拦截，B-Side 会改用同一个用 PowerShell 写的辅助程序（`native/aimp-helper.ps1`），并在日志（`orca plugin logs icaceresc.b-side`）中说明；后者会把它的 C# 部分只编译一次，放进缓存文件夹。
-- Orca 以 *trusted worker* 方式运行 worker：一个拥有你的用户账户在这台电脑上权限的 Node 进程，所以 Orca 会请你批准。在 Orca 自身的权限中，它只申请自己的存储空间（你的语言和你上次停留在面板的位置）和自己的设置（音乐文件夹）：不用终端、工作区或密钥。
+- Orca 以 *trusted worker* 方式运行 worker：一个拥有你的用户账户在这台电脑上权限的 Node 进程，所以 Orca 会请你批准。在 Orca 自身的权限中，它只申请自己的存储空间（你的语言和你上次停留在面板的位置）、自己的设置（音乐文件夹）和自己的机密（你连接的云盘的登录信息）：不用终端或工作区。
 
 <a id="privacy"></a>
 
@@ -274,13 +277,13 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
 
 - 以只读方式读取你选择的文件夹：文件夹列表，以及电脑上文件的标签、内嵌封面、歌词和图片。仅在云端的文件从不打开。它也读取 AIMP 报告的当前歌曲信息：标题、艺术家、专辑、年份、格式和封面。
 - 从不写入、移动或删除你的音乐文件。它只写入 `%LOCALAPPDATA%\B-Side`（索引、缩略图和播放队列，下载到
-  `helper\<版本>` 的原生辅助程序，以及 PowerShell 辅助程序运行时生成的构建），以及它自己的 Orca 存储和设置。文件夹路径只留在这台电脑上，从不发送。
-- 除非你在 B-Side 中连接 OneDrive，否则不会触碰你的云盘账户或其登录；连接时它在 Microsoft 自己的页面上登录，只读取你选择的文件夹([在 B-Side 中连接 OneDrive](#onedrive))。OneDrive 应用和 My Clouds 各自登录。
-- 只在两件事上使用网络。每个版本一次，通过 HTTPS 从
+  `helper\<版本>` 的原生辅助程序，以及 PowerShell 辅助程序运行时生成的构建），以及它自己的 Orca 存储、设置和机密。文件夹路径只留在这台电脑上，从不发送。
+- 除非你在 B-Side 中连接 OneDrive 或 Dropbox，否则不会触碰你的云盘账户或其登录；连接时你在 Microsoft 或 Dropbox 自己的页面上登录，B-Side 只读取你选择的文件夹（[OneDrive](#onedrive)、[Dropbox](#dropbox)）。OneDrive 应用和 My Clouds 各自登录。
+- 没有在 B-Side 中连接云盘时，只在两件事上使用网络。每个版本一次，通过 HTTPS 从
   `https://github.com/icaceresc/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
   下载它的原生辅助程序（约 0.5 MB；GitHub 从它自己的下载服务器提供），除了这个请求不发送任何内容；下载失败时，会在之后的某次启动时重试，依次等待 10 分钟、1 小时、6 小时和一天。要关闭它，在 **设置 › Plugins › B-Side ›
   Native helper** 中关掉：B-Side 就会一直使用 PowerShell 辅助程序，从不下载。另外，播放从云端串流的歌曲时，每 30 秒（检查失败后每 5 秒）打开并关闭一次到 `graph.microsoft.com:443` 的 TCP 连接来检查联网，不发送任何内容。电脑上的文件不需要别的。只在 127.0.0.1 上为 DJ 监听（[智能体 DJ](#dj)）。
-- 仅当在 B-Side 中连接了 OneDrive 时，它还会与 Microsoft 通信：用 `login.microsoftonline.com` 登录，用 `graph.microsoft.com` 列出所选文件夹(只读)，用 OneDrive 的下载服务器获取小巧的封面、艺人图片和歌词(以及 AIMP 通过链接播放的曲目)。保存的内容和撤销方法：[在 B-Side 中连接 OneDrive](#onedrive)。
+- 仅当在 B-Side 中连接了 OneDrive 时，它还会与 Microsoft 通信：用 `login.microsoftonline.com` 登录，用 `graph.microsoft.com` 列出所选文件夹(只读)，用 OneDrive 的下载服务器获取小巧的封面、艺人图片和歌词、每首曲目开头的几个字节（标签）以及 AIMP 通过链接播放的曲目。保存的内容和撤销方法：[在 B-Side 中连接 OneDrive](#onedrive)。
 - 只有在 B-Side 中连接了 Dropbox 时，它才会与 Dropbox 通信：`www.dropbox.com` 用于登录，`api.dropboxapi.com` 用于列出所选文件夹（只读），Dropbox 的下载服务器用于小封面、艺人照片和歌词、每首曲目开头的几个字节（标签）以及 AIMP 通过链接播放的曲目。登录期间它在 `127.0.0.1:47731` 上监听，以接收 Dropbox 的回复。它保存什么以及如何撤销：[在 B-Side 中连接 Dropbox](#dropbox)。
 - 仅在你打开 **Agent skill** 时（默认关闭），它会把技能文件 `SKILL.md` 写入 `~/.claude/skills/b-side` 和 `~/.agents/skills/b-side`（仅在这些文件夹存在时），关闭该设置时删除（[智能体 DJ](#dj)）。
 
@@ -288,7 +291,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
 
 ## 限制
 
-- 针对 Microsoft Store 版 AIMP 4.60 开发和测试。如果经典版 AIMP（5.x）正在运行、安装在 Program Files 中，或解压在 `%LOCALAPPDATA%\Programs\AIMP`，则改用它。
+- 已用 Microsoft Store 版 AIMP 4.60 和 aimp.ru 版 AIMP 5.40.2731（64 位）测试。两者都在电脑上时，B-Side 使用正在运行的那个；都没有运行时，依次使用 Program Files 中的、`%LOCALAPPDATA%\Programs\AIMP` 中的，最后是 Store 版。
 - 播放依赖 AIMP 对其他应用打开的文件的 **默认动作** 保持默认值（[B-Side 如何在 AIMP 中播放](#aimp-setting)）。
 - **下一首播放** 会让当前歌曲从同一位置重新开始，中间有短暂停顿，因为
   AIMP 只能把歌曲加到末尾。
@@ -296,7 +299,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
 - 从私有云串流的歌曲不在音乐库中（AIMP 不对外提供它的云端文件列表），也不显示歌词和艺术家图片。
 - 最多 16 个音乐文件夹。仅支持本机的 Orca。
 - 在有工作或学校账户的电脑上，私有云可能会用该账户登录：参见[工作或学校电脑](#work-account)。
-- 连接 OneDrive 仅支持个人 Microsoft 账户。OneDrive 列表在 B-Side 于 Orca 中运行时会持续播放；关闭 Orca 后，AIMP 还会再播放约 40 分钟。
+- 连接 OneDrive 仅支持个人 Microsoft 账户。OneDrive 或 Dropbox 列表在 B-Side 于 Orca 中运行时会持续播放；关闭 Orca 后，AIMP 还会再播放约 40 分钟。
 
 <a id="troubleshooting"></a>
 
@@ -306,7 +309,8 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
   **Settings › Plugins › B-Side › Library folders**），然后点击 **重新扫描**。
 - **每播放一首歌，AIMP 就多一个播放列表标签页**：把 AIMP 的 **默认动作** 改回 **添加到空播放列表 "Default"**
   （[B-Side 如何在 AIMP 中播放](#aimp-setting)）。
-- **AIMP 关闭后忘记了设置**：在仓库的克隆里（[安装](#install)第 2 步）运行 `powershell -ExecutionPolicy Bypass -File .\install.ps1 -SkipSettings -SkipPlugin`。
+- **AIMP 关闭后忘记了设置**（Microsoft Store 版）：在仓库的克隆里（[安装](#install)第 2 步）运行 `powershell -ExecutionPolicy Bypass -File .\install.ps1 -SkipSettings -SkipPlugin`。
+- **面板显示 AIMP 没有响应**：AIMP 已经 8 秒没有应答。请在任务管理器中结束它，然后重新打开。在它应答之前，B-Side 不会向它发送音乐，也从不替你关闭它。
 - **AIMP 开着，面板却显示已关闭**：重启 AIMP，面板会自动重新连接。
 - **杀毒软件拦截 `bside-helper-x64.exe`**：B-Side 仍会通过 PowerShell 辅助程序继续工作（日志会显示
   `using the powershell helper`）。你可以[验证该文件确实来自 B-Side](#verify-helper)，并在杀毒软件中允许它；下次启动 Orca 时 B-Side 会改用它（如果杀毒软件删除了它，会重新下载）。在不希望运行下载程序的电脑上，在 Orca 的

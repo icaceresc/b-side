@@ -20,7 +20,9 @@ En tu PC con Windows, en tu OneDrive o en tu Dropbox, con letras sincronizadas, 
 ### Toda tu colección, a una tecla de distancia
 
 Artistas, álbumes, canciones y géneros de tus propias carpetas, con portadas y el formato leído
-de cada archivo (FLAC · 24&nbsp;bits · 96&nbsp;kHz). Pulsa `/` o `Ctrl+K` y escribe: `rio` encuentra *Río*.
+de cada archivo (FLAC · 24&nbsp;bits · 96&nbsp;kHz). Pulsa `/` o `Ctrl+K` y escribe: `rio` encuentra *Río*. El botón de
+aleatorio reproduce toda la colección en orden aleatorio; si hay varias carpetas, el menú **⋯**
+también mezcla una sola.
 
 <p align="center"><img src="docs/readme-library.webp" width="100%" alt="El panel ensanchado: una cuadrícula de álbumes de demostración junto a Sonando con letra sincronizada"></p>
 
@@ -37,13 +39,14 @@ levanta al pausar y los carretes giran solo mientras suena la música.
 
 <p align="center"><img src="docs/readme-skins.webp" width="100%" alt="El mismo panel en los aspectos CD, Vinilo y Casete"></p>
 
-### Tu OneDrive, sin descargarlo
+### Tu OneDrive o Dropbox, sin descargarlo
 
-Conecta tu OneDrive personal desde el panel con un código que apruebas en la página de Microsoft,
-desde cualquier dispositivo. Sus álbumes entran a la biblioteca con portadas, fotos de artista y
-letras, se buscan al instante y suenan en AIMP en streaming: no se escribe nada en el disco. Solo lectura. Dropbox (nuevo en 2.7) funciona igual, y se inicia sesión en la propia página de Dropbox.
+Conecta cualquiera de los dos desde el panel, en solo lectura: tu OneDrive personal con un código que
+apruebas en la página de Microsoft desde cualquier dispositivo, Dropbox en su propia página en tu navegador.
+Los álbumes de las carpetas que elijas entran a la biblioteca con portadas, fotos de artista y letras, y se
+buscan al instante. AIMP reproduce cada canción en streaming, sin guardarla en el disco.
 
-<p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="Conectar OneDrive con un código, la carpeta conectada y la biblioteca reproduciendo un tema de OneDrive"></p>
+<p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="Conectar OneDrive con un código, una carpeta de Dropbox conectada y la biblioteca reproduciendo una canción de la nube"></p>
 
 ### Un DJ que maneja cualquier agente
 
@@ -54,8 +57,9 @@ encola, salta y ajusta el volumen a través de B-Side, solo en este PC, y nunca 
 ### Local y privado
 
 B-Side solo lee tus carpetas de música y nunca cambia tus archivos. Sin cuenta y sin rastreo. Usa la red
-para descargar una vez, desde GitHub, su propio ayudante de 0,5&nbsp;MB (verificado por SHA-256, se puede
-desactivar), para OneDrive o Dropbox solo si los conectas, y el DJ de los agentes solo en 127.0.0.1.
+para descargar desde GitHub, una vez por versión, su propio ayudante de 0,5&nbsp;MB (verificado por SHA-256,
+se puede desactivar); para OneDrive o Dropbox, solo si los conectas; para comprobar la conexión con Microsoft
+mientras suena una canción de la nube; y para el DJ de los agentes, solo en 127.0.0.1.
 [Qué lee, qué escribe y qué descarga](docs/guide.es.md#privacy).
 
 ## Instalación
@@ -67,11 +71,15 @@ orca plugin install icaceresc/b-side
 ```
 
 Orca muestra lo que B-Side podrá hacer e imprime el mismo comando con `--approve <código>`:
-ejecútalo. Luego abre **B-Side** en la barra lateral derecha y elige tus carpetas de música.
+ejecútalo. Luego abre **B-Side** en la barra lateral derecha y elige tus carpetas de música. Su icono es un
+disco en dos mitades; no hay botón en la barra inferior.
 
-**Necesitas** Windows 10 u 11, [Orca](https://github.com/stablyai/orca) 1.4.276 o posterior y
-[AIMP de Microsoft Store](https://apps.microsoft.com/detail/9PCLLLH15SMT) (gratis). ¿No tienes AIMP? `install.ps1` lo prepara por ti:
-[Instalación en detalle](docs/guide.es.md#install).
+**Necesitas** Windows 10 u 11, [Orca](https://github.com/stablyai/orca) 1.4.276 o posterior y AIMP (gratis):
+[de Microsoft Store](https://apps.microsoft.com/detail/9PCLLLH15SMT) (4.60) o [de aimp.ru](https://www.aimp.ru) (probado con 5.40.2731, 64 bits), instalado en
+Archivos de programa o descomprimido en `%LOCALAPPDATA%\Programs\AIMP`. ¿No tienes AIMP?
+`install.ps1` prepara por ti la edición de la Store: [Instalación en detalle](docs/guide.es.md#install).
+
+Si AIMP deja de responder, B-Side te lo dice y no le envía música hasta que conteste. Nunca cierra AIMP.
 
 ## Más información
 
