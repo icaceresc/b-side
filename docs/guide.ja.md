@@ -251,7 +251,7 @@ AIMP の再生中、そのデバイスの通知音や通話は聞こえなくな
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-ステータスバーに再生中の曲が表示され（押すと一時停止・再生）、コマンドパレットには **B-Side: Play or pause**、**Next track**、**Previous track** があります。
+コマンドパレットには **B-Side: Play or pause**、**Next track**、**Previous track** があります。
 
 <a id="how-it-works"></a>
 
@@ -296,7 +296,7 @@ Orca パネル ──plugin.request──▶ B-Side ワーカー (Node) ──st
 
 ## 制限事項
 
-- Microsoft Store 版 AIMP 4.60 向けに作成・テストしています。AIMP 5 はマシン全体へのインストール（管理者権限）が必要です。
+- Microsoft Store 版 AIMP 4.60 向けに作成・テストしています。クラシック版 AIMP（5.x）が起動中、Program Files にインストール済み、または `%LOCALAPPDATA%\Programs\AIMP` に展開されている場合は、そちらを使います。
 - 再生には、ほかのアプリから開いたファイルに対する AIMP の **デフォルト動作** が既定値のままであることが必要です（[B-Side が AIMP で再生するしくみ](#aimp-setting)）。
 - **次に再生** は、AIMP が曲を最後にしか追加できないため、再生中の曲を同じ位置から再開し、短い途切れが入ります。
 - B-Side は AIMP のプレイリストを表示しません。再生中のフォーマットは AIMP が報告するもので、ファイルがライブラリにあればビット深度も加わります。アルバムページはファイルから読んだフォーマットを表示します。

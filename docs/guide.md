@@ -369,8 +369,7 @@ From a terminal, without a skill:
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-The status bar shows what plays (press it to pause or play), and the command palette has **B-Side:
-Play or pause**, **Next track** and **Previous track**.
+The command palette has **B-Side: Play or pause**, **Next track** and **Previous track**.
 
 <a id="how-it-works"></a>
 
@@ -444,7 +443,8 @@ Playing · Library · Search             library index, tags,                   
 
 ## Limitations
 
-- Built and tested for AIMP 4.60 from the Microsoft Store. AIMP 5 installs machine-wide (admin).
+- Built and tested for AIMP 4.60 from the Microsoft Store. A classic AIMP (5.x) is used instead when
+  one is running, installed in Program Files, or unpacked in `%LOCALAPPDATA%\Programs\AIMP`.
 - Playing relies on AIMP's **Default action** for files from other apps being left at its default
   ([How B-Side plays in AIMP](#aimp-setting)).
 - **Play next** restarts the
