@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "b-side",
   "name": "B-Side",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "description": "Listen to and manage your own music collection from Orca while you build with agents. On your PC, in your OneDrive or in your Dropbox, with synced lyrics, three skins and a DJ any agent can drive; Windows only, it plays through AIMP (free).",
   "author": {
     "name": "B-Side contributors",
@@ -25,8 +25,8 @@
     },
     {
       "path": "docs/shot-onedrive.webp",
-      "alt": "Three panels: a sign-in code to approve at microsoft.com/link, a connected OneDrive folder with 412 demo tracks, and the library playing a demo track",
-      "caption": "Your OneDrive, streamed, without downloading it"
+      "alt": "Three panels: a sign-in code to approve at microsoft.com/link, a connected Dropbox folder with 412 demo tracks, and the library playing a demo track",
+      "caption": "Your OneDrive or Dropbox, streamed, without downloading it"
     },
     {
       "path": "docs/shot-search.webp",

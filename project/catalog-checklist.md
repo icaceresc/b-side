@@ -49,9 +49,9 @@ Sources:
 |---|---|---|
 | `name`, `version` (semver), `description` of one or two sentences | [manifest] | "B-Side"; 2.3.2; two sentences, saying Windows only and AIMP |
 | `author`, `repository`, `homepage` (https) | [manifest] | set |
-| `icon`: PNG or WEBP, static, square, at least 128×128, at most 256 KB | [manifest] | `docs/icon.png` 256×256, 61 KB |
-| `cover`: PNG, JPEG or WEBP, static, at least 800×500, 16:10 recommended (1600×1000), at most 1024 KB, with `alt` | [manifest], [add] | `docs/cover.webp` 1600×1000, 94 KB, alt set |
-| `screenshots`: at most 6, PNG, JPEG or WEBP, static, at least 1280×800, 16:10 recommended, at most 1536 KB each, 8 MB together, each with `alt` (and an optional caption) | [manifest], [add] | four at 1600×1000 (library, search, skins, palette), 71–88 KB each, alt and caption set |
+| `icon`: PNG or WEBP, static, square, at least 128×128, at most 256 KB | [manifest] | `docs/icon.png` 256×256, 31 KB |
+| `cover`: PNG, JPEG or WEBP, static, at least 800×500, 16:10 recommended (1600×1000), at most 1024 KB, with `alt` | [manifest], [add] | `docs/cover.webp` 1600×1000, 98 KB, alt set |
+| `screenshots`: at most 6, PNG, JPEG or WEBP, static, at least 1280×800, 16:10 recommended, at most 1536 KB each, 8 MB together, each with `alt` (and an optional caption) | [manifest], [add] | five at 1600×1000 (library, onedrive, search, skins, palette), 73–96 KB each, alt and caption set |
 | Images must not imitate Orca's trust badges | [catalog] | none do |
 | `engines.orca` covers every field used | [manifest] | `>=1.4.248` |
 
@@ -71,3 +71,10 @@ Sources:
 | Setting `agentSkill` (off by default) writes `~/.claude/skills/b-side/SKILL.md` and `~/.agents/skills/b-side/SKILL.md` | Nothing that harms files; says what it does | only where those folders exist, only over a file it wrote (marker line), removed when turned off; the setting's description says where it writes |
 | Status bar item keeps the worker running | Light in resources | measured (plan `bside-launch.md`): worker about 0.1 % of a core and 65 MB private at rest |
 | Fifth screenshot `docs/shot-onedrive.webp` (1600x1000, 96 KB) | at most 6, 1536 KB each | five; size budget ok |
+
+## 2.8.1 recheck (2026-12-17)
+
+| Change | Criterion | B-Side |
+|---|---|---|
+| New icon, cover, screenshots and hero with the sidebar's record in two halves | Sizes and formats above; no imitation of Orca's trust badges; demo content only | `orca plugin validate .` and `orca plugin check .` ok; tree 3.76 MB of 5 MB, images 1.73 MB of 3 MB; invented artists and generated covers |
+| README, guides and manifest texts brought to 2.8 | Says Windows only and AIMP; not affiliated with AIMP or Orca | no capability, setting or code changed since 2.8.0; the helper's pins are the same |

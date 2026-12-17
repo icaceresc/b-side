@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.8.1
+
+Nothing changes in how the plugin works.
+
+### Changed
+
+- **B-Side's new logo everywhere.** The README, Orca's plugin page and their images now show the record
+  in two halves that the sidebar has had since 2.8.0.
+
+### Fixed
+
+- **The README and the guide say what 2.8 does**, in the six languages: AIMP can also come from aimp.ru,
+  installed in Program Files or unpacked in `%LOCALAPPDATA%\Programs\AIMP` (tested with 5.40.2731,
+  64-bit); OneDrive and Dropbox are described together, and so is shuffling the whole collection or one
+  folder; what happens when AIMP does not respond; and where to find B-Side in Orca.
+
 ## 2.8.0
 
 ### Added
