@@ -16,7 +16,7 @@ import { combineClouds } from './cloud/clouds.mjs'
 import { createLibrary } from './library/index.mjs'
 import { cloudOnlyFile, listedAttrs } from './library/scan.mjs'
 import { decodeTextFile, isStream, lyricsFromText, readLyrics } from './lyrics.mjs'
-import { createPlayback } from './playback.mjs'
+import { createPlayback, HUNG_AFTER_MS, hungError } from './playback.mjs'
 
 export const AIMP_STORE_APP = '25018ArtemIzmaylov.AIMP_4hdg3aaevdv22!AIMP'
 const LOSSLESS = new Set(['FLAC', 'ALAC', 'WAV', 'AIFF', 'AIF', 'APE', 'WV', 'TAK', 'TTA', 'OFR', 'DSF', 'DFF'])
@@ -272,10 +272,18 @@ export function createHandlers({
   let pausedAt = -Infinity
   let wasOnline = null
 
+  // Since when AIMP has answered no state read (it has a window but does not respond), or null.
+  let silentSince = null
   const call = async (cmd, args, options) => {
     try {
-      return await aimp.request(cmd, args, options)
+      const result = await aimp.request(cmd, args, options)
+      if (cmd === 'state') silentSince = null
+      return result
     } catch (error) {
+      if (cmd === 'state') {
+        silentSince = error.code === 'aimp_timeout' ? (silentSince ?? now()) : null
+        if (silentSince !== null && now() - silentSince >= HUNG_AFTER_MS) throw hungError()
+      }
       throw codedError(error.code ?? 'aimp_error', error.message)
     }
   }
@@ -411,7 +419,13 @@ export function createHandlers({
     },
     'player.enqueue': (input) => playback.enqueue(input),
 
-    'aimp.open': async () => ({ started: launch() }),
+    'aimp.open': async () => {
+      // With an AIMP that does not answer, starting it again only adds a process that waits on it.
+      await call('state').catch((error) => {
+        if (error.code === 'aimp_timeout' || error.code === 'aimp_hung') throw hungError()
+      })
+      return { started: launch() }
+    },
 
     ...library.handlers,
     ...(onedrive?.handlers ?? {}),
