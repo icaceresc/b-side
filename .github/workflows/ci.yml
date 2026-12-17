@@ -91,11 +91,13 @@ jobs:
           $unit = Get-ChildItem test/*.test.mjs | Where-Object Name -NotMatch 'helper' | ForEach-Object FullName
           node --test @unit
 
+      # One file at a time: each starts PowerShell, which compiles the helper's C#. Side by side,
+      # those compiles ran past the first answer's 21 s on the windows-11-arm runner.
       - name: Helper integration tests
         env:
           BSIDE_NATIVE_HELPER: ${{ runner.temp }}\fresh\bside-helper-${{ matrix.arch }}.exe
           BSIDE_REQUIRE_NATIVE: '1'
-        run: node --test "test/*helper*.test.mjs"
+        run: node --test --test-concurrency=1 "test/*helper*.test.mjs"
 
   # On a push, once every test passed on them, each build gets a build provenance attestation:
   # what native/verify.mjs and `gh attestation verify` check a downloaded helper (or a release's
