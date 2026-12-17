@@ -1,8 +1,15 @@
 // Integration smoke test: starts each REAL helper (native and PowerShell) through createAimp() and
 // checks its replies. Windows only. It never sends a control command to a running AIMP: the control
 // assertion runs only when AIMP is closed.
+//
+// Keep every helper start in this one file: its tests run one after another, so the PowerShell
+// helper's C# is compiled once and then cached. Another file would compile beside it, and a slow
+// runner (arm64) then misses the first answer's timeout.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { createAimp } from '../src/aimp.mjs'
 import { KINDS } from './helper-kinds.mjs'
@@ -42,6 +49,31 @@ for (const { kind, options, skip } of KINDS) {
       }
       // `pause` is the least disruptive control command, should AIMP open in between.
       await assert.rejects(aimp.request('pause'), (error) => error.code === 'aimp_closed')
+    } finally {
+      aimp.close()
+    }
+  })
+}
+
+const aimpIsRunning = () => execFileSync('tasklist', ['/FI', 'IMAGENAME eq AIMP.exe', '/FO', 'CSV', '/NH'], { encoding: 'utf8' }).includes('AIMP.exe')
+
+// shellInfo starts nothing. A running AIMP is what the helpers answer with, whatever is installed.
+for (const { kind, options, skip } of KINDS) {
+  test(`the real ${kind} helper finds an AIMP unpacked in %LOCALAPPDATA%\\Programs`, { skip, timeout: TIMEOUT_MS + 5000 }, async (t) => {
+    if (aimpIsRunning()) return t.skip('AIMP is running: the helper answers with that one')
+    const root = mkdtempSync(join(tmpdir(), 'bside-aimp-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+    const exe = join(root, 'local', 'Programs', 'AIMP', 'AIMP.exe')
+    mkdirSync(join(root, 'local', 'Programs', 'AIMP'), { recursive: true })
+    writeFileSync(exe, '') // only looked for, never started
+    // No Program Files AIMP. Windows names these variables in any case.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(programfiles|programfiles\(x86\)|programw6432|localappdata)$/i.test(k)))
+    Object.assign(env, { ProgramFiles: join(root, 'pf'), 'ProgramFiles(x86)': join(root, 'pf86'), LOCALAPPDATA: join(root, 'local') })
+    const aimp = createAimp({ ...options, spawnHelper: (spec) => spawn(spec.exe, spec.args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, env }) })
+    try {
+      const info = await aimp.request('shellInfo', {}, { timeout: TIMEOUT_MS })
+      assert.equal(info.edition, 'classic')
+      assert.equal(info.classicExe.toLowerCase(), exe.toLowerCase())
     } finally {
       aimp.close()
     }
