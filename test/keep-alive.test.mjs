@@ -1,4 +1,5 @@
-// The status bar item B-Side declares but never shows, and the worker's log under a repeating
+// The manifest: the status bar item B-Side declares but never shows, and its sidebar icon. And the
+// worker's log under a repeating
 // failure. A fake Orca and a fake AIMP.
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -58,4 +59,13 @@ test('a failure the panel repeats every second is logged once, and again after A
   silent = true
   await state()
   assert.equal(logged(), 2)
+})
+
+test('the sidebar icon is B-Side\'s own record, drawn as a path Orca accepts', () => {
+  const { icon } = manifest.contributes.panels[0]
+  assert.equal(icon.mode, 'fill')
+  assert.equal(icon.viewBox, '0 0 480 480')
+  // Orca's rule: up to 4096 characters of path data that starts with M.
+  assert.match(icon.path, /^M[MmLlHhVvCcSsQqTtAaZz0-9 ,.-]+$/)
+  assert.ok(icon.path.length <= 4096)
 })
