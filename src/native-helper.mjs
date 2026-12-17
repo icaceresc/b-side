@@ -18,8 +18,8 @@ export const REPO = 'icaceresc/b-side'
 // to this version's release (and to its SHA256SUMS). `node native/pins.mjs <dir>` checks a build
 // against them; the CI does it on every build, and a release tag fails when they differ.
 export const PINNED_SHA256 = {
-  x64: '32d62ea1cf997a5d98996e81e90ac659ce451387aded3231cd5d029a6dffcaf3',
-  arm64: 'aa466243eabba04fc1d2a650eed2a34931bad3d28a5a214d435ecd3f6c254257'
+  x64: 'd2ea2d0696c0649a88a09782822e0dcd2b524c538451d1fd3a803564bd9a9f49',
+  arm64: 'f7c9f22d292328d64bcbccfa14b569aa94df42789ac8856e544ec3f05aafb4d3'
 }
 export const MAX_BYTES = 8 * 1024 * 1024 // the builds are about 0.5 MB
 const DOWNLOAD_TIMEOUT_MS = 120000
