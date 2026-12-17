@@ -119,11 +119,8 @@
     ],
     "statusBarItems": [
       {
-        "id": "now",
-        "text": "B-Side",
-        "icon": "play",
-        "tooltip": "B-Side",
-        "command": "playPause"
+        "id": "keep-alive",
+        "text": "B-Side"
       }
     ],
     "mcpServers": [
