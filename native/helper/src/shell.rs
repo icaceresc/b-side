@@ -145,7 +145,22 @@ fn exists(path: &str, directory: bool) -> bool {
     a != INVALID_FILE_ATTRIBUTES && ((a & FILE_ATTRIBUTE_DIRECTORY.0) != 0) == directory
 }
 
-/// A classic AIMP: the one running, else one in Program Files; None for the Store edition.
+/// A classic AIMP that is installed: in Program Files, else unpacked for this user in
+/// %LOCALAPPDATA%\Programs (the official build without installer). `var` reads the environment.
+fn installed_exe(var: impl Fn(&str) -> Option<String>) -> Option<String> {
+    const PLACES: [(&str, &str); 3] = [
+        ("ProgramFiles", r"AIMP\AIMP.exe"),
+        ("ProgramFiles(x86)", r"AIMP\AIMP.exe"),
+        ("LOCALAPPDATA", r"Programs\AIMP\AIMP.exe"),
+    ];
+    PLACES.iter().find_map(|(name, rest)| {
+        let root = var(name).filter(|root| !root.is_empty())?;
+        let exe = format!(r"{}\{rest}", root.trim_end_matches('\\'));
+        exists(&exe, false).then_some(exe)
+    })
+}
+
+/// A classic AIMP: the one running, else an installed one; None for the Store edition.
 fn classic_exe() -> Option<String> {
     if let Some(running) = running_exe() {
         if is_packaged(&running) {
@@ -156,17 +171,7 @@ fn classic_exe() -> Option<String> {
             return Some(running);
         }
     }
-    for var in ["ProgramFiles", "ProgramFiles(x86)"] {
-        let Ok(root) = std::env::var(var) else { continue };
-        if root.is_empty() {
-            continue;
-        }
-        let exe = format!(r"{}\AIMP\AIMP.exe", root.trim_end_matches('\\'));
-        if exists(&exe, false) {
-            return Some(exe);
-        }
-    }
-    None
+    installed_exe(|name| std::env::var(name).ok())
 }
 
 /// What open would use, for diagnostics: {"edition", "classicExe", "package", "playlistProgId",
@@ -304,6 +309,24 @@ mod tests {
         assert!(version("4.60.2186.0").unwrap() > version("4.60.2185.0").unwrap());
         assert!(version("4.60").unwrap() < version("4.60.0").unwrap());
         assert!(version("4").is_none() && version("4.x").is_none() && version("1.2.3.4.5").is_none() && version("-1.2").is_none());
+    }
+
+    #[test]
+    fn finds_an_installed_aimp_in_program_files_then_per_user() {
+        let root = std::env::temp_dir().join(format!("bside-aimp-{}", std::process::id()));
+        let var = |name: &str| Some(root.join(name).to_string_lossy().into_owned());
+        let install = |folder: &[&str]| {
+            let dir = folder.iter().fold(root.clone(), |dir, part| dir.join(part));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("AIMP.exe"), "").unwrap(); // only looked for, never started
+            Some(dir.join("AIMP.exe").to_string_lossy().into_owned())
+        };
+        assert_eq!(installed_exe(var), None);
+        let per_user = install(&["LOCALAPPDATA", "Programs", "AIMP"]);
+        assert_eq!(installed_exe(var), per_user);
+        let machine = install(&["ProgramFiles", "AIMP"]);
+        assert_eq!(installed_exe(var), machine);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

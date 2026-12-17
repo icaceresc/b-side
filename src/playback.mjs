@@ -77,12 +77,16 @@ const SETTLE_MS = 600 // AIMP reports "stopped" for a moment while it switches f
 const STEP_MS = 120 // between verified Next steps while AIMP is muted
 const APPEND_MS = 500 // AIMP adds tracks from /INSERT a moment after the request
 const FIRST_APPEND = 20 // a long local list: these first, then the rest (appendLong)
+export const HUNG_AFTER_MS = 8000 // AIMP silent this long is hung, not busy
+const ANSWER_STEP_MS = 250
 
 function codedError(code, message) {
   const error = new Error(message)
   error.code = code
   return error
 }
+
+export const hungError = () => codedError('aimp_hung', 'AIMP is not responding. Close it in Task Manager, then try again.')
 
 export function queueDir(env = process.env) {
   return join(env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'B-Side', 'queue')
@@ -231,6 +235,33 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
 
   const drop = (file) => fs.unlink(file).catch(() => {})
 
+  // AIMP's state once it answers, or null when it is closed (or nothing can tell). One that stays
+  // silent for HUNG_AFTER_MS is hung.
+  async function answering() {
+    const since = now()
+    for (;;) {
+      try {
+        const raw = await call('state')
+        return raw?.running ? raw : null
+      } catch (error) {
+        if (error.code === 'aimp_hung') throw error
+        if (error.code !== 'aimp_timeout') return null
+        if (now() - since >= HUNG_AFTER_MS) throw hungError()
+        await sleep(ANSWER_STEP_MS)
+      }
+    }
+  }
+
+  // The one way a file reaches AIMP, and only while it answers: each file handed over starts
+  // another AIMP.exe, which would wait on a hung one. `guard`, when given, is the last read before
+  // it goes, and false sends nothing.
+  async function hand(cmd, path, guard = null) {
+    await answering()
+    if (guard && !(await guard())) return false
+    await call(cmd, { path }, { timeout: OPEN_TIMEOUT_MS })
+    return true
+  }
+
   // The end (exclusive) of the chunk of `list` from `from`: about CHUNK_MS of music, 1 to CHUNK_MAX tracks.
   function chunkEnd(list, from) {
     let end = from
@@ -266,16 +297,14 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
   // written), and false sends nothing (AIMP left B-Side's queue).
   async function insertCloud(entries, { onQueue = null } = {}) {
     const file = await writeList(`${CLOUD_PREFIX}${now()}-${random()}.m3u8`, null, cloudPlaylistText(entries))
-    if (onQueue && !(await onQueue())) {
-      await drop(file)
-      return null
-    }
+    let sent = true // when in doubt, AIMP may be reading it
     try {
-      await call('insertFile', { path: file }, { timeout: OPEN_TIMEOUT_MS })
+      sent = await hand('insertFile', file, onQueue)
     } finally {
-      later(CLOUD_APPEND_KEEP_MS, () => drop(file))
+      if (sent) later(CLOUD_APPEND_KEEP_MS, () => drop(file))
+      else await drop(file)
     }
-    return file
+    return sent ? file : null
   }
 
   // Which entry of cq.added AIMP plays (`track`: AIMP's track), or -1. By address when AIMP reports
@@ -378,7 +407,7 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
     const before = raw?.running ? { file: raw.track?.active ? (raw.track.fileName ?? '') : '', state: raw.state, positionMs: raw.positionMs ?? 0 } : null
     try {
       if (restore.running && !restore.mute) await call('mute', { on: true })
-      await call('openFile', { path: stub }, { timeout: OPEN_TIMEOUT_MS })
+      await hand('openFile', stub)
       if (restore.shuffle) await call('shuffle', { on: false })
       await started(stub, before)
       // AIMP was closed: it started with the silence, and is muted only now.
@@ -522,6 +551,7 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
       if (s && samePath(s.file, file) && s.state !== 'stopped' && (!again || s.positionMs + 500 < before.positionMs || (before.positionMs < 1500 && now() - since >= SETTLE_MS))) return
       await sleep(50)
     }
+    await answering() // a hung AIMP is told apart from a slow one
     throw codedError('aimp_timeout', 'AIMP did not start the track')
   }
 
@@ -556,8 +586,7 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
       return list
     }
     const file = await writeList(`${LIST_PREFIX}${now()}-${random()}.m3u8`, tracks.map((t) => t.path))
-    if (guard && !(await guard())) return null
-    await call('insertFile', { path: file }, { timeout: OPEN_TIMEOUT_MS })
+    if (!(await hand('insertFile', file, guard))) return null
     await clean()
     return tracks
   }
@@ -596,20 +625,24 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
       await keepCloudQueue()
     }
     const before = await state()
-    const raw = start > 0 ? await call('state').catch(() => null) : null
-    const restore = { mute: Boolean(raw?.mute), shuffle: Boolean(raw?.shuffle) }
     const first = tracks[0].path
+    let restore = null // AIMP's mute and shuffle, once B-Side has changed them
+    const hush = async () => {
+      const raw = await call('state').catch(() => null)
+      restore = { mute: Boolean(raw?.mute), shuffle: Boolean(raw?.shuffle) }
+      if (!restore.mute) await call('mute', { on: true })
+      if (restore.shuffle) await call('shuffle', { on: false })
+    }
     try {
-      if (start > 0) {
-        if (!restore.mute) await call('mute', { on: true })
-        if (restore.shuffle) await call('shuffle', { on: false })
-      }
-      await call('openFile', { path: first }, { timeout: OPEN_TIMEOUT_MS })
+      // A closed AIMP takes no control: it is muted once it is up.
+      if (start > 0 && before) await hush()
+      await hand('openFile', first)
       queue = [tracks[0]]
       // The rest is appended only once AIMP plays the first track: earlier, it would land in the
       // playlist that was playing before.
       const since = now()
       await started(first, before)
+      if (start > 0 && !restore) await hush()
       // The listener went to another playlist while a long list went in: leave them there.
       if (tracks.length > 1 && !(await appendLong(tracks.slice(1), [tracks[0]]))) {
         queue = tracks.slice(0, 1 + FIRST_APPEND)
@@ -625,7 +658,7 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
         } else {
           const from = tracks[start].path
           const now0 = await state()
-          await call('openFile', { path: from }, { timeout: OPEN_TIMEOUT_MS })
+          await hand('openFile', from)
           await started(from, now0)
           if (start + 1 < tracks.length && !(await appendLong(tracks.slice(start + 1), [tracks[start]]))) {
             queue = tracks.slice(start, start + 1 + FIRST_APPEND)
@@ -638,10 +671,8 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
       if (resumeMs > 1000) await call('seek', { positionMs: resumeMs + offset })
       if (paused) await call('pause', {})
     } finally {
-      if (start > 0) {
-        if (restore.shuffle) await call('shuffle', { on: true }).catch(() => {})
-        if (!restore.mute) await call('mute', { on: false }).catch(() => {})
-      }
+      if (restore?.shuffle) await call('shuffle', { on: true }).catch(() => {})
+      if (restore && !restore.mute) await call('mute', { on: false }).catch(() => {})
     }
     return { ok: true }
   }
@@ -776,6 +807,9 @@ export function createPlayback({ call, resolveTracks, albumTracks, cloudEntry = 
       const { trackIds, mode } = playbackArgs('enqueue', input)
       return request(async () => {
         const tracks = await tracksFor(trackIds)
+        // A busy AIMP is waited for and a hung one reported: below, an AIMP that does not answer
+        // would read as one that plays nothing, and these tracks would replace its queue.
+        await answering()
         // A cloud queue: "next" rebuilds it from the playing track, "end" adds to its list (the
         // links go to AIMP with their chunk).
         if (cq) {

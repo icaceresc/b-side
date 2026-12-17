@@ -364,8 +364,7 @@ MCP-серверы для агентов.
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-В строке состояния видно, что играет (нажатие ставит на паузу или продолжает), а в палитре команд
-есть **B-Side: Play or pause**, **Next track** и **Previous track**.
+В палитре команд есть **B-Side: Play or pause**, **Next track** и **Previous track**.
 
 <a id="how-it-works"></a>
 
@@ -443,7 +442,7 @@ Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -U
 
 ## Ограничения
 
-- Сделано и проверено для AIMP 4.60 из Microsoft Store. AIMP 5 устанавливается для всего компьютера (нужны права администратора).
+- Сделано и проверено для AIMP 4.60 из Microsoft Store. Если запущен классический AIMP (5.x), он установлен в Program Files или распакован в `%LOCALAPPDATA%\Programs\AIMP`, используется он.
 - Воспроизведение рассчитывает на то, что **Действие по умолчанию** AIMP для файлов из других
   приложений оставлено в значении по умолчанию ([Как B-Side воспроизводит в AIMP](#aimp-setting)).
 - **Играть следующим** перезапускает текущий

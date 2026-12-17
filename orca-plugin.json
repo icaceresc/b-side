@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "b-side",
   "name": "B-Side",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Listen to and manage your own music collection from Orca while you build with agents. On your PC, in your OneDrive or in your Dropbox, with synced lyrics, three skins and a DJ any agent can drive; Windows only, it plays through AIMP (free).",
   "author": {
     "name": "B-Side contributors",
@@ -99,7 +99,11 @@
       {
         "id": "player",
         "title": "B-Side",
-        "icon": "play",
+        "icon": {
+          "path": "M420.2 140.1A206 206 0 0 1 140.1 420.2L167.8 335.8A120 120 0 0 0 335.8 167.8zM59.8 339.9A206 206 0 0 1 339.9 59.8L312.2 144.2A120 120 0 0 0 144.2 312.2zM154 240a86 86 0 1 1 172 0a86 86 0 1 1 -172 0zM206 240a34 34 0 1 0 68 0a34 34 0 1 0 -68 0z",
+          "viewBox": "0 0 480 480",
+          "mode": "fill"
+        },
         "entry": "panel/index.html"
       }
     ],
@@ -119,11 +123,8 @@
     ],
     "statusBarItems": [
       {
-        "id": "now",
-        "text": "B-Side",
-        "icon": "play",
-        "tooltip": "B-Side",
-        "command": "playPause"
+        "id": "keep-alive",
+        "text": "B-Side"
       }
     ],
     "mcpServers": [

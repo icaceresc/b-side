@@ -386,8 +386,7 @@ Desde una terminal, sin skill:
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-La barra de estado muestra qué suena (al tocarla pausa o reproduce) y la paleta de comandos tiene
-**B-Side: Play or pause**, **Next track** y **Previous track**.
+La paleta de comandos tiene **B-Side: Play or pause**, **Next track** y **Previous track**.
 
 <a id="how-it-works"></a>
 
@@ -466,8 +465,8 @@ Sonando · Biblioteca · Buscar     índice, etiquetas,                        A
 
 ## Limitaciones
 
-- Hecho y probado para AIMP 4.60 de Microsoft Store. AIMP 5 se instala para todo el equipo
-  (requiere administrador).
+- Hecho y probado para AIMP 4.60 de Microsoft Store. Si hay un AIMP clásico (5.x) abierto, instalado
+  en Archivos de programa o descomprimido en `%LOCALAPPDATA%\Programs\AIMP`, se usa ese.
 - Reproducir depende de que la **Acción predeterminada** de AIMP para archivos de otras aplicaciones
   tenga su valor por defecto ([Cómo reproduce B-Side en AIMP](#aimp-setting)).
 - **Reproducir a

@@ -387,8 +387,7 @@ Aus einem Terminal, ohne Skill:
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-Die Statusleiste zeigt, was läuft (Klick: Pause oder Wiedergabe), und die Befehlspalette hat
-**B-Side: Play or pause**, **Next track** und **Previous track**.
+Die Befehlspalette hat **B-Side: Play or pause**, **Next track** und **Previous track**.
 
 <a id="how-it-works"></a>
 
@@ -468,8 +467,8 @@ Läuft · Mediathek · Suche      Mediathek-Index, Tags,                 Remote 
 
 ## Einschränkungen
 
-- Gebaut und getestet für AIMP 4.60 aus dem Microsoft Store. AIMP 5 installiert sich für den
-  ganzen Rechner (Adminrechte).
+- Gebaut und getestet für AIMP 4.60 aus dem Microsoft Store. Läuft ein klassisches AIMP (5.x), ist es
+  unter „Programme“ installiert oder nach `%LOCALAPPDATA%\Programs\AIMP` entpackt, wird dieses benutzt.
 - Das Abspielen setzt voraus, dass AIMPs **Standardaktion** für Dateien aus anderen Anwendungen auf
   ihrem Standardwert steht ([So spielt B-Side in AIMP](#aimp-setting)).
 - **Als Nächstes spielen** startet den

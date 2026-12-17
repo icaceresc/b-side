@@ -33,7 +33,7 @@ async function poll() {
   } catch (e) {
     // A slow or restarting AIMP keeps the last picture; only the status pill says so.
     S.failures++
-    if (!S.p || S.failures >= 5) {
+    if (!S.p || S.failures >= 5 || e.code === 'aimp_hung') {
       S.p = { running: false, error: e }
       paint()
     } else pill(e)
@@ -47,6 +47,17 @@ function pill(error) {
   $('pill').className = 'pill ' + (error ? 'bad' : p?.running ? 'ok' : 'bad')
   $('pill').querySelector('span').textContent = error ? (error.code === 'helper_failed' ? t('pillNoAccess') : t('pillSlow')) : p?.running ? t('pillOk') : t('pillClosed')
   $('pill').title = error?.message || ''
+}
+
+// The same empty view says AIMP is closed, or that it does not respond. Then there is no "Open
+// AIMP": it is already there, and another start would only wait on it.
+function paintClosed(error) {
+  const hung = error?.code === 'aimp_hung' || error?.code === 'aimp_timeout'
+  for (const [id, key] of [['closedTitle', hung ? 'hungTitle' : 'closedTitle'], ['closedText', hung ? 'hungText' : 'closedText']]) {
+    $(id).dataset.i18n = key
+    $(id).textContent = t(key)
+  }
+  $('openAimp').hidden = hung
 }
 
 function paint() {
@@ -71,6 +82,7 @@ function paint() {
   }
 
   if (!p.running) {
+    paintClosed(p.error)
     showNp('closed')
     S.artKey = undefined
     setArt(null)

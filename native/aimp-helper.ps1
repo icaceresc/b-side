@@ -333,15 +333,18 @@ public static class BSideShell
 
     static bool IsPackaged(string exe) { return exe.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) >= 0; }
 
-    // A classic AIMP: the one running, else one in Program Files; null for the Store edition.
+    // A classic AIMP: the one running, else one in Program Files or unpacked for this user in
+    // %LOCALAPPDATA%\Programs (the official build without installer); null for the Store edition.
     public static string ClassicExe()
     {
         string running = RunningExe();
         if (running != null) return IsPackaged(running) ? null : running;
-        foreach (string root in new string[] { Environment.GetEnvironmentVariable("ProgramFiles"), Environment.GetEnvironmentVariable("ProgramFiles(x86)") })
+        string[,] places = { { "ProgramFiles", @"AIMP\AIMP.exe" }, { "ProgramFiles(x86)", @"AIMP\AIMP.exe" }, { "LOCALAPPDATA", @"Programs\AIMP\AIMP.exe" } };
+        for (int i = 0; i < places.GetLength(0); i++)
         {
+            string root = Environment.GetEnvironmentVariable(places[i, 0]);
             if (string.IsNullOrEmpty(root)) continue;
-            string exe = Path.Combine(root, @"AIMP\AIMP.exe");
+            string exe = Path.Combine(root, places[i, 1]);
             if (File.Exists(exe)) return exe;
         }
         return null;

@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.8.0
+
+### Added
+
+- **AIMP unpacked in your own folder.** With AIMP closed, B-Side now also finds the official build
+  without installer in `%LOCALAPPDATA%\Programs\AIMP` and uses it before the Microsoft Store
+  edition. A classic AIMP in Program Files still comes first.
+
+### Changed
+
+- **B-Side's own record as its sidebar icon**, instead of the play triangle.
+- **No B-Side button in Orca's bottom bar.** The panel shows what plays, and the palette keeps
+  **Play or pause**, **Next track** and **Previous track**. The plugin still starts with Orca.
+
+### Fixed
+
+- **A hung AIMP gets no more music.** B-Side took an AIMP that did not respond for a closed one:
+  each press of play handed it another file, which starts another `AIMP.exe` that waits on the hung
+  one, and the panel offered **Open AIMP**. After 8 s of silence the panel and the DJ now say AIMP is
+  not responding, and nothing is handed to it until it answers. B-Side never closes AIMP. Why AIMP
+  froze on 4.60 is not known.
+- With AIMP closed, an album or list started at a track other than the first now plays, instead of
+  failing with "AIMP is closed".
+- A failure that repeats every second is logged once, so it no longer pushes everything else out of
+  Orca's plugin log.
+
 ## 2.7.0
 
 ### Added

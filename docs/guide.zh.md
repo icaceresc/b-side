@@ -243,7 +243,7 @@ B-Side 从不碰音频本身：解码和播放都由 AIMP 完成。安装脚本�
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-状态栏会显示正在播放的内容（点击可暂停或播放），命令面板里有 **B-Side: Play or pause**、**Next track** 和 **Previous track**。
+命令面板里有 **B-Side: Play or pause**、**Next track** 和 **Previous track**。
 
 <a id="how-it-works"></a>
 
@@ -288,7 +288,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
 
 ## 限制
 
-- 针对 Microsoft Store 版 AIMP 4.60 开发和测试。AIMP 5 需要为整台电脑安装（需要管理员权限）。
+- 针对 Microsoft Store 版 AIMP 4.60 开发和测试。如果经典版 AIMP（5.x）正在运行、安装在 Program Files 中，或解压在 `%LOCALAPPDATA%\Programs\AIMP`，则改用它。
 - 播放依赖 AIMP 对其他应用打开的文件的 **默认动作** 保持默认值（[B-Side 如何在 AIMP 中播放](#aimp-setting)）。
 - **下一首播放** 会让当前歌曲从同一位置重新开始，中间有短暂停顿，因为
   AIMP 只能把歌曲加到末尾。

@@ -18,7 +18,7 @@
   const STRINGS = {
     en: {
       connecting: 'Connecting…', offline: 'Offline', offlineHint: 'Streaming from the cloud needs internet.',
-      closedTitle: 'AIMP is closed', closedText: 'Open it to play your collection. B-Side controls it from here.', openAimp: 'Open AIMP',
+      closedTitle: 'AIMP is closed', closedText: 'Open it to play your collection. B-Side controls it from here.', openAimp: 'Open AIMP', hungTitle: 'AIMP is not responding', hungText: 'Close it in Task Manager, then open it again. B-Side sends it no music meanwhile.',
       nothing: 'Nothing playing', waiting: 'AIMP is open and waiting', unknownArtist: 'Unknown artist', untitled: 'Untitled',
       hint: 'Pick an album in the <b>Library</b> and play it from here.',
       position: 'Position', shuffle: 'Shuffle', previous: 'Previous', next: 'Next', repeat: 'Repeat', volume: 'Volume', mute: 'Mute', unmute: 'Unmute', play: 'Play', pause: 'Pause', of: 'of', language: 'Language',
@@ -26,7 +26,7 @@
       skin: 'Skin', changeSkin: 'Change skin', skinCd: 'CD', skinVinyl: 'Vinyl', skinCassette: 'Cassette', skinCdHint: 'Modern, in the colours of the cover', skinVinylHint: 'Brass, serif type, a record on the platter', skinCassetteHint: '8-bit, neon, the tape turning',
       pillOk: 'AIMP', pillClosed: 'AIMP closed', pillNoAccess: 'No access to AIMP', pillSlow: 'AIMP not responding',
       cd: 'CD quality', lossless: 'Lossless', stereo: 'Stereo', mono: 'Mono', channels: 'channels', cloud: 'Cloud', opening: 'Opening AIMP…', failed: 'Something went wrong',
-      aimp_closed: 'AIMP is closed.', aimp_timeout: 'AIMP did not answer. Try again.', helper_failed: 'Could not connect to AIMP on this PC.', unavailable: 'B-Side is restarting. Try again.', timeout: 'That took too long.',
+      aimp_closed: 'AIMP is closed.', aimp_timeout: 'AIMP did not answer. Try again.', aimp_hung: 'AIMP is not responding. Close it in Task Manager, then try again.', helper_failed: 'Could not connect to AIMP on this PC.', unavailable: 'B-Side is restarting. Try again.', timeout: 'That took too long.',
       not_found: 'That is no longer in the library.',
       invalid: 'That action is not available.', aimp_error: 'AIMP could not do that.',
       lyrics: 'Lyrics', lyricsCloud: 'Lyrics are only available for files on this PC.', lyricsNone: 'No lyrics for this track. Put a .lrc file with the same name next to it.',
@@ -75,7 +75,7 @@
     },
     es: {
       connecting: 'Conectando…', offline: 'Sin conexión', offlineHint: 'El streaming desde la nube necesita internet.',
-      closedTitle: 'AIMP está cerrado', closedText: 'Ábrelo para escuchar tu colección. B-Side lo controla desde aquí.', openAimp: 'Abrir AIMP',
+      closedTitle: 'AIMP está cerrado', closedText: 'Ábrelo para escuchar tu colección. B-Side lo controla desde aquí.', openAimp: 'Abrir AIMP', hungTitle: 'AIMP no responde', hungText: 'Ciérralo desde el Administrador de tareas y vuelve a abrirlo. Mientras tanto, B-Side no le envía música.',
       nothing: 'Nada sonando', waiting: 'AIMP está abierto y esperando', unknownArtist: 'Artista desconocido', untitled: 'Sin título',
       hint: 'Elige un álbum en la <b>Biblioteca</b> y reprodúcelo desde aquí.',
       position: 'Posición', shuffle: 'Aleatorio', previous: 'Anterior', next: 'Siguiente', repeat: 'Repetir', volume: 'Volumen', mute: 'Silenciar', unmute: 'Activar sonido', play: 'Reproducir', pause: 'Pausar', of: 'de', language: 'Idioma',
@@ -83,7 +83,7 @@
       skin: 'Aspecto', changeSkin: 'Cambiar el aspecto', skinCd: 'CD', skinVinyl: 'Vinilo', skinCassette: 'Casete', skinCdHint: 'Moderno, con los colores de la portada', skinVinylHint: 'Dorado, con serifa, un disco en el plato', skinCassetteHint: '8 bits, neón, la cinta girando',
       pillOk: 'AIMP', pillClosed: 'AIMP cerrado', pillNoAccess: 'Sin acceso a AIMP', pillSlow: 'AIMP no responde',
       cd: 'Calidad CD', lossless: 'Sin pérdida', stereo: 'Estéreo', mono: 'Mono', channels: 'canales', cloud: 'Nube', opening: 'Abriendo AIMP…', failed: 'Algo salió mal',
-      aimp_closed: 'AIMP está cerrado.', aimp_timeout: 'AIMP no respondió. Inténtalo de nuevo.', helper_failed: 'No se pudo conectar con AIMP en este equipo.', unavailable: 'B-Side se está reiniciando. Inténtalo de nuevo.', timeout: 'La operación tardó demasiado.',
+      aimp_closed: 'AIMP está cerrado.', aimp_timeout: 'AIMP no respondió. Inténtalo de nuevo.', aimp_hung: 'AIMP no responde. Ciérralo desde el Administrador de tareas e inténtalo de nuevo.', helper_failed: 'No se pudo conectar con AIMP en este equipo.', unavailable: 'B-Side se está reiniciando. Inténtalo de nuevo.', timeout: 'La operación tardó demasiado.',
       not_found: 'Eso ya no está en la biblioteca.',
       invalid: 'Esa acción no está disponible.', aimp_error: 'AIMP no pudo hacerlo.',
       lyrics: 'Letra', lyricsCloud: 'La letra solo está disponible para archivos de este equipo.', lyricsNone: 'Esta canción no tiene letra. Pon un archivo .lrc con el mismo nombre a su lado.',
@@ -132,7 +132,7 @@
     },
     de: {
       connecting: 'Verbinde…', offline: 'Offline', offlineHint: 'Streaming aus der Cloud braucht Internet.',
-      closedTitle: 'AIMP ist geschlossen', closedText: 'Öffne es, um deine Sammlung zu hören. B-Side steuert es von hier aus.', openAimp: 'AIMP öffnen',
+      closedTitle: 'AIMP ist geschlossen', closedText: 'Öffne es, um deine Sammlung zu hören. B-Side steuert es von hier aus.', openAimp: 'AIMP öffnen', hungTitle: 'AIMP reagiert nicht', hungText: 'Beende es im Task-Manager und öffne es wieder. Solange schickt B-Side ihm keine Musik.',
       nothing: 'Nichts läuft', waiting: 'AIMP ist offen und bereit', unknownArtist: 'Unbekannter Interpret', untitled: 'Ohne Titel',
       hint: 'Wähle ein Album in der <b>Mediathek</b> und spiel es von hier aus ab.',
       position: 'Position', shuffle: 'Zufall', previous: 'Zurück', next: 'Weiter', repeat: 'Wiederholen', volume: 'Lautstärke', mute: 'Stummschalten', unmute: 'Ton an', play: 'Abspielen', pause: 'Pause', of: 'von', language: 'Sprache',
@@ -140,7 +140,7 @@
       skin: 'Skin', changeSkin: 'Skin wechseln', skinCd: 'CD', skinVinyl: 'Vinyl', skinCassette: 'Kassette', skinCdHint: 'Modern, in den Farben des Covers', skinVinylHint: 'Messing, Serifenschrift, eine Platte auf dem Teller', skinCassetteHint: '8 Bit, Neon, das Band läuft',
       pillOk: 'AIMP', pillClosed: 'AIMP zu', pillNoAccess: 'Kein Zugriff auf AIMP', pillSlow: 'AIMP antwortet nicht',
       cd: 'CD-Qualität', lossless: 'Verlustfrei', stereo: 'Stereo', mono: 'Mono', channels: 'Kanäle', cloud: 'Cloud', opening: 'AIMP wird geöffnet…', failed: 'Etwas ist schiefgelaufen',
-      aimp_closed: 'AIMP ist geschlossen.', aimp_timeout: 'AIMP hat nicht geantwortet. Versuch es noch einmal.', helper_failed: 'Keine Verbindung zu AIMP auf diesem PC.', unavailable: 'B-Side startet neu. Versuch es gleich noch einmal.', timeout: 'Das hat zu lange gedauert.',
+      aimp_closed: 'AIMP ist geschlossen.', aimp_timeout: 'AIMP hat nicht geantwortet. Versuch es noch einmal.', aimp_hung: 'AIMP reagiert nicht. Beende es im Task-Manager und versuch es noch einmal.', helper_failed: 'Keine Verbindung zu AIMP auf diesem PC.', unavailable: 'B-Side startet neu. Versuch es gleich noch einmal.', timeout: 'Das hat zu lange gedauert.',
       not_found: 'Das ist nicht mehr in der Mediathek.',
       invalid: 'Diese Aktion ist nicht verfügbar.', aimp_error: 'AIMP konnte das nicht ausführen.',
       lyrics: 'Songtext', lyricsCloud: 'Songtexte gibt es nur für Dateien auf diesem PC.', lyricsNone: 'Kein Songtext für diesen Titel. Lege eine .lrc-Datei mit demselben Namen daneben.',
@@ -189,7 +189,7 @@
     },
     ja: {
       connecting: '接続中…', offline: 'オフライン', offlineHint: 'クラウドからのストリーミングにはインターネット接続が必要です。',
-      closedTitle: 'AIMP は閉じています', closedText: 'AIMP を開くとコレクションを再生できます。操作はここ B-Side から。', openAimp: 'AIMP を開く',
+      closedTitle: 'AIMP は閉じています', closedText: 'AIMP を開くとコレクションを再生できます。操作はここ B-Side から。', openAimp: 'AIMP を開く', hungTitle: 'AIMP が応答していません', hungText: 'タスク マネージャーで終了してから、もう一度開いてください。それまで B-Side は曲を送りません。',
       nothing: '再生していません', waiting: 'AIMP は起動して待機中です', unknownArtist: '不明なアーティスト', untitled: 'タイトルなし',
       hint: '<b>ライブラリ</b>でアルバムを選ぶと、ここから再生できます。',
       position: '再生位置', shuffle: 'シャッフル', previous: '前へ', next: '次へ', repeat: 'リピート', volume: '音量', mute: 'ミュート', unmute: 'ミュート解除', play: '再生', pause: '一時停止', of: '/', language: '言語',
@@ -197,7 +197,7 @@
       skin: 'スキン', changeSkin: 'スキンを変更', skinCd: 'CD', skinVinyl: 'レコード', skinCassette: 'カセット', skinCdHint: 'モダン、ジャケットの色で', skinVinylHint: '真鍮とセリフ体、ターンテーブルのレコード', skinCassetteHint: '8ビット、ネオン、回るテープ',
       pillOk: 'AIMP', pillClosed: 'AIMP 停止中', pillNoAccess: 'AIMP に接続できません', pillSlow: 'AIMP が応答しません',
       cd: 'CD 品質', lossless: 'ロスレス', stereo: 'ステレオ', mono: 'モノラル', channels: 'チャンネル', cloud: 'クラウド', opening: 'AIMP を開いています…', failed: '問題が発生しました',
-      aimp_closed: 'AIMP は閉じています。', aimp_timeout: 'AIMP が応答しませんでした。もう一度お試しください。', helper_failed: 'この PC の AIMP に接続できませんでした。', unavailable: 'B-Side を再起動しています。もう一度お試しください。', timeout: '時間がかかりすぎました。',
+      aimp_closed: 'AIMP は閉じています。', aimp_timeout: 'AIMP が応答しませんでした。もう一度お試しください。', aimp_hung: 'AIMP が応答していません。タスク マネージャーで終了してから、もう一度お試しください。', helper_failed: 'この PC の AIMP に接続できませんでした。', unavailable: 'B-Side を再起動しています。もう一度お試しください。', timeout: '時間がかかりすぎました。',
       not_found: 'それはもうライブラリにありません。',
       invalid: 'その操作は利用できません。', aimp_error: 'AIMP はその操作を実行できませんでした。',
       lyrics: '歌詞', lyricsCloud: '歌詞はこの PC 上のファイルでのみ表示できます。', lyricsNone: 'この曲には歌詞がありません。同じ名前の .lrc ファイルを隣に置いてください。',
@@ -246,7 +246,7 @@
     },
     zh: {
       connecting: '连接中…', offline: '离线', offlineHint: '从云端串流需要联网。',
-      closedTitle: 'AIMP 已关闭', closedText: '打开它即可播放你的收藏，B-Side 在这里控制它。', openAimp: '打开 AIMP',
+      closedTitle: 'AIMP 已关闭', closedText: '打开它即可播放你的收藏，B-Side 在这里控制它。', openAimp: '打开 AIMP', hungTitle: 'AIMP 没有响应', hungText: '请在任务管理器中结束它，然后重新打开。在此之前，B-Side 不会向它发送音乐。',
       nothing: '没有在播放', waiting: 'AIMP 已打开，正在等待', unknownArtist: '未知艺术家', untitled: '无标题',
       hint: '在<b>音乐库</b>中选一张专辑，然后在这里播放。',
       position: '进度', shuffle: '随机播放', previous: '上一首', next: '下一首', repeat: '循环', volume: '音量', mute: '静音', unmute: '取消静音', play: '播放', pause: '暂停', of: '/', language: '语言',
@@ -254,7 +254,7 @@
       skin: '皮肤', changeSkin: '更换皮肤', skinCd: 'CD', skinVinyl: '黑胶', skinCassette: '磁带', skinCdHint: '现代风格，采用封面的颜色', skinVinylHint: '黄铜色与衬线字体，唱盘上的黑胶', skinCassetteHint: '8 位像素，霓虹，转动的磁带',
       pillOk: 'AIMP', pillClosed: 'AIMP 已关闭', pillNoAccess: '无法访问 AIMP', pillSlow: 'AIMP 无响应',
       cd: 'CD 音质', lossless: '无损', stereo: '立体声', mono: '单声道', channels: '声道', cloud: '云端', opening: '正在打开 AIMP…', failed: '出了点问题',
-      aimp_closed: 'AIMP 已关闭。', aimp_timeout: 'AIMP 没有响应，请重试。', helper_failed: '无法连接这台电脑上的 AIMP。', unavailable: 'B-Side 正在重启，请重试。', timeout: '耗时太久了。',
+      aimp_closed: 'AIMP 已关闭。', aimp_timeout: 'AIMP 没有响应，请重试。', aimp_hung: 'AIMP 没有响应。请在任务管理器中结束它，然后重试。', helper_failed: '无法连接这台电脑上的 AIMP。', unavailable: 'B-Side 正在重启，请重试。', timeout: '耗时太久了。',
       not_found: '该内容已不在音乐库中。',
       invalid: '无法执行该操作。', aimp_error: 'AIMP 无法完成该操作。',
       lyrics: '歌词', lyricsCloud: '歌词仅适用于这台电脑上的文件。', lyricsNone: '这首歌没有歌词。请在旁边放一个同名的 .lrc 文件。',
@@ -303,7 +303,7 @@
     },
     ru: {
       connecting: 'Подключение…', offline: 'Нет сети', offlineHint: 'Для потокового воспроизведения из облака нужен интернет.',
-      closedTitle: 'AIMP закрыт', closedText: 'Откройте его, чтобы слушать коллекцию. B-Side управляет им отсюда.', openAimp: 'Открыть AIMP',
+      closedTitle: 'AIMP закрыт', closedText: 'Откройте его, чтобы слушать коллекцию. B-Side управляет им отсюда.', openAimp: 'Открыть AIMP', hungTitle: 'AIMP не отвечает', hungText: 'Закройте его в Диспетчере задач и откройте снова. До тех пор B-Side не отправляет ему музыку.',
       nothing: 'Ничего не играет', waiting: 'AIMP открыт и ждёт', unknownArtist: 'Неизвестный исполнитель', untitled: 'Без названия',
       hint: 'Выберите альбом в <b>Медиатеке</b> и включите его отсюда.',
       position: 'Позиция', shuffle: 'Перемешать', previous: 'Назад', next: 'Вперёд', repeat: 'Повтор', volume: 'Громкость', mute: 'Выключить звук', unmute: 'Включить звук', play: 'Играть', pause: 'Пауза', of: 'из', language: 'Язык',
@@ -311,7 +311,7 @@
       skin: 'Оформление', changeSkin: 'Сменить оформление', skinCd: 'CD', skinVinyl: 'Винил', skinCassette: 'Кассета', skinCdHint: 'Современное, в цветах обложки', skinVinylHint: 'Латунь, шрифт с засечками, пластинка на диске', skinCassetteHint: '8 бит, неон, крутится плёнка',
       pillOk: 'AIMP', pillClosed: 'AIMP закрыт', pillNoAccess: 'Нет доступа к AIMP', pillSlow: 'AIMP не отвечает',
       cd: 'CD-качество', lossless: 'Без потерь', stereo: 'Стерео', mono: 'Моно', channels: 'кан.', cloud: 'Облако', opening: 'Открываю AIMP…', failed: 'Что-то пошло не так',
-      aimp_closed: 'AIMP закрыт.', aimp_timeout: 'AIMP не ответил. Попробуйте ещё раз.', helper_failed: 'Не удалось подключиться к AIMP на этом ПК.', unavailable: 'B-Side перезапускается. Попробуйте ещё раз.', timeout: 'Это заняло слишком много времени.',
+      aimp_closed: 'AIMP закрыт.', aimp_timeout: 'AIMP не ответил. Попробуйте ещё раз.', aimp_hung: 'AIMP не отвечает. Закройте его в Диспетчере задач и попробуйте ещё раз.', helper_failed: 'Не удалось подключиться к AIMP на этом ПК.', unavailable: 'B-Side перезапускается. Попробуйте ещё раз.', timeout: 'Это заняло слишком много времени.',
       not_found: 'Этого больше нет в медиатеке.',
       invalid: 'Это действие недоступно.', aimp_error: 'AIMP не смог это выполнить.',
       lyrics: 'Текст песни', lyricsCloud: 'Текст песни доступен только для файлов на этом ПК.', lyricsNone: 'Для этой песни нет текста. Положите рядом файл .lrc с тем же именем.',
@@ -364,7 +364,7 @@
   }
 
   // Codes the worker (and Orca) may answer with; each has a message in every language.
-  const ERROR_CODES = ['aimp_closed', 'aimp_timeout', 'helper_failed', 'invalid', 'aimp_error', 'unavailable', 'timeout', 'not_found', 'signed_out', 'no_keyring', 'unconfigured', 'auth_failed', 'offline', 'forbidden', 'busy', 'graph_error', 'too_big', 'port_busy']
+  const ERROR_CODES = ['aimp_closed', 'aimp_timeout', 'aimp_hung', 'helper_failed', 'invalid', 'aimp_error', 'unavailable', 'timeout', 'not_found', 'signed_out', 'no_keyring', 'unconfigured', 'auth_failed', 'offline', 'forbidden', 'busy', 'graph_error', 'too_big', 'port_busy']
 
   root.BSideI18n = { LANGS, STRINGS, ERROR_CODES }
 })(typeof globalThis !== 'undefined' ? globalThis : this)
