@@ -1,6 +1,5 @@
 // The manifest: the status bar item B-Side declares but never shows, and its sidebar icon. And the
-// worker's log under a repeating
-// failure. A fake Orca and a fake AIMP.
+// worker's log under a repeating failure. A fake Orca and a fake AIMP.
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
