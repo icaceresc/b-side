@@ -307,6 +307,24 @@ mod tests {
     }
 
     #[test]
+    fn finds_an_installed_aimp_in_program_files_then_per_user() {
+        let root = std::env::temp_dir().join(format!("bside-aimp-{}", std::process::id()));
+        let var = |name: &str| Some(root.join(name).to_string_lossy().into_owned());
+        let install = |folder: &[&str]| {
+            let dir = folder.iter().fold(root.clone(), |dir, part| dir.join(part));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("AIMP.exe"), "").unwrap(); // only looked for, never started
+            Some(dir.join("AIMP.exe").to_string_lossy().into_owned())
+        };
+        assert_eq!(installed_exe(var), None);
+        let per_user = install(&["LOCALAPPDATA", "Programs", "AIMP"]);
+        assert_eq!(installed_exe(var), per_user);
+        let machine = install(&["ProgramFiles", "AIMP"]);
+        assert_eq!(installed_exe(var), machine);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn paths_like_dotnet() {
         assert!(is_rooted(r"C:\a") && is_rooted(r"\\nas\m") && is_rooted("C:a") && !is_rooted(r"relative\x.flac"));
         assert_eq!(extension(r"C:\a.b\song.FLAC"), ".FLAC");

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createAimp, helperCommand, helperLoader, helperSpec, MAX_ENCODED_COMMAND, nativeHelperPath } from '../src/aimp.mjs'
-import { codecOf, createHandlers, createOnlineMonitor, describeQuality, shapeState, titleFromFile } from '../src/player.mjs'
+import { codecOf, createHandlers, createOnlineMonitor, describeQuality, launchAimp, shapeState, titleFromFile } from '../src/player.mjs'
 
 const track = (over = {}) => ({
   active: true,
@@ -554,4 +557,24 @@ test('an answer still in stdout when stdin breaks is read before the helper coun
   const a = createAimp(h.options)
   await assert.rejects(a.request('state'), { code: 'aimp_timeout' })
   a.close()
+})
+
+test('Open AIMP starts a classic AIMP (Program Files, else unpacked in %LOCALAPPDATA%\\Programs) before the Store edition', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'bside-aimp-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const env = { ProgramFiles: join(root, 'pf'), 'ProgramFiles(x86)': join(root, 'pf86'), LOCALAPPDATA: join(root, 'local'), SystemRoot: 'C:\\Windows' }
+  const started = []
+  const run = (exe, args) => (started.push([exe, ...args]), {})
+  const install = (...at) => {
+    mkdirSync(join(root, ...at), { recursive: true })
+    writeFileSync(join(root, ...at, 'AIMP.exe'), '')
+    return join(root, ...at, 'AIMP.exe')
+  }
+  assert.equal(launchAimp(env, run), 'store')
+  const perUser = install('local', 'Programs', 'AIMP')
+  assert.equal(launchAimp(env, run), 'classic')
+  assert.deepEqual(started.at(-1), [perUser])
+  const machine = install('pf', 'AIMP')
+  assert.equal(launchAimp(env, run), 'classic')
+  assert.deepEqual(started.at(-1), [machine])
 })
