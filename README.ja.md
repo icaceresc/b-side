@@ -19,7 +19,7 @@ Windows PC でも OneDrive でも Dropbox でも、同期歌詞と 3 つのス�
 
 ### コレクション全体を、キーひとつで
 
-自分のフォルダーにあるアーティスト、アルバム、曲、ジャンルを、ジャケットと各ファイルから読んだフォーマット（FLAC · 24&nbsp;ビット · 96&nbsp;kHz）とともに表示。`/` か `Ctrl+K` を押して入力すれば、`rio` で *Río* が見つかります。
+自分のフォルダーにあるアーティスト、アルバム、曲、ジャンルを、ジャケットと各ファイルから読んだフォーマット（FLAC · 24&nbsp;ビット · 96&nbsp;kHz）とともに表示。`/` か `Ctrl+K` を押して入力すれば、`rio` で *Río* が見つかります。シャッフルボタンでコレクション全体をランダムに再生できます。フォルダーが複数あれば、メニュー **⋯** から 1 つだけをシャッフルできます。
 
 <p align="center"><img src="docs/readme-library.webp" width="100%" alt="幅を広げたパネル。デモアルバムのグリッドの横に、同期歌詞つきの再生画面"></p>
 
@@ -33,11 +33,11 @@ CD は深い黒の上にジャケットごとの色をまとい、レコード�
 
 <p align="center"><img src="docs/readme-skins.webp" width="100%" alt="同じパネルを CD、レコード、カセットの各スキンで表示"></p>
 
-### OneDrive をダウンロードせずに
+### OneDrive や Dropbox を、ダウンロードせずに
 
-パネルから個人用 OneDrive をつなぎます。どの端末でも Microsoft のページでコードを承認するだけ。アルバムはジャケット、アーティスト画像、歌詞とともにライブラリに加わり、すぐに検索でき、AIMP でストリーミング再生されます。ディスクには何も書き込みません。読み取り専用です。Dropbox（2.7 の新機能）も同じように使え、サインインは Dropbox 自身のページで行います。
+どちらもパネルから読み取り専用でつなげます。個人用 OneDrive は、どの端末でも Microsoft のページでコードを承認するだけ。Dropbox はブラウザーで Dropbox 自身のページからサインインします。選んだフォルダーのアルバムはジャケット、アーティスト画像、歌詞とともにライブラリに加わり、すぐに検索できます。AIMP は各曲をストリーミング再生し、ディスクには保存しません。
 
-<p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="コードで OneDrive をつなぐ画面、接続済みのフォルダー、OneDrive の曲を再生中のライブラリ"></p>
+<p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="コードで OneDrive をつなぐ画面、接続済みの Dropbox フォルダー、クラウドの曲を再生中のライブラリ"></p>
 
 ### どのエージェントでも DJ に
 
@@ -45,7 +45,7 @@ B-Side の設定で **Agent skill** をオンにすれば、Claude や Codex な
 
 ### ローカルで、プライベート
 
-B-Side は音楽フォルダーを読むだけで、ファイルを変更しません。アカウント不要、トラッキングなし。ネットワークを使うのは、GitHub からの自前ヘルパー（0.5&nbsp;MB、SHA-256 で検証、オフにも可）の初回ダウンロード、接続した場合の OneDrive と Dropbox、そして 127.0.0.1 だけで動くエージェント用 DJ です。
+B-Side は音楽フォルダーを読むだけで、ファイルを変更しません。アカウント不要、トラッキングなし。ネットワークを使うのは、バージョンごとに 1 回の GitHub からの自前ヘルパー（0.5&nbsp;MB、SHA-256 で検証、オフにも可）のダウンロード、接続した場合だけの OneDrive と Dropbox、クラウドの曲の再生中に行う Microsoft への接続確認、そして 127.0.0.1 だけで動くエージェント用 DJ です。
 [何を読み、書き、ダウンロードするか](docs/guide.ja.md#privacy)。
 
 ## インストール
@@ -56,9 +56,11 @@ Orca の中のターミナルで：
 orca plugin install icaceresc/b-side
 ```
 
-Orca が B-Side に許可される内容を表示し、`--approve <コード>` を付けた同じコマンドを出力するので、それを実行します。あとは右のサイドバーで **B-Side** を開き、音楽フォルダーを選ぶだけです。
+Orca が B-Side に許可される内容を表示し、`--approve <コード>` を付けた同じコマンドを出力するので、それを実行します。あとは右のサイドバーで **B-Side** を開き、音楽フォルダーを選ぶだけです。アイコンは 2 つに分かれたレコードです。下部バーにボタンはありません。
 
-**必要なもの：** Windows 10 または 11、[Orca](https://github.com/stablyai/orca) 1.4.276 以降、[Microsoft Store の AIMP](https://apps.microsoft.com/detail/9PCLLLH15SMT)（無料）。AIMP がまだなら `install.ps1` が準備します：[インストールの詳細](docs/guide.ja.md#install)。
+**必要なもの：** Windows 10 または 11、[Orca](https://github.com/stablyai/orca) 1.4.276 以降、AIMP（無料）。AIMP は [Microsoft Store 版](https://apps.microsoft.com/detail/9PCLLLH15SMT)（4.60）か [aimp.ru 版](https://www.aimp.ru)（5.40.2731、64 ビットでテスト済み）で、後者は Program Files にインストールするか `%LOCALAPPDATA%\Programs\AIMP` に展開します。AIMP がまだなら `install.ps1` が Store 版を準備します：[インストールの詳細](docs/guide.ja.md#install)。
+
+AIMP が応答しなくなると、B-Side はそれを知らせ、応答があるまで曲を送りません。AIMP を勝手に終了することはありません。
 
 ## もっと知る
 

@@ -18,6 +18,9 @@
   to play from it to the end of its album. The menu of a track or an album (**⋯**) has
   **Play next**, **Add to queue**, **Go to album** and **Go to artist**. If AIMP is closed,
   playing starts it.
+- **Shuffle everything**: the shuffle button beside the library's sections plays your whole
+  collection in random order. With several folders, on this PC or in the cloud, the library menu
+  (**⋯**) also shuffles just one. A library over 5000 tracks plays a random 5000.
 - **Search**: instant, across artists, albums and tracks. It ignores case and accents (`rios`
   finds *Ríos de Ámbar y Sal*) and finds words inside Japanese or Chinese names. `/` or `Ctrl+K` brings you
   there from anywhere in the panel.
@@ -61,7 +64,10 @@ The logo plays along with AIMP: the CD turns, iridescent, under a fixed glint; t
 - Windows 10 or 11
 - [Git](https://git-scm.com/download/win), only to run `install.ps1` (step 2)
 - [Orca](https://github.com/stablyai/orca) 1.4.276 or later
-- AIMP from the Microsoft Store (the installer gets it for you, per user, no admin)
+- AIMP (free), either one:
+  - from the Microsoft Store (4.60): the installer gets it for you, per user, no admin
+  - from [aimp.ru](https://www.aimp.ru) (tested with 5.40.2731, 64-bit): installed in Program Files, or unpacked
+    in `%LOCALAPPDATA%\Programs\AIMP` without admin
 
 <a id="install"></a>
 
@@ -78,7 +84,7 @@ orca plugin install icaceresc/b-side
 
 B-Side runs code on your PC: a small worker that Orca starts to read your library and talk to AIMP
 (a *trusted worker*). So the first time, Orca stops and shows what the plugin would get (its own
-storage and its own settings, nothing else) and prints the same command with `--approve <code>` at
+storage, settings and secrets, nothing else) and prints the same command with `--approve <code>` at
 the end. Run that command to approve and install it.
 
 **2. Prepare AIMP.**
@@ -90,15 +96,17 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 `-ExecutionPolicy Bypass` only applies to this one run, since Windows blocks scripts by default.
-`install.ps1` installs AIMP if it is missing, fixes a settings bug of AIMP's Store edition and
-turns on streaming in My Clouds. It also does step 1 for you: it installs or updates the plugin
+`install.ps1` installs the Microsoft Store edition of AIMP if it is missing, fixes a settings bug of
+that edition and turns on streaming in My Clouds. If you use AIMP from aimp.ru, skip this step: the
+script would install the Store edition beside it. It also does step 1 for you: it installs or updates the plugin
 from GitHub and prints the approve command when Orca asks for it, so on a new PC this one script
 is enough. Running it again is safe. Options:
 
 - `-SkipSettings`: install AIMP and fix the settings bug, but leave AIMP's settings untouched.
 - `-SkipPlugin`: only prepare AIMP; do not install the plugin.
 
-Then open **B-Side** from Orca's right sidebar and choose your music folders.
+Then open **B-Side** from Orca's right sidebar and choose your music folders. Its icon is a record in
+two halves; B-Side has no button in Orca's bottom bar.
 
 <a id="library-folders"></a>
 
@@ -156,8 +164,9 @@ It takes about two seconds; then mute and shuffle are as you had them.
 
 ## Your music in the cloud
 
-Tested with a OneDrive collection of 324 FLAC tracks (8.1 GB) in November 2026. There are three
-ways to keep your music, and B-Side works with all of them:
+Tested with a OneDrive collection of 324 FLAC tracks (8.1 GB) in November 2026. B-Side can
+sign in to your [OneDrive](#onedrive) or your [Dropbox](#dropbox) itself and stream from there. It
+also works with these three ways to keep your music:
 
 **On this PC: everything.** Keep your music in folders on this PC (or in OneDrive, set to
 *Always keep on this device*). Files on your disk get everything: tags, covers, lyrics and artist
@@ -200,7 +209,7 @@ shows and controls those tracks; you pick them in AIMP. This is the way for a wo
 
 ## Connect your OneDrive in B-Side
 
-New in 2.4. B-Side can sign in to your personal OneDrive itself, read only, and add the folders you
+B-Side can sign in to your personal OneDrive itself, read only, and add the folders you
 choose to the library: browse and search every album without downloading it, with covers, artist
 pictures and lyrics, and play it in AIMP from the track you pick.
 
@@ -252,7 +261,7 @@ Only personal Microsoft accounts.
 
 ## Connect your Dropbox in B-Side
 
-New in 2.7. B-Side can sign in to your Dropbox itself, read only, and add the folders you choose to
+B-Side can sign in to your Dropbox itself, read only, and add the folders you choose to
 the library, the same way as OneDrive: browse and search every album without downloading it, with
 covers, artist pictures and lyrics, and play it in AIMP from the track you pick.
 
@@ -347,7 +356,7 @@ Want the device all to yourself? In AIMP, **Preferences › Playback › Device*
 
 ## The DJ for agents
 
-New in 2.5. Any agent you run in Orca (Claude Code, Codex and others) can play your music: ask it to
+Any agent you run in Orca (Claude Code, Codex and others) can play your music: ask it to
 *put on an album*, *make a playlist of slow songs*, *add this album at the end*, *skip*, *turn it
 down* or *what's playing?*
 
@@ -369,7 +378,7 @@ From a terminal, without a skill:
 Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -Uri 'http://127.0.0.1:47729/dj/play' -Body '{"query":"Chrome Coastline"}'
 ```
 
-The command palette has **B-Side: Play or pause**, **Next track** and **Previous track**.
+B-Side has no button in Orca's bottom bar; the command palette has **B-Side: Play or pause**, **Next track** and **Previous track**.
 
 <a id="how-it-works"></a>
 
@@ -407,8 +416,8 @@ Playing · Library · Search             library index, tags,                   
   (`orca plugin logs icaceresc.b-side`); that one compiles its C# part once into the cache folder.
 - Orca runs the worker as a *trusted worker*: a Node process with your user account's access
   to this PC, which is why Orca asks you to approve it. Of Orca's own permissions it asks only
-  for its own storage (your language and where you left the panel) and its own settings (the library
-  folders): no terminal, workspace or secrets access.
+  for its own storage (your language and where you left the panel), its own settings (the library
+  folders) and its own secrets (the sign-in of a cloud you connect): no terminal or workspace access.
 
 <a id="privacy"></a>
 
@@ -420,12 +429,12 @@ Playing · Library · Search             library index, tags,                   
   cover.
 - Never writes to, moves or deletes your music files. It writes only in `%LOCALAPPDATA%\B-Side`
   (the index, thumbnails and play queue, the downloaded native helper in `helper\<version>`, plus
-  the PowerShell helper's build if it ever runs) and in its own Orca storage and settings.
+  the PowerShell helper's build if it ever runs) and in its own Orca storage, settings and secrets.
   Folder paths stay on this PC and are never sent.
-- Never touches your cloud account or its sign-in unless you connect OneDrive in B-Side: then
-  it signs in on Microsoft's own page and only reads the folders you choose ([Connect your
-  OneDrive](#onedrive)). The OneDrive app and My Clouds sign in on their own.
-- Uses the network for two things only. Once per version, it downloads its native helper
+- Never touches your cloud account or its sign-in unless you connect OneDrive or Dropbox in
+  B-Side: then you sign in on Microsoft's or Dropbox's own page and it only reads the folders you
+  choose ([OneDrive](#onedrive), [Dropbox](#dropbox)). The OneDrive app and My Clouds sign in on their own.
+- With no cloud connected in B-Side, uses the network for two things only. Once per version, it downloads its native helper
   (about 0.5 MB) over HTTPS from
   `https://github.com/icaceresc/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
   (GitHub serves it from its own download servers), sending nothing but that request; after a
@@ -443,8 +452,9 @@ Playing · Library · Search             library index, tags,                   
 
 ## Limitations
 
-- Built and tested for AIMP 4.60 from the Microsoft Store. A classic AIMP (5.x) is used instead when
-  one is running, installed in Program Files, or unpacked in `%LOCALAPPDATA%\Programs\AIMP`.
+- Tested with AIMP 4.60 from the Microsoft Store and AIMP 5.40.2731 (64-bit) from aimp.ru. With both
+  on the PC, B-Side uses the one that is running; with none running, the one in Program Files, then
+  the one in `%LOCALAPPDATA%\Programs\AIMP`, then the Store edition.
 - Playing relies on AIMP's **Default action** for files from other apps being left at its default
   ([How B-Side plays in AIMP](#aimp-setting)).
 - **Play next** restarts the
@@ -455,7 +465,7 @@ Playing · Library · Search             library index, tags,                   
   files), and show no lyrics or artist picture.
 - Up to 16 library folders. Local Orca host only.
 - On a PC with a work or school account, My Clouds may sign in with that account: see [Work or school PC](#work-account).
-- Connect OneDrive: personal Microsoft accounts only. A OneDrive list keeps going while B-Side runs in Orca; with Orca closed, AIMP plays about 40 more minutes of it.
+- Connect OneDrive: personal Microsoft accounts only. A OneDrive or Dropbox list keeps going while B-Side runs in Orca; with Orca closed, AIMP plays about 40 more minutes of it.
 
 <a id="troubleshooting"></a>
 
@@ -465,7 +475,9 @@ Playing · Library · Search             library index, tags,                   
   **Settings › Plugins › B-Side › Library folders**) and press **Scan again**.
 - **Playing a track adds a new playlist tab in AIMP each time**: set AIMP's **Default action** back to
   **Add to empty playlist "Default"** ([How B-Side plays in AIMP](#aimp-setting)).
-- **AIMP forgets its settings after closing**: in a clone of the repository ([Install](#install), step 2), run `powershell -ExecutionPolicy Bypass -File .\install.ps1 -SkipSettings -SkipPlugin`.
+- **AIMP forgets its settings after closing** (Microsoft Store edition): in a clone of the repository ([Install](#install), step 2), run `powershell -ExecutionPolicy Bypass -File .\install.ps1 -SkipSettings -SkipPlugin`.
+- **Panel says AIMP is not responding**: AIMP has been silent for 8 seconds. Close it in Task Manager
+  and open it again. B-Side sends it no music until it answers, and never closes it for you.
 - **Panel says AIMP is closed while it is open**: restart AIMP; the panel reconnects by itself.
 - **An antivirus blocks `bside-helper-x64.exe`**: B-Side keeps working through the PowerShell
   helper (the log says `using the powershell helper`). You can [check that the file is

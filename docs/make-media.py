@@ -5,7 +5,7 @@ stand-in for Orca and its demo library) and the demo library's original music
     python docs/make-media.py hero       docs/hero.webp: B-Side in an editor's sidebar, through its skins
     python docs/make-media.py video OUT  the announcement MP4, with the demo music
 
-The hero has no words, so it serves the README in every language: an editor window with B-Side in
+The hero has no words but the name, so it serves the README in every language: an editor window with B-Side in
 its sidebar, playing with synced lyrics and its logo alive; CD in two covers' colours, then Vinyl,
 then Cassette, each fading into the next and the last into the first, so it loops cleanly. The
 backdrop takes its glow from the playing cover.
@@ -129,7 +129,8 @@ def window_html(W, H, win, side, chips_y, skin, glow):
         f'<div class="rail"></div><div class="tabs"><span class="tab on"></span><span class="tab"></span></div>'
         f'<div class="code">{lines}</div>'
         f'<div class="side" style="left:{sx - wx}px;top:{sy - wy}px;width:{sw}px;height:{sh}px"></div></div>'
-        f'<div class="chips" style="top:{chips_y}px;left:{wx}px;width:{ww}px">{chips}</div>',
+        f'<div class="chips" style="top:{chips_y}px;left:{wx}px;width:{ww}px">{chips}</div>'
+        f'<div class="name" style="top:{chips_y}px;left:{wx + 6}px">{A.brand(46)}</div>',
         f'body {{ --glow: rgba({r},{g},{b},0.30); --glow2: rgba({r},{g},{b},0.12); --gx: {round((sx + sw / 2) / W * 100)}%; --gy: 42%; --hx: 12%; }}'
         f' .win {{ position: absolute; border-radius: 22px; background: #121117; overflow: hidden;'
         f'  box-shadow: 0 50px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.09), 0 0 90px rgba({r},{g},{b},0.10); }}'
@@ -150,6 +151,7 @@ def window_html(W, H, win, side, chips_y, skin, glow):
         ' .ln i { width: 62px; text-align: right; padding-right: 26px; font: 15px "Cascadia Mono", Consolas, monospace; color: #4a4756; font-style: normal; }'
         ' .ln span { display: flex; gap: 11px; } .ln b { height: 11px; border-radius: 6px; opacity: 0.42; }'
         ' .side { position: absolute; background: #0f0f12; border-left: 1px solid rgba(255,255,255,0.08); }'
+        ' .name { position: absolute; } .name .brand { font-size: 25px; gap: 16px; }'
         ' .chips { position: absolute; display: flex; justify-content: center; gap: 14px; }'
         ' .chip { font: 600 21px "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: 0.02em; color: #9d98aa;'
         '  padding: 9px 24px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); }'
@@ -251,7 +253,7 @@ def hero(chrome, work, out, W=1600, H=1100, fps=15, holds=HOLDS, fade=0):
     save_webp(framed, fps, out)
 
 
-def save_webp(frames, fps, out, quality=80):
+def save_webp(frames, fps, out, quality=78):
     frames[0].save(out, save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0, quality=quality, method=6, allow_mixed=True)
     print(f'{out}  {frames[0].size[0]}x{frames[0].size[1]}  {len(frames)} frames  {out.stat().st_size // 1024} KB')
 

@@ -4,7 +4,9 @@ animated docs/hero.webp comes from docs/make-media.py.
 
 The screenshots are the real panel (panel/index.html) rendered by headless Chrome or Edge at
 2x and reduced, with a stand-in for Orca's `orca` object that answers with a synthetic demo track, a
-synthetic library (13 artists, 21 albums, about 200 tracks, lyrics) and cover art drawn here.
+synthetic library (13 artists, 21 albums, about 200 tracks, lyrics) and cover art drawn here. The
+logo (the icon, and the mark beside the name) is the sidebar icon's own shape, read from
+orca-plugin.json.
 Nothing comes from AIMP, a real album or anyone's library. Rerun it whenever the panel changes:
 
     python docs/make-assets.py               (Python 3 with Pillow, and Chrome or Edge installed)
@@ -25,6 +27,7 @@ import json
 import math
 import os
 import random
+import re
 import secrets
 import shutil
 import subprocess
@@ -38,6 +41,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
 ACCENT = '#ff6a3d'
+PAPER = '#f6f1ea'
 
 # Orca's limits for plugin-page images (references/manifest.md).
 LIMITS = {'icon': 256 * 1024, 'cover': 1024 * 1024, 'shot': 1536 * 1024, 'hero': 1024 * 1024}
@@ -563,7 +567,9 @@ MOCK = """<style id="still">*, *::before, *::after { transition: none !important
     'onedrive.status': () => OD,
     'onedrive.connect': () => OD,
     'onedrive.browse': () => ({ folder: { id: null, name: null, parentId: null, chosen: false }, folders: [['Documents', 4], ['Lossless Library', 0], ['Music', 3], ['Pictures', 2], ['Vinyl Transfers', 0]].map(([name, children], i) => ({ id: 'F!' + i, name, children, chosen: name === 'Lossless Library' })) }),
-    'onedrive.setFolders': () => OD
+    'onedrive.setFolders': () => OD,
+    // Connect Dropbox (db=in): the same invented folder.
+    'dropbox.status': () => ({ state: 'signed-in', folders: [{ id: 'id:1', name: 'Lossless Library', tracks: 412 }], syncing: false, syncedAt: 1, error: null })
   }
   const OD = {
     out: { state: 'signed-out' },
@@ -604,6 +610,7 @@ MOCK = """<style id="still">*, *::before, *::after { transition: none !important
     if (q.get('q')) A.search(q.get('q'))
     if (q.get('folders')) A.openFolders()
     if (q.get('od')) A.openOneDrive()
+    if (q.get('db')) A.openDropbox()
     // The folder picker: tick cards (pick=0,2), paste a path, press "Use these folders".
     if (q.get('pick') || q.get('paste') || q.get('use'))
       setTimeout(() => {
@@ -643,9 +650,7 @@ body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-ser
 .frame { border-radius: 18px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4); background: #0f0f12; }
 .frame iframe, .frame img { display: block; border: 0; }
-.vinyl { border-radius: 50%; flex: none;
-  background: radial-gradient(circle closest-side, var(--a, #ff6a3d) 0 18%, #0d0d10 19% 28%, #26262c 29% 32%, #0d0d10 33% 60%, #26262c 61% 63%, #0d0d10 64% 92%, #26262c 93% 96%, #0d0d10 97%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 40px rgba(255, 106, 61, 0.25); }
+.mark { display: block; flex: none; }
 .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.2em; font-size: 15px; }
 .brand b { color: #ff6a3d; }
 h1 { font-size: 44px; line-height: 1.08; letter-spacing: -0.025em; margin: 22px 0 16px; font-weight: 700; }
@@ -661,7 +666,7 @@ kbd { font: 600 13px "Segoe UI", system-ui, sans-serif; padding: 2px 7px; border
 .split .text { max-width: 372px; flex: none; }
 .duo { display: flex; gap: 26px; align-items: flex-start; flex: none; }
 .duo .cap { margin-top: 12px; font-size: 13px; font-weight: 600; color: #a8a3b6; text-align: center; }
-.head { text-align: center; padding-top: 34px; }
+.head { text-align: center; padding-top: 30px; }
 .head .brand { justify-content: center; }
 .head h1 { font-size: 30px; margin: 14px 0 0; }
 .head p.lead { font-size: 16px; margin-top: 8px; }
@@ -682,8 +687,30 @@ def captioned(html, caption):
     return f'<div>{html}<div class="cap">{caption}</div></div>'
 
 
+def mark_paths():
+    """The sidebar icon (contributes.panels[0].icon), one record in two halves, in B-Side's colours:
+    its first side off-white, its other side and the label orange, like the name beside it."""
+    icon = json.loads((ROOT / 'orca-plugin.json').read_text(encoding='utf-8'))['contributes']['panels'][0]['icon']
+    lower, upper, label, hole = re.findall(r'M[^z]*z', icon['path'])
+    return f'<path fill="{PAPER}" d="{upper}"/><path fill="{ACCENT}" d="{lower}"/><path fill="{ACCENT}" d="{label}{hole}"/>'
+
+
+def mark(size):
+    """The logo alone, `size` px across (the icon's own margin is left out)."""
+    return f'<svg class="mark" width="{size}" height="{size}" viewBox="34 34 412 412">{mark_paths()}</svg>'
+
+
+def tile(size):
+    """The logo on its dark tile: docs/icon.png."""
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 480 480" style="display:block"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1">'
+            '<stop offset="0" stop-color="#241d1c"/><stop offset="1" stop-color="#0a090a"/></linearGradient></defs>'
+            '<rect width="480" height="480" rx="116" fill="url(#t)"/>'
+            '<rect x="3" y="3" width="474" height="474" rx="113" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="6"/>'
+            f'<g transform="translate(240 240) scale(0.88) translate(-240 -240)">{mark_paths()}</g></svg>')
+
+
 def brand(size=26):
-    return f'<div class="brand"><span class="vinyl" style="width:{size}px;height:{size}px"></span><span>B<b>-SIDE</b></span></div>'
+    return f'<div class="brand">{mark(size)}<span>B<b>-SIDE</b></span></div>'
 
 
 def page(body, extra=''):
@@ -697,7 +724,7 @@ def split(text, right, extra=''):
 
 def triptych(title, lead, frames, extra=''):
     """A store shot with a headline over three labelled panels."""
-    return page('<div class="head">' + brand(22) + f'<h1>{title}</h1><p class="lead">{lead}</p></div><div class="row">'
+    return page('<div class="head">' + brand(26) + f'<h1>{title}</h1><p class="lead">{lead}</p></div><div class="row">'
                 + ''.join(f'<div>{panel(h=700, scale=0.8, **kw)}<div class="label">{a}<span>{b}</span></div></div>' for kw, a, b in frames)
                 + '</div>', 'body { --gx: 50%; --gy: 60%; }' + extra)
 
@@ -715,23 +742,12 @@ def fan(scale=0.57, step=132, drop=38):
 LIBRARY = '&tab=library&section=albums'
 PAGES = {
     # name: (css width, css height, device scale, html)
-    'icon': (128, 128, 4, page(
-        '<div class="tile"><div class="rec"><i class="sheen"></i><i class="label"></i></div></div>',
-        'body { background: transparent; } .tile { width: 128px; height: 128px; border-radius: 28px; display: grid; place-items: center;'
-        ' background: radial-gradient(circle at 50% 46%, rgba(255,106,61,0.42), transparent 64%), linear-gradient(160deg, #2a1f35, #0e0d12 70%);'
-        ' box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.16); }'
-        ' .rec { position: relative; width: 104px; height: 104px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.22), 0 8px 22px rgba(0,0,0,0.65);'
-        '  background: repeating-radial-gradient(circle, #121216 0 2.2px, #1c1c22 2.6px 3.4px), #121216; }'
-        ' .rec i { position: absolute; border-radius: 50%; }'
-        ' .sheen { inset: 0; background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,0.20) 14%, transparent 22% 52%,'
-        '  rgba(255,255,255,0.14) 63%, transparent 72%); }'
-        ' .label { left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px;'
-        '  background: radial-gradient(circle, #0e0d12 0 9%, #ff7a4d 11% 62%, #ff6a3d 63% 100%); box-shadow: 0 0 0 1.5px rgba(0,0,0,0.5), 0 0 18px rgba(255,106,61,0.45); }')),
+    'icon': (256, 256, 4, page(tile(256), 'body { background: transparent; }')),
     'cover': (1000, 625, 3.2, page(
         '<div class="wrap"><div class="text">'
-        '<div class="logo"><span class="vinyl" style="width:46px;height:46px"></span><div class="word">B<b>-SIDE</b></div></div>'
+        '<div class="logo">' + mark(50) + '<div class="word">B<b>-SIDE</b></div></div>'
         '<h1>Your music library,<br><em>in Orca&#39;s sidebar.</em></h1>'
-        '<p class="lead">Browse, search and play the music on your PC or in your OneDrive, with synced lyrics and three skins. AIMP plays it.</p></div>'
+        '<p class="lead">Browse, search and play the music on your PC, in your OneDrive or in your Dropbox, with synced lyrics and three skins. AIMP plays it.</p></div>'
         + fan() + '</div>',
         'body { --gx: 76%; --gy: 50%; --glow: rgba(255, 112, 70, 0.22); --glow2: rgba(61, 226, 240, 0.10); --hx: 40%; }'
         ' .wrap { display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 48px 0 64px; gap: 40px; }'
@@ -739,7 +755,7 @@ PAGES = {
         ' .word { font-size: 26px; font-weight: 800; letter-spacing: 0.18em; } .word b { color: #ff6a3d; }'
         ' h1 { font-size: 41px; margin: 26px 0 18px; white-space: nowrap; } p.lead { font-size: 16.5px; max-width: 370px; }')),
     'shot-library': (1280, 800, 2, page(
-        '<div class="head">' + brand(22) + '<h1>Browse your whole collection, right in Orca.</h1>'
+        '<div class="head">' + brand(26) + '<h1>Browse your whole collection, right in Orca.</h1>'
         '<p class="lead">Artists, albums, tracks and genres from your own folders, beside what is playing.</p></div>'
         '<div class="row" style="margin-top:28px">' + panel(w=1120, h=566, extra=LIBRARY + '&lyrics=synced') + '</div>',
         'body { --gx: 50%; --gy: 70%; }')),
@@ -770,7 +786,7 @@ def row(frames, h=700, scale=0.78, gap=34):
 
 
 PAGES['shot-palette'] = (1280, 800, 2, page(
-    '<div class="head">' + brand(22) + '<h1>CD takes its colours from every cover.</h1>'
+    '<div class="head">' + brand(26) + '<h1>CD takes its colours from every cover.</h1>'
     '<p class="lead">On a deep black, the playing cover sets the accent and a hint of colour, from the tab bar to the mini-player.</p></div>'
     + row([(dict(art='sunset', w=380, extra='&skin=cd&view=cover'), 'Chrome Coastline', 'Sunset orange'),
            (dict(art='tide', w=380, extra='&skin=cd&view=cover'), 'Blue Hour Semaphore', 'Low-tide teal'),
@@ -778,11 +794,11 @@ PAGES['shot-palette'] = (1280, 800, 2, page(
     'body { --gx: 50%; --gy: 64%; --glow: rgba(255, 140, 90, 0.16); } .row { margin-top: 22px; }'))
 
 PAGES['shot-onedrive'] = (1280, 800, 2, page(
-    '<div class="head">' + brand(22) + '<h1>Your OneDrive, without downloading it.</h1>'
-    '<p class="lead">Approve a code on Microsoft&#39;s page from any device: your albums join the library, read only, and stream in AIMP.</p></div>'
-    + row([(dict(art='sunset', w=380, extra='&skin=cd&tab=library&od=pending'), 'Connect', 'A code you approve at microsoft.com/link'),
-           (dict(art='tide', w=380, extra='&skin=cd&tab=library&od=in'), 'Choose folders', 'Kept up to date with OneDrive'),
-           (dict(art='violet', w=380, extra='&skin=cd&tab=library&section=albums&cloud=1'), 'Play', 'Streamed: nothing written to disk')], scale=0.8, gap=30),
+    '<div class="head">' + brand(26) + '<h1>Your OneDrive or Dropbox, without downloading it.</h1>'
+    '<p class="lead">Connect either one, or both, read only: your albums join the library and stream in AIMP.</p></div>'
+    + row([(dict(art='sunset', w=380, extra='&skin=cd&tab=library&od=pending'), 'Connect', 'OneDrive with a code, Dropbox in your browser'),
+           (dict(art='tide', w=380, extra='&skin=cd&tab=library&db=in'), 'Choose folders', 'Kept up to date with your cloud'),
+           (dict(art='violet', w=380, extra='&skin=cd&tab=library&section=albums&cloud=1'), 'Play', 'Streamed, not saved to disk')], scale=0.8, gap=30),
     'body { --gx: 50%; --gy: 64%; --glow: rgba(90, 160, 255, 0.14); } .row { margin-top: 22px; }'))
 
 # Rendered at 2x and reduced to 1600x1000 (16:10, Orca's recommended size): sharp on a retina screen at the width
@@ -835,7 +851,6 @@ def prerender(chrome, work, html, dpr):
     """Each panel frame drawn on its own, then placed as an image: headless Chrome can stall on
     one large picture holding several frames of the panel (seen with Chrome 157), never on one.
     A frame with data-clip="x,y" is the panel's top-left corner (the logo), drawn enlarged."""
-    import re
     cache = {}
 
     def one(m):

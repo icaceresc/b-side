@@ -6,7 +6,8 @@ own music in AIMP on Windows. Issues, ideas and pull requests are welcome; issue
 
 ## Run it
 
-You need Windows 10 or 11, Orca 1.4.276 or later, AIMP from the Microsoft Store and Node.js 22.
+You need Windows 10 or 11, Orca 1.4.276 or later, Node.js 22 and AIMP, from the Microsoft Store or from
+[aimp.ru](https://www.aimp.ru) ([Requirements](docs/guide.md#requirements)).
 
 ```powershell
 git clone https://github.com/icaceresc/b-side
@@ -19,7 +20,7 @@ orca plugin dev load . --json     # load it into Orca (it prints the --approve c
 Try it on invented music, never on someone's collection: `python docs/demo/make-demo.py` writes a
 small demo library to `demo-library/` (needs numpy, Pillow and soundfile). The guide's
 [Develop](docs/guide.md#develop) section explains the layout: `worker.mjs` and `src/` (the worker,
-library, playback, OneDrive and the agents' DJ), `panel/` (the sidebar panel), `native/` (the AIMP
+library, playback, OneDrive and Dropbox, and the agents' DJ), `panel/` (the sidebar panel), `native/` (the AIMP
 helper in Rust).
 
 ## Pull requests

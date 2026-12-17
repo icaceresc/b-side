@@ -20,7 +20,9 @@ On your Windows PC, in your OneDrive or in your Dropbox, with synced lyrics, thr
 ### Your whole collection, a keystroke away
 
 Artists, albums, tracks and genres from your own folders, with covers and the format read from
-each file (FLAC · 24-bit · 96&nbsp;kHz). Press `/` or `Ctrl+K` and type: `rio` finds *Río*.
+each file (FLAC · 24-bit · 96&nbsp;kHz). Press `/` or `Ctrl+K` and type: `rio` finds *Río*. The shuffle
+button plays the whole collection in random order; with several folders, the **⋯** menu can
+shuffle just one.
 
 <p align="center"><img src="docs/readme-library.webp" width="100%" alt="The panel dragged wide: a grid of demo albums beside Playing with synced lyrics"></p>
 
@@ -37,13 +39,14 @@ pause, the reels turn only while the music plays.
 
 <p align="center"><img src="docs/readme-skins.webp" width="100%" alt="The same panel in the CD, Vinyl and Cassette skins"></p>
 
-### Your OneDrive, without downloading it
+### Your OneDrive or Dropbox, without downloading it
 
-Connect your personal OneDrive from the panel with a code you approve on Microsoft's page, from any
-device. Its albums join the library with covers, artist pictures and lyrics, searchable at once, and
-play in AIMP streamed: nothing is written to disk. Read only. Dropbox (new in 2.7) works the same, signing in on Dropbox's own page.
+Connect either one from the panel, read only: your personal OneDrive with a code you approve on
+Microsoft's page from any device, Dropbox on its own page in your browser. The albums in the folders you
+choose join the library with covers, artist pictures and lyrics, searchable at once. AIMP streams each
+track without saving it to disk.
 
-<p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="Connecting OneDrive with a code, the connected folder, and the library playing a track from OneDrive"></p>
+<p align="center"><img src="docs/readme-onedrive.webp" width="100%" alt="Connecting OneDrive with a code, a connected Dropbox folder, and the library playing a track from the cloud"></p>
 
 ### A DJ any agent can drive
 
@@ -54,8 +57,9 @@ skips and sets the volume through B-Side on this PC only, and never changes your
 ### Local and private
 
 B-Side only reads your music folders and never changes your files. No account, no tracking. Its
-network use: a one-time 0.5&nbsp;MB download of its own helper from GitHub (checked by SHA-256, can be
-turned off), OneDrive or Dropbox only if you connect one, and the agents' DJ on 127.0.0.1 only.
+network use: a 0.5&nbsp;MB download of its own helper from GitHub, once per version (checked by SHA-256,
+can be turned off); OneDrive or Dropbox, only if you connect one; a connection check with Microsoft
+while a cloud track plays; and the agents' DJ, on 127.0.0.1 only.
 [What it reads, writes and downloads](docs/guide.md#privacy).
 
 ## Install
@@ -67,11 +71,15 @@ orca plugin install icaceresc/b-side
 ```
 
 Orca lists what B-Side may do and prints the same command with `--approve <code>`: run it. Then open
-**B-Side** in the right sidebar and pick your music folders.
+**B-Side** in the right sidebar and pick your music folders. Its icon is a record in two halves; there is no
+button in the bottom bar.
 
-**Needs** Windows 10 or 11, [Orca](https://github.com/stablyai/orca) 1.4.276 or later and
-[AIMP from the Microsoft Store](https://apps.microsoft.com/detail/9PCLLLH15SMT) (free). New to AIMP? `install.ps1` sets it up for you:
-[Install in detail](docs/guide.md#install).
+**Needs** Windows 10 or 11, [Orca](https://github.com/stablyai/orca) 1.4.276 or later and AIMP (free):
+[from the Microsoft Store](https://apps.microsoft.com/detail/9PCLLLH15SMT) (4.60) or [from aimp.ru](https://www.aimp.ru) (tested with 5.40.2731, 64-bit),
+installed in Program Files or unpacked in `%LOCALAPPDATA%\Programs\AIMP`. New to AIMP?
+`install.ps1` sets up the Store edition for you: [Install in detail](docs/guide.md#install).
+
+If AIMP stops responding, B-Side says so and sends it no music until it answers. It never closes AIMP.
 
 ## Learn more
 
