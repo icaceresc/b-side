@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { connect as netConnect } from 'node:net'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { findArtistImage } from './artist.mjs'
 import { combineClouds } from './cloud/clouds.mjs'
@@ -198,9 +199,17 @@ export function createOnlineMonitor({ probe = probeOnline, now = () => Date.now(
   }
 }
 
-/** Starts AIMP: the Microsoft Store edition first, then a classic install. */
+/**
+ * Starts AIMP: a classic one first (in Program Files, else unpacked for this user in
+ * %LOCALAPPDATA%\Programs, the official build without installer), then the Microsoft Store edition.
+ * The helpers look in the same places (native/helper/src/shell.rs, native/aimp-helper.ps1).
+ */
 export function launchAimp(env = process.env, run = spawn) {
-  const classic = [join(env.ProgramFiles ?? 'C:\\Program Files', 'AIMP', 'AIMP.exe'), join(env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'AIMP', 'AIMP.exe')].find((p) => existsSync(p))
+  const classic = [
+    join(env.ProgramFiles ?? 'C:\\Program Files', 'AIMP', 'AIMP.exe'),
+    join(env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'AIMP', 'AIMP.exe'),
+    join(env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'Programs', 'AIMP', 'AIMP.exe')
+  ].find((p) => existsSync(p))
   const explorer = join(env.SystemRoot ?? 'C:\\Windows', 'explorer.exe')
   const child = classic ? run(classic, [], { detached: true, stdio: 'ignore' }) : run(explorer, [`shell:AppsFolder\\${AIMP_STORE_APP}`], { detached: true, stdio: 'ignore' })
   child.on?.('error', () => {})
