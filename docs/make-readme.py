@@ -271,8 +271,8 @@ for lang, file, name, guide in LANGS:
 </p>
 
 <p align="center">
-  <a href="https://github.com/icaceresc/b-side/releases/latest"><img alt="{t['ver_alt']}" src="https://img.shields.io/github/v/release/icaceresc/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
-  <a href="https://orca.dev/plugins/icaceresc.b-side"><img alt="{t['cat_alt']}" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
+  <a href="https://github.com/icacerescai/b-side/releases/latest"><img alt="{t['ver_alt']}" src="https://img.shields.io/github/v/release/icacerescai/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
+  <a href="https://orca.dev/plugins/icacerescai/b-side"><img alt="{t['cat_alt']}" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
   <a href="LICENSE"><img alt="{t['lic_alt']}" src="https://img.shields.io/badge/license-MIT-6e7781?style=flat-square"></a>
 </p>
 
@@ -312,7 +312,7 @@ for lang, file, name, guide in LANGS:
 {t['term']}
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 {t['approve']}

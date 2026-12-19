@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/icaceresc/b-side/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/icaceresc/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
-  <a href="https://orca.dev/plugins/icaceresc.b-side"><img alt="已收录于 Orca 插件目录" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
+  <a href="https://github.com/icacerescai/b-side/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/icacerescai/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
+  <a href="https://orca.dev/plugins/icacerescai/b-side"><img alt="已收录于 Orca 插件目录" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/license-MIT-6e7781?style=flat-square"></a>
 </p>
 
@@ -53,7 +53,7 @@ B-Side 只读取你的音乐文件夹，从不改动你的文件。无需账号�
 在 Orca 内的终端中运行：
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 Orca 会列出 B-Side 可以做的事，并打印末尾带 `--approve <代码>` 的同一条命令：运行它。然后在右侧边栏打开**B-Side**，选择你的音乐文件夹。它的图标是一张分成两半的唱片；底部栏中没有按钮。

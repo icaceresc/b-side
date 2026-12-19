@@ -12,8 +12,8 @@ Auf deinem Windows-PC, in deinem OneDrive oder in deiner Dropbox, mit synchronen
 </p>
 
 <p align="center">
-  <a href="https://github.com/icaceresc/b-side/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/icaceresc/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
-  <a href="https://orca.dev/plugins/icaceresc.b-side"><img alt="Im Plugin-Katalog von Orca" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
+  <a href="https://github.com/icacerescai/b-side/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/icacerescai/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
+  <a href="https://orca.dev/plugins/icacerescai/b-side"><img alt="Im Plugin-Katalog von Orca" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT-Lizenz" src="https://img.shields.io/badge/license-MIT-6e7781?style=flat-square"></a>
 </p>
 
@@ -68,7 +68,7 @@ solange ein Titel aus der Cloud läuft; und für den DJ der Agenten, nur auf 127
 In einem Terminal in Orca:
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 Orca zeigt, was B-Side darf, und gibt denselben Befehl mit `--approve <Code>` aus: führe ihn aus.

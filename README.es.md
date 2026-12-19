@@ -12,8 +12,8 @@ En tu PC con Windows, en tu OneDrive o en tu Dropbox, con letras sincronizadas, 
 </p>
 
 <p align="center">
-  <a href="https://github.com/icaceresc/b-side/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/icaceresc/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
-  <a href="https://orca.dev/plugins/icaceresc.b-side"><img alt="En el catálogo de plugins de Orca" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
+  <a href="https://github.com/icacerescai/b-side/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/icacerescai/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
+  <a href="https://orca.dev/plugins/icacerescai/b-side"><img alt="En el catálogo de plugins de Orca" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/license-MIT-6e7781?style=flat-square"></a>
 </p>
 
@@ -67,7 +67,7 @@ mientras suena una canción de la nube; y para el DJ de los agentes, solo en 127
 En una terminal dentro de Orca:
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 Orca muestra lo que B-Side podrá hacer e imprime el mismo comando con `--approve <código>`:

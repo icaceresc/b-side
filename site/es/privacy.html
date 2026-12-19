@@ -39,7 +39,7 @@
 
   <h2>Qué viaja por la red</h2>
   <ul>
-    <li><b>GitHub.</b> Una vez por versión, B-Side descarga su propio programa ayudante desde <code>github.com/icaceresc/b-side/releases</code> (GitHub lo sirve desde sus servidores de descarga), lo verifica por SHA-256 y no envía nada más que ese pedido. Si la descarga falla, lo vuelve a intentar en un inicio posterior, esperando 10 minutos, después 1 hora, 6 horas y un día. Se puede apagar en los ajustes de B-Side (<b>Native helper</b>).</li>
+    <li><b>GitHub.</b> Una vez por versión, B-Side descarga su propio programa ayudante desde <code>github.com/icacerescai/b-side/releases</code> (GitHub lo sirve desde sus servidores de descarga), lo verifica por SHA-256 y no envía nada más que ese pedido. Si la descarga falla, lo vuelve a intentar en un inicio posterior, esperando 10 minutos, después 1 hora, 6 horas y un día. Se puede apagar en los ajustes de B-Side (<b>Native helper</b>).</li>
     <li><b>Los servicios que conectes.</b> Solo si conectas uno, B-Side habla directamente con él desde tu PC: para iniciar sesión en la página del propio servicio (mientras inicias sesión en Dropbox, B-Side escucha en <code>127.0.0.1:47731</code> solo para recibir su respuesta), listar tus carpetas y el contenido de las elegidas, leer portadas, letras y los primeros bytes de cada tema (sus etiquetas), y para que AIMP reproduzca en streaming el tema que pones.</li>
     <li><b>Una comprobación de conexión.</b> Mientras suena un tema en streaming desde la nube (desde B-Side o desde la función de nube del propio AIMP), B-Side abre y cierra una conexión hacia <code>graph.microsoft.com</code> (puerto 443) cada 30 segundos (cada 5 segundos después de una comprobación fallida) para saber si hay internet, sin enviar nada.</li>
     <li><b>El DJ para agentes de IA</b> está encendido por defecto (ajuste <b>Agent DJ</b>). Escucha solo en <code>127.0.0.1</code>: solo los programas de tu propia PC pueden usarlo, no otras computadoras ni páginas web. Cualquier programa de tu PC puede pedirle, sin preguntarte cada vez: qué suena, los nombres e identificadores de artistas, álbumes, temas y carpetas, y reproducir, pausar, saltar, cambiar el volumen y encolar. Nunca entrega archivos, cuentas ni ajustes. Si le pides a un agente de IA que tú usas (como Claude o Codex) que lo use, ese agente recibe esas respuestas, y lo que haga con ellas depende del agente y de los términos de su proveedor. Apaga <b>Agent DJ</b> para cerrarlo.</li>
@@ -61,10 +61,10 @@
   </ul>
 
   <h2>Contacto</h2>
-  <p>Preguntas o pedidos: <a href="https://github.com/icaceresc/b-side/issues">github.com/icaceresc/b-side/issues</a>.</p>
+  <p>Preguntas o pedidos: <a href="https://github.com/icacerescai/b-side/issues">github.com/icacerescai/b-side/issues</a>.</p>
 </main>
 <footer>
-  B-Side es código abierto con licencia MIT; su código muestra exactamente lo que hace: <a href="https://github.com/icaceresc/b-side">github.com/icaceresc/b-side</a>.
+  B-Side es código abierto con licencia MIT; su código muestra exactamente lo que hace: <a href="https://github.com/icacerescai/b-side">github.com/icacerescai/b-side</a>.
 </footer>
 </body>
 </html>

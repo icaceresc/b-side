@@ -16,8 +16,9 @@
      The first time, the original settings are kept as AIMP.ini.b-side.bak.
      Then, when Windows is signed in to a work or school account, it prints a short reminder to
      sign My Clouds in with a personal Microsoft account (a read-only check; it never stops the setup).
-  4. Installs B-Side in Orca from GitHub (orca plugin install icaceresc/b-side), or updates it
-     when it is already installed (unless -SkipPlugin). The first time, Orca asks you to approve
+  4. Installs B-Side in Orca from GitHub (orca plugin install icacerescai/b-side), or updates it
+     when it is already installed (unless -SkipPlugin), also under its former key,
+     icaceresc.b-side, which keeps its settings. The first time, Orca asks you to approve
      B-Side and this script prints the exact command to run; it never approves on your behalf.
 
 .PARAMETER SkipSettings
@@ -39,8 +40,11 @@ $StoreId = '9PCLLLH15SMT'
 $Family = '25018ArtemIzmaylov.AIMP_4hdg3aaevdv22'
 $AimpProfile = Join-Path $env:LOCALAPPDATA "Packages\$Family\LocalCache\Roaming\AIMP"
 $PluginDir = $PSScriptRoot
-$PluginKey = 'icaceresc.b-side'   # Orca's key for B-Side: publisher (repository owner) . id
-$PluginSource = 'icaceresc/b-side'  # GitHub repository Orca installs from
+$PluginKey = 'icacerescai.b-side'   # Orca's key for B-Side: publisher (repository owner) . id
+$PluginSource = 'icacerescai/b-side'  # GitHub repository Orca installs from
+# The key of installs made while the GitHub account was still called icaceresc. Orca never renames an
+# install: it keeps this key, with its settings and sign-ins, until the person removes it.
+$FormerPluginKey = 'icaceresc.b-side'
 $Ini = Join-Path $AimpProfile 'AIMP.ini'
 $New = Join-Path $AimpProfile 'AIMP.new'
 $Backup = Join-Path $AimpProfile 'AIMP.ini.b-side.bak'
@@ -139,8 +143,24 @@ function Write-Approval($answer) {
   Write-Host ''
 }
 
-# Installs B-Side in Orca from GitHub, or updates it when Orca already has it. With -Dev, loads
-# this folder as a development plugin instead.
+# How to go from the former key to the current one. Only the person runs it: removing a plugin also
+# deletes the settings and sign-ins Orca keeps for it.
+function Write-MoveHelp {
+  Write-Host ''
+  Write-Host "   This B-Side was installed under its former name, $FormerPluginKey. Orca's catalog gives new versions"
+  Write-Host "   to $PluginKey, which Orca treats as another plugin. To move to it, run these two commands:"
+  Write-Host ''
+  Write-Host "     orca plugin uninstall $FormerPluginKey"
+  Write-Host "     orca plugin install $PluginSource"
+  Write-Host ''
+  Write-Host '   You will choose your music folders and connect your clouds again: Orca deletes those settings'
+  Write-Host '   with the old install. Your music is not touched.'
+  Write-Host ''
+}
+
+# Installs B-Side in Orca from GitHub, or updates it when Orca already has it, under its current key
+# or the former one: never both, they would share one player and one port. With -Dev, loads this
+# folder as a development plugin instead.
 function Install-BSidePlugin([switch]$Dev) {
   if (-not (Get-Command orca -ErrorAction SilentlyContinue)) {
     Write-Warning "Orca's command line (orca) was not found. Install Orca and open it once, then run this again, or run in a terminal: orca plugin install $PluginSource"
@@ -152,11 +172,26 @@ function Install-BSidePlugin([switch]$Dev) {
     $done = 'B-Side is loaded from this folder and reloads when its files change. Open it from the right sidebar in Orca.'
   } else {
     $list = Invoke-Orca plugin list --json
+    $keys = @($list.result.plugins | ForEach-Object { $_.pluginKey })
+    $installed = @($PluginKey, $FormerPluginKey | Where-Object { $keys -contains $_ })
     if (-not $list.ok) { $answer = $list }
-    elseif (@($list.result.plugins | Where-Object { $_.pluginKey -eq $PluginKey }).Count) {
-      Write-Step 'Updating B-Side in Orca'
-      $answer = Invoke-Orca plugin update $PluginKey --json
+    elseif ($installed.Count) {
+      $key = $installed[0]
+      Write-Step "Updating B-Side in Orca ($key)"
+      $answer = Invoke-Orca plugin update $key --json
       $done = 'B-Side is up to date. Open it from the right sidebar in Orca.'
+      if ($installed.Count -gt 1) {
+        Write-Warning "B-Side is installed twice. Remove the old one, with its settings: orca plugin uninstall $FormerPluginKey"
+      }
+      if ($key -eq $FormerPluginKey) {
+        # Once the catalog lists only the current key, Orca has no update for this one: it keeps working.
+        if (-not $answer.ok -and $answer.error.message -match 'is not listed by marketplace') {
+          Write-Step 'The B-Side you have keeps working, but gets no new versions'
+          Write-MoveHelp
+          return
+        }
+        if ($answer.ok) { Write-MoveHelp }
+      }
     } else {
       Write-Step "Installing B-Side in Orca from GitHub ($PluginSource)"
       $answer = Invoke-Orca plugin install $PluginSource --json
@@ -206,7 +241,7 @@ function Write-WorkAccountWarning {
   Write-Host '   When you add OneDrive in AIMP (My Clouds > Add Storage... > OneDrive > Get Token), the'
   Write-Host '   Microsoft sign-in page may pick that work account by itself. Choose "Use another account"'
   Write-Host '   and sign in with your personal Microsoft account ("Personal account" if it asks).'
-  Write-Host '   B-Side guide, "Work or school PC": https://github.com/icaceresc/b-side/blob/main/docs/guide.md#work-account'
+  Write-Host '   B-Side guide, "Work or school PC": https://github.com/icacerescai/b-side/blob/main/docs/guide.md#work-account'
   Write-Host ''
 }
 

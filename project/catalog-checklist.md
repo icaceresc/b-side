@@ -20,14 +20,14 @@ Sources:
 
 | Criterion | Source | B-Side |
 |---|---|---|
-| Public GitHub repository, not a fork, not archived | [add] | `icaceresc/b-side`: public, not a fork, not archived |
+| Public GitHub repository, not a fork, not archived | [add] | `icacerescai/b-side`: public, not a fork, not archived |
 | Topic `orca-plugin` | [add] | set |
 | A `vX.Y.Z` tag; the newest one is listed, pinned to its commit and file hash | [add], [entry] | every release is tagged `v` plus the manifest version |
 | Only the tagged commit's tree is checked, not the history | [entry] (`materializePluginGitTree({ commit })`, `hashPluginTree`) | history keeps old binaries; the tree has none |
 | Manifest format 2, valid for Orca's validator (`pnpm validate:plugin`) | [add], [manifest] | `orca plugin validate .` ok |
 | A license in the manifest or a LICENSE GitHub detects | [add] | `"license": "MIT"` and `LICENSE` (GitHub: MIT) |
 | No binary files: executables, native modules, archives, symlinks; images and WOFF/WOFF2 are fine, TTF/OTF are not | [add], [status] (2.2.2–2.3.0 rejected as `binary-files`) | none since 2.3.1; the CI fails on tracked binaries ("No binaries in the tree"); fonts are WOFF2; the native helper is downloaded at run time from the release and checked against a pinned SHA-256 |
-| Publisher is the repository owner; no reserved or imitated names; no id an official plugin uses | [add], [policy] | no `publisher` (deprecated; Orca derives `icaceresc`); id `b-side` |
+| Publisher is the repository owner; no reserved or imitated names; no id an official plugin uses | [add], [policy] | no `publisher` (deprecated; Orca derives `icacerescai`); id `b-side` |
 | Not on the takedown list | [add] | not listed there |
 | Not too large for automatic listing: "If the category is size, making the plugin smaller and pushing a new version tag also clears it" | [status] (2.3.1 held as `under-review: size`) | threshold not public. Inferred from [measured]: B-Side 2.1.2 was listed at 10.1 MB and 2.3.1 held at 16.0 MB, while other plugins with larger trees were listed, so the rule is not a plain total; 2.3.2 keeps far under both B-Side figures: budget 5 MB tree, 3 MB images, 1.25 MB per file (`scripts/size-budget.mjs`, CI step "Size budget") |
 

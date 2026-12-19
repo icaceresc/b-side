@@ -49,7 +49,7 @@ const files = (dir) => (existsSync(dir) ? readdirSync(dir) : [])
 test('the pins name both release builds, and the URL is this version on B-Side\'s own release', () => {
   assert.match(PINNED_SHA256.x64, /^[0-9a-f]{64}$/)
   assert.match(PINNED_SHA256.arm64, /^[0-9a-f]{64}$/)
-  assert.equal(helperUrl('2.3.1', 'x64'), 'https://github.com/icaceresc/b-side/releases/download/v2.3.1/bside-helper-x64.exe')
+  assert.equal(helperUrl('2.3.1', 'x64'), 'https://github.com/icacerescai/b-side/releases/download/v2.3.1/bside-helper-x64.exe')
   assert.match(pluginVersion(), /^\d+\.\d+\.\d+$/)
 })
 
@@ -61,7 +61,7 @@ test('a download whose SHA-256 is the pinned one is kept, and a later start uses
   assert.equal(got.source, 'download')
   assert.equal(got.path, join(root, '9.8.7', 'bside-helper-x64.exe'))
   assert.deepEqual(readFileSync(got.path), GOOD)
-  assert.deepEqual(net.calls.map((c) => c.url), ['https://github.com/icaceresc/b-side/releases/download/v9.8.7/bside-helper-x64.exe'])
+  assert.deepEqual(net.calls.map((c) => c.url), ['https://github.com/icacerescai/b-side/releases/download/v9.8.7/bside-helper-x64.exe'])
   assert.equal(net.calls[0].init.redirect, 'follow')
   assert.ok(logs.some((m) => /downloaded bside-helper-x64\.exe 9\.8\.7 .*as pinned/.test(m)))
   assert.deepEqual(files(join(root, '9.8.7')), ['bside-helper-x64.exe']) // no .part left

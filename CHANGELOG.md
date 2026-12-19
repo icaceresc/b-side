@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **B-Side's GitHub account is now `icacerescai`** (it was `icaceresc`), and so is its name in Orca:
+  `icacerescai.b-side`. An install made before keeps working as `icaceresc.b-side`, with its settings;
+  the guide's [Update](docs/guide.md#update) says how to move. `install.ps1` updates whichever you have
+  and never installs a second one.
+
 ## 2.8.1
 
 Nothing changes in how the plugin works.

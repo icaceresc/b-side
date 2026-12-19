@@ -63,7 +63,7 @@ plugin-authoring skill says the same: "No network: requests outside the plugin's
    restricted-scope review, a demo video and possibly CASA paid to a lab (price unknown until a lab
    quotes). Option (a) fits a personal player today; (b) only if Google Drive users ask for it.
 3. Either way B-Side needs a domain for the home page and privacy policy before leaving Testing
-   (`icaceresc.github.io` with Search Console verification costs nothing; a custom domain costs
+   (`icacerescai.github.io` with Search Console verification costs nothing; a custom domain costs
    its registration).
 
 ## Dropbox (design)

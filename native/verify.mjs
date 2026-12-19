@@ -35,7 +35,7 @@ const arg = (name) => {
 const downloaded = join(helperRoot(), pluginVersion())
 const bin = resolve(arg('dir') ?? (existsSync(downloaded) ? downloaded : join(here, 'bin')))
 console.log(`checking ${bin}`)
-const repo = arg('repo') ?? process.env.GITHUB_REPOSITORY ?? 'icaceresc/b-side'
+const repo = arg('repo') ?? process.env.GITHUB_REPOSITORY ?? 'icacerescai/b-side'
 const fresh = arg('fresh')
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: here, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')

@@ -3,7 +3,9 @@
 active_plan: project/plans/bside-clouds.md
 
 - The plugin lives at the repository root (`orca-plugin.json`), so Orca installs it with
-  `orca plugin install icaceresc/b-side` and the install key is `icaceresc.b-side`.
+  `orca plugin install icacerescai/b-side` and the install key is `icacerescai.b-side`.
+  Until 2026-12-19 the GitHub account was `icaceresc`: installs from before keep the key
+  `icaceresc.b-side` (Orca never renames one), and `install.ps1` handles both.
 - `install.ps1` prepares AIMP (Microsoft Store edition) and is not part of the plugin's runtime.
 - The helper is the only code that touches AIMP (Remote API, allow-listed commands): since 2.2 the
   Rust `native/helper` (`bside-helper-{x64,arm64}.exe`), with `native/aimp-helper.ps1` as its
