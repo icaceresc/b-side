@@ -57,7 +57,7 @@ Orca 内のターミナルで実行します（`orca` コマンドが使えま�
 **1. プラグインをインストールする**
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 B-Side はあなたの PC でコードを実行します。ライブラリを読み、AIMP とやり取りするために Orca が起動する小さなワーカー（*trusted worker*）です。そのため初回は Orca がいったん止まり、プラグインに与えられるもの（専用のストレージ、設定、シークレットだけ）を示して、末尾に `--approve <コード>` を付けた同じコマンドを表示します。そのコマンドを実行すると、承認してインストールします。
@@ -65,7 +65,7 @@ B-Side はあなたの PC でコードを実行します。ライブラリを読
 **2. AIMP を準備する**
 
 ```powershell
-git clone https://github.com/icaceresc/b-side.git
+git clone https://github.com/icacerescai/b-side.git
 cd b-side
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -96,8 +96,10 @@ Windows のミュージックフォルダーを使います。
 ## アップデート
 
 ```powershell
-orca plugin update icaceresc.b-side
+orca plugin update icacerescai.b-side
 ```
+
+2026 年 12 月 19 日より前に B-Side をインストールした場合、Orca では GitHub アカウントの以前の名前による `icaceresc.b-side` になっています（どちらかは `orca plugin list` で確認できます）。このガイドのコマンドではその名前を使ってください。設定もそのままで動き続けます。ただし Orca にとって新しい名前は別のプラグインなので、カタログからインストールしたものには新しいバージョンが届かなくなります。移行するには、`orca plugin uninstall icaceresc.b-side`、続けて `orca plugin install icacerescai/b-side` を実行します。Orca は古いインストールの設定とサインインを削除するため、フォルダーの選択とクラウドの接続をやり直すことになります。音楽ファイルには触れません。
 
 新しいバージョンがより多くのアクセスを求める場合にだけ、Orca は再び承認を求めます（2.0 は設定のため、2.3.1 は **Native helper** の設定のために求めました）。Orca はその変更を示し、`--approve <コード>` を付けた同じコマンドを表示するので、それを実行してください。承認するまでは、今のバージョンがそのまま動きます。`install.ps1` を使っている場合は、そのクローンで `git pull` を実行すると最新になります。スクリプトを再実行するとプラグインも更新されます。
 
@@ -202,7 +204,7 @@ B-Side は Dropbox に自分でサインインし（読み取り専用）、選�
 
 ### 職場の PC で
 
-1. Microsoft Store から AIMP を、そして B-Side（`orca plugin install icaceresc/b-side`）をインストールします。
+1. Microsoft Store から AIMP を、そして B-Side（`orca plugin install icacerescai/b-side`）をインストールします。
 2. 任意：`install.ps1` を実行します（[インストール](#install)）。My Clouds のストリーミングアクセスが有効になります。
 3. 上の手順で、**個人** のアカウントを使って個人用 OneDrive を My Clouds に追加します。
 4. AIMP の My Clouds タブから再生し、B-Side で操作・表示します。
@@ -275,7 +277,7 @@ Orca パネル ──plugin.request──▶ B-Side ワーカー (Node) ──st
 - **再生**：ヘルパーは AIMP 自身のファイルの関連付けで、エクスプローラーと同じように曲を開きます（*開く*、アルバムの残りには AIMP の *プレイリストに追加*。`%LOCALAPPDATA%\B-Side\queue` に置く短い `.m3u8` リストを使い、B-Side が 10 分後に削除します）。それ以外（状態、再生/一時停止、シーク、音量、ジャケット）は AIMP 公式の
   Remote API（ウィンドウメッセージと共有メモリ `AIMP2_RemoteInfo`）を通ります。コマンドはすべて許可リストで制限しています。
 - **ヘルパー** は小さなネイティブプログラム（`bside-helper-x64.exe`、または `-arm64.exe`、約 0.5 MB）で、
-  `native/helper` の Rust コードからビルドしています。何もインストールしなくても動き、使うメモリは数 MB、応答は 1 秒に満たない速さです。リポジトリにはプログラムを含めていません。初めて使うとき、B-Side は自分と同じバージョンの GitHub リリースからこの PC 用のものをダウンロードし、その SHA-256 がそのバージョンのコードに固定された値と一致するときだけ実行します（[ヘルパーを確認する](#verify-helper)）。それまでのあいだ（ダウンロード中、オフライン、ダウンロードや確認の失敗）や、起動できない場合（たとえばウイルス対策ソフトや職場の PC のポリシーにブロックされたときなど）は、B-Side が代わりに PowerShell で書かれた同じヘルパー（`native/aimp-helper.ps1`）を使い、そのことをログ（`orca plugin logs icaceresc.b-side`）に記録します。こちらは C# 部分を一度だけキャッシュフォルダーにコンパイルします。
+  `native/helper` の Rust コードからビルドしています。何もインストールしなくても動き、使うメモリは数 MB、応答は 1 秒に満たない速さです。リポジトリにはプログラムを含めていません。初めて使うとき、B-Side は自分と同じバージョンの GitHub リリースからこの PC 用のものをダウンロードし、その SHA-256 がそのバージョンのコードに固定された値と一致するときだけ実行します（[ヘルパーを確認する](#verify-helper)）。それまでのあいだ（ダウンロード中、オフライン、ダウンロードや確認の失敗）や、起動できない場合（たとえばウイルス対策ソフトや職場の PC のポリシーにブロックされたときなど）は、B-Side が代わりに PowerShell で書かれた同じヘルパー（`native/aimp-helper.ps1`）を使い、そのことをログ（`orca plugin logs icacerescai.b-side`）に記録します。こちらは C# 部分を一度だけキャッシュフォルダーにコンパイルします。
 - Orca はワーカーを *trusted worker* として実行します。この PC 上であなたのユーザーアカウントと同じ権限を持つ Node プロセスなので、Orca は承認を求めます。Orca 自体の権限として求めるのは、専用のストレージ（言語と、パネルを最後に見ていた場所）、専用の設定（音楽フォルダー）、専用のシークレット（接続したクラウドのサインイン）だけです。ターミナルやワークスペースは使いません。
 
 <a id="privacy"></a>
@@ -287,7 +289,7 @@ Orca パネル ──plugin.request──▶ B-Side ワーカー (Node) ──st
   （インデックス、サムネイル、キュー、`helper\<バージョン>` にダウンロードしたネイティブヘルパー。PowerShell 版ヘルパーが動いた場合はそのビルドも）と、Orca の専用ストレージと設定だけです。フォルダーのパスはこの PC から出ず、送信されることはありません。
 - B-Side で OneDrive や Dropbox に接続しない限り、クラウドのアカウントとそのサインインには触れません。接続する場合は Microsoft または Dropbox 自身のページでサインインし、B-Side は選んだフォルダーを読み取るだけです（[OneDrive](#onedrive)、[Dropbox](#dropbox)）。OneDrive アプリと My Clouds は自分でサインインします。
 - B-Side でクラウドに接続していなければ、ネットワークを使うのは次の 2 つだけです。バージョンごとに一度、ネイティブヘルパー（約 0.5 MB）を HTTPS で
-  `https://github.com/icaceresc/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
+  `https://github.com/icacerescai/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
   からダウンロードします（GitHub は自社のダウンロード用サーバーから配信します）。送るのはそのリクエストだけです。ダウンロードに失敗したら、後の起動時に、10 分、1 時間、6 時間、1 日と間隔をあけて再試行します。止めるには
   **設定 › Plugins › B-Side › Native helper** をオフにします。B-Side は常に PowerShell 版ヘルパーを使い、ダウンロードしなくなります。また、クラウドからストリーミングした曲の再生中、30 秒ごと（確認に失敗したあとは 5 秒ごと）に `graph.microsoft.com:443` への TCP 接続を開いて閉じ、何も送らずに接続を確認します。
   PC 上のファイルにはそれ以外何も要りません。待ち受けるのは 127.0.0.1 上の DJ だけです（[エージェント用 DJ](#dj)）。
@@ -322,7 +324,7 @@ Orca パネル ──plugin.request──▶ B-Side ワーカー (Node) ──st
 - **ウイルス対策ソフトが `bside-helper-x64.exe` をブロックする**：B-Side は PowerShell 版ヘルパーで動き続けます（ログに `using the powershell helper` と出ます）。[そのファイルが B-Side のものか確認](#verify-helper)してウイルス対策ソフトで許可すれば、次に Orca を起動したときに B-Side がそれを使います（ウイルス対策ソフトが削除していれば、もう一度ダウンロードします）。ダウンロードしたプログラムを使いたくない PC では、Orca の
   **設定 › Plugins › B-Side** で **Native helper** をオフにしてください。
 - **インストーラーによる AIMP の変更を戻す**：元の設定は `AIMP.ini.b-side.bak` として同じ場所に保存されています。
-- **アンインストール**：`orca plugin uninstall icaceresc.b-side` を実行します（`-Dev` で読み込んだ場合は
+- **アンインストール**：`orca plugin uninstall icacerescai.b-side` を実行します（`-Dev` で読み込んだ場合は
   `orca plugin dev unload <パス>\b-side`）。不要なら Windows の設定 › アプリで AIMP をアンインストールして、クローンを作った場合は削除します。インデックスも消すには `%LOCALAPPDATA%\B-Side` を削除します。
 
 <a id="verify-helper"></a>
@@ -342,8 +344,10 @@ Orca パネル ──plugin.request──▶ B-Side ワーカー (Node) ──st
 - **どこでビルドされたか確認する**：[GitHub CLI](https://cli.github.com) で、そのファイル、またはリリースのファイルに対して実行します：
 
   ```powershell
-  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<バージョン>\bside-helper-x64.exe" --repo icaceresc/b-side
+  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<バージョン>\bside-helper-x64.exe" --repo icacerescai/b-side
   ```
+
+  古いバージョンでこの名前の証明が見つからない場合は、ビルド当時のアカウント名である `--repo icaceresc/b-side` を使ってください。
 
   ファイルをビルドしたワークフローとコミットが表示されます。クローンでは、`node native/verify.mjs` がダウンロードしたヘルパー（または `--dir <フォルダー>` でリリースのファイル）に同じ確認をし、固定された SHA-256 と、そのコミットのヘルパーコードがお手元のコピーと同じかどうかも確かめます。
 - **自分でビルドする**：[Rust](https://rustup.rs) と Visual Studio の C++ ビルドツール（arm64 は ARM64 ツールも）をインストールし、`node native/build.mjs x64` を実行します。rustup がリリースで使っている Rust のバージョン（`native/helper/rust-toolchain.toml`）を取得します。ビルドは決定的です：GitHub のランナーと同じバージョンのコンパイラーとリンカーなら同じバイト列に、違うバージョンなら同じプログラムになります。

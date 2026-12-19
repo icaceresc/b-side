@@ -7,11 +7,11 @@
   "description": "Listen to and manage your own music collection from Orca while you build with agents. On your PC, in your OneDrive or in your Dropbox, with synced lyrics, three skins and a DJ any agent can drive; Windows only, it plays through AIMP (free).",
   "author": {
     "name": "B-Side contributors",
-    "url": "https://github.com/icaceresc"
+    "url": "https://github.com/icacerescai"
   },
   "license": "MIT",
-  "homepage": "https://github.com/icaceresc/b-side",
-  "repository": "https://github.com/icaceresc/b-side",
+  "homepage": "https://github.com/icacerescai/b-side",
+  "repository": "https://github.com/icacerescai/b-side",
   "icon": "docs/icon.png",
   "cover": {
     "path": "docs/cover.webp",

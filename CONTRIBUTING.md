@@ -2,7 +2,7 @@
 
 Thanks for helping. B-Side is a plugin for [Orca](https://github.com/stablyai/orca) that plays your
 own music in AIMP on Windows. Issues, ideas and pull requests are welcome; issues labelled
-[good first issue](https://github.com/icaceresc/b-side/labels/good%20first%20issue) are a good start.
+[good first issue](https://github.com/icacerescai/b-side/labels/good%20first%20issue) are a good start.
 
 ## Run it
 
@@ -10,7 +10,7 @@ You need Windows 10 or 11, Orca 1.4.276 or later, Node.js 22 and AIMP, from the 
 [aimp.ru](https://www.aimp.ru) ([Requirements](docs/guide.md#requirements)).
 
 ```powershell
-git clone https://github.com/icaceresc/b-side
+git clone https://github.com/icacerescai/b-side
 cd b-side
 node --test                       # unit tests (no AIMP needed)
 orca plugin validate . --json     # the manifest, as Orca checks it
@@ -38,7 +38,7 @@ helper in Rust).
 ## Report a bug
 
 Open an issue with what you did, what happened and what you expected, your Windows, Orca, AIMP and
-B-Side versions, and the lines of `orca plugin logs icaceresc.b-side` around it. B-Side's logs hold
+B-Side versions, and the lines of `orca plugin logs icacerescai.b-side` around it. B-Side's logs hold
 no tokens, but read them first and remove folder or file names you would rather not share.
 
 By contributing you agree that your work is released under the [MIT License](LICENSE).

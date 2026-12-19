@@ -82,7 +82,7 @@ o en una PC nueva, basta el paso 2, que hace ambos.
 **1. Instala el plugin.**
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 B-Side ejecuta código en tu PC: un pequeño worker que Orca inicia para leer tu biblioteca y hablar
@@ -93,7 +93,7 @@ con `--approve <código>` al final. Ejecuta ese comando para aprobarlo e instala
 **2. Prepara AIMP.**
 
 ```powershell
-git clone https://github.com/icaceresc/b-side.git
+git clone https://github.com/icacerescai/b-side.git
 cd b-side
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -133,8 +133,16 @@ archivos FLAC, la primera lectura tardó unos 2 segundos; después, el panel abr
 ## Actualizar
 
 ```powershell
-orca plugin update icaceresc.b-side
+orca plugin update icacerescai.b-side
 ```
+
+Si instalaste B-Side antes del 19 de diciembre de 2026, Orca lo tiene como `icaceresc.b-side`, por el
+nombre anterior de su cuenta de GitHub (`orca plugin list` muestra cuál tienes). Usa ese nombre en los
+comandos de esta guía: sigue funcionando, con tu configuración. Pero para Orca el nombre nuevo es otro
+plugin, así que una instalación del catálogo deja de recibir versiones nuevas. Para pasarte, ejecuta
+`orca plugin uninstall icaceresc.b-side` y luego `orca plugin install icacerescai/b-side`. Orca borra
+la configuración y los inicios de sesión de la instalación anterior, así que vuelves a elegir tus
+carpetas y a conectar tus nubes; tu música no se toca.
 
 Orca vuelve a pedir aprobación solo si una versión nueva pide más acceso (la 2.0 lo hizo, por su
 configuración; la 2.3.1, por el ajuste **Native helper**). Orca muestra el cambio e imprime el mismo
@@ -326,7 +334,7 @@ vuelve a pulsar **Obtener clave**.
 
 ### En una PC del trabajo
 
-1. Instala AIMP desde Microsoft Store y B-Side (`orca plugin install icaceresc/b-side`).
+1. Instala AIMP desde Microsoft Store y B-Side (`orca plugin install icacerescai/b-side`).
 2. Opcional: ejecuta `install.ps1` ([Instalación](#install)); activa el acceso por
    streaming de My Clouds.
 3. Agrega tu OneDrive personal en My Clouds como arriba, con tu cuenta **personal**.
@@ -436,7 +444,7 @@ Sonando · Biblioteca · Buscar     índice, etiquetas,                        A
   descarga o comprobación fallida), o si no puede iniciarse, por ejemplo porque un antivirus o la
   política de una PC de trabajo lo bloquea, B-Side usa en su lugar el mismo helper escrito en
   PowerShell (`native/aimp-helper.ps1`) y lo dice en su registro
-  (`orca plugin logs icaceresc.b-side`); ese compila su parte en C# una sola vez en la carpeta de
+  (`orca plugin logs icacerescai.b-side`); ese compila su parte en C# una sola vez en la carpeta de
   caché.
 - Orca ejecuta el worker como *trusted worker*: un proceso de Node con el acceso de tu cuenta de
   usuario a esta PC, y por eso Orca te pide aprobarlo. De los permisos propios de Orca solo pide su
@@ -461,7 +469,7 @@ Sonando · Biblioteca · Buscar     índice, etiquetas,                        A
   que elijas ([OneDrive](#onedrive), [Dropbox](#dropbox)). La app de OneDrive y My Clouds inician sesión por su cuenta.
 - Sin una nube conectada en B-Side, usa la red solo para dos cosas. Una vez por versión, descarga su helper nativo (unos 0,5 MB)
   por HTTPS desde
-  `https://github.com/icaceresc/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
+  `https://github.com/icacerescai/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
   (GitHub lo sirve desde sus propios servidores de descarga), sin enviar nada más que esa
   petición; si la descarga falla, lo vuelve a intentar en un inicio posterior, esperando 10
   minutos, luego 1 hora, 6 horas y un día. Para desactivarlo, apaga **Configuración › Plugins ›
@@ -516,7 +524,7 @@ Sonando · Biblioteca · Buscar     índice, etiquetas,                        A
   programas descargados, apaga **Native helper** en **Configuración › Plugins › B-Side** de Orca.
 - **Deshacer los cambios del instalador en AIMP**: la configuración original de AIMP queda a su
   lado como `AIMP.ini.b-side.bak`.
-- **Desinstalar**: `orca plugin uninstall icaceresc.b-side` (o `orca plugin dev unload <ruta>\b-side`
+- **Desinstalar**: `orca plugin uninstall icacerescai.b-side` (o `orca plugin dev unload <ruta>\b-side`
   si lo cargaste con `-Dev`); después, si ya no quieres AIMP, desinstálalo desde Configuración de
   Windows › Aplicaciones, y borra el clon si lo hiciste. Para borrar también el índice, borra
   `%LOCALAPPDATA%\B-Side`.
@@ -548,8 +556,11 @@ de código, así que Windows no muestra ningún editor para él.
   archivo o sobre el de la versión publicada:
 
   ```powershell
-  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<versión>\bside-helper-x64.exe" --repo icaceresc/b-side
+  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<versión>\bside-helper-x64.exe" --repo icacerescai/b-side
   ```
+
+  Si una versión anterior no tiene certificación con ese nombre, usa `--repo icaceresc/b-side`, el
+  nombre de la cuenta cuando se compiló.
 
   Nombra el workflow y el commit que compiló el archivo. En un clon, `node native/verify.mjs`
   hace lo mismo con el helper descargado (o `--dir <carpeta>` con los archivos de la versión

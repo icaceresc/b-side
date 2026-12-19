@@ -311,7 +311,7 @@ def video(chrome, work, out):
     title = card(chrome, work, W, H, '<div class="c">' + A.brand(48) + '<h1>Your music library,<br><em>in Orca\'s sidebar.</em></h1>'
                  '<p class="lead">Three skins. A logo that plays along. Your files, played by AIMP.</p></div>', words)
     end = card(chrome, work, W, H, '<div class="c">' + A.brand(48) + '<h1>B-Side for Orca</h1>'
-               '<p class="lead"><kbd>orca plugin install icaceresc/b-side</kbd></p>'
+               '<p class="lead"><kbd>orca plugin install icacerescai/b-side</kbd></p>'
                '<p class="lead" style="font-size:24px;margin-top:34px;color:#8f8a9c">Free and open source. Demo library and music made for B-Side.</p></div>', words)
 
     frames_dir = work / 'video'

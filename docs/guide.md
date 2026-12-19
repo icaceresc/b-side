@@ -79,7 +79,7 @@ or on a new PC, step 2 alone does both.
 **1. Install the plugin.**
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 B-Side runs code on your PC: a small worker that Orca starts to read your library and talk to AIMP
@@ -90,7 +90,7 @@ the end. Run that command to approve and install it.
 **2. Prepare AIMP.**
 
 ```powershell
-git clone https://github.com/icaceresc/b-side.git
+git clone https://github.com/icacerescai/b-side.git
 cd b-side
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -130,8 +130,16 @@ and later scans read again only the files that changed.
 ## Update
 
 ```powershell
-orca plugin update icaceresc.b-side
+orca plugin update icacerescai.b-side
 ```
+
+If you installed B-Side before 19 December 2026, Orca has it as `icaceresc.b-side`, from the former
+name of its GitHub account (`orca plugin list` shows which one you have). Use that name in this
+guide's commands: it keeps working, with your settings. But to Orca the new name is another plugin,
+so an install from the catalog stops getting new versions. To move, run
+`orca plugin uninstall icaceresc.b-side` and then `orca plugin install icacerescai/b-side`. Orca
+deletes the old install's settings and sign-ins, so you choose your folders and connect your clouds
+again; your music is not touched.
 
 Orca asks for approval again only when a new version asks for more access (2.0 did, for its
 settings; 2.3.1 did, for the **Native helper** setting). Orca then lists the change and prints the
@@ -311,7 +319,7 @@ it when AIMP closes. If Microsoft answers *Too Many Requests*, wait half an hour
 
 ### On a work PC
 
-1. Install AIMP from the Microsoft Store and B-Side (`orca plugin install icaceresc/b-side`).
+1. Install AIMP from the Microsoft Store and B-Side (`orca plugin install icacerescai/b-side`).
 2. Optional: run `install.ps1` ([Install](#install)); it turns on My Clouds' streaming access.
 3. Add your personal OneDrive in My Clouds as above, with your **personal** account.
 4. Play from AIMP's My Clouds tab; control and follow it in B-Side.
@@ -413,7 +421,7 @@ Playing · Library · Search             library index, tags,                   
   then (downloading, offline, a failed download or check), or if it cannot start, for example
   because an antivirus or a work PC's policy blocks it, B-Side uses the same helper written in
   PowerShell (`native/aimp-helper.ps1`) instead and says so in its log
-  (`orca plugin logs icaceresc.b-side`); that one compiles its C# part once into the cache folder.
+  (`orca plugin logs icacerescai.b-side`); that one compiles its C# part once into the cache folder.
 - Orca runs the worker as a *trusted worker*: a Node process with your user account's access
   to this PC, which is why Orca asks you to approve it. Of Orca's own permissions it asks only
   for its own storage (your language and where you left the panel), its own settings (the library
@@ -436,7 +444,7 @@ Playing · Library · Search             library index, tags,                   
   choose ([OneDrive](#onedrive), [Dropbox](#dropbox)). The OneDrive app and My Clouds sign in on their own.
 - With no cloud connected in B-Side, uses the network for two things only. Once per version, it downloads its native helper
   (about 0.5 MB) over HTTPS from
-  `https://github.com/icaceresc/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
+  `https://github.com/icacerescai/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
   (GitHub serves it from its own download servers), sending nothing but that request; after a
   failed download it tries again on a later start, waiting 10 minutes, then 1 hour, 6 hours and a
   day. To turn that off, set **Settings › Plugins › B-Side › Native helper** off: B-Side then always
@@ -493,7 +501,7 @@ Playing · Library · Search             library index, tags,                   
   allow `login.microsoftonline.com`, `graph.microsoft.com` and GitHub's downloads in the antivirus.
 - **Undo the installer's AIMP changes**: AIMP's original settings are saved next to them as
   `AIMP.ini.b-side.bak`.
-- **Uninstall**: `orca plugin uninstall icaceresc.b-side` (or `orca plugin dev unload <path-to>\b-side`
+- **Uninstall**: `orca plugin uninstall icacerescai.b-side` (or `orca plugin dev unload <path-to>\b-side`
   if you loaded it with `-Dev`), then uninstall AIMP from Windows Settings › Apps if you no
   longer want it, and delete the clone if you made one. To drop the index too, delete `%LOCALAPPDATA%\B-Side`.
 
@@ -523,8 +531,11 @@ code-signing certificate, so Windows shows no publisher for it.
   the one from the release:
 
   ```powershell
-  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<version>\bside-helper-x64.exe" --repo icaceresc/b-side
+  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<version>\bside-helper-x64.exe" --repo icacerescai/b-side
   ```
+
+  For an older version that has no attestation under that name, use `--repo icaceresc/b-side`, the
+  account's name when it was built.
 
   It names the workflow and the commit that built the file. In a clone, `node native/verify.mjs`
   does the same for the downloaded helper (or `--dir <folder>` with the release's files), checks

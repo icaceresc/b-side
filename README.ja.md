@@ -12,8 +12,8 @@ Windows PC でも OneDrive でも Dropbox でも、同期歌詞と 3 つのス�
 </p>
 
 <p align="center">
-  <a href="https://github.com/icaceresc/b-side/releases/latest"><img alt="最新バージョン" src="https://img.shields.io/github/v/release/icaceresc/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
-  <a href="https://orca.dev/plugins/icaceresc.b-side"><img alt="Orca のプラグインカタログに掲載" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
+  <a href="https://github.com/icacerescai/b-side/releases/latest"><img alt="最新バージョン" src="https://img.shields.io/github/v/release/icacerescai/b-side?sort=semver&style=flat-square&label=version&color=0078D4"></a>
+  <a href="https://orca.dev/plugins/icacerescai/b-side"><img alt="Orca のプラグインカタログに掲載" src="https://img.shields.io/badge/Orca-plugin%20catalog-2da44e?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT ライセンス" src="https://img.shields.io/badge/license-MIT-6e7781?style=flat-square"></a>
 </p>
 
@@ -53,7 +53,7 @@ B-Side は音楽フォルダーを読むだけで、ファイルを変更しま�
 Orca の中のターミナルで：
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 Orca が B-Side に許可される内容を表示し、`--approve <コード>` を付けた同じコマンドを出力するので、それを実行します。あとは右のサイドバーで **B-Side** を開き、音楽フォルダーを選ぶだけです。アイコンは 2 つに分かれたレコードです。下部バーにボタンはありません。

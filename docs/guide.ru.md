@@ -80,7 +80,7 @@
 **1. Установите плагин.**
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 B-Side запускает код на вашем ПК: небольшой воркер, который Orca запускает, чтобы читать вашу
@@ -91,7 +91,7 @@ B-Side запускает код на вашем ПК: небольшой вор
 **2. Подготовьте AIMP.**
 
 ```powershell
-git clone https://github.com/icaceresc/b-side.git
+git clone https://github.com/icacerescai/b-side.git
 cd b-side
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -132,8 +132,16 @@ FLAC первое сканирование заняло около 2 секун�
 ## Обновление
 
 ```powershell
-orca plugin update icaceresc.b-side
+orca plugin update icacerescai.b-side
 ```
+
+Если вы установили B-Side до 19 декабря 2026 года, в Orca он называется `icaceresc.b-side`, по прежнему
+имени его аккаунта GitHub (какой у вас, покажет `orca plugin list`). Используйте это имя в командах
+этого руководства: плагин продолжит работать, с вашими настройками. Но для Orca новое имя — это другой
+плагин, поэтому установка из каталога перестаёт получать новые версии. Чтобы перейти, выполните
+`orca plugin uninstall icaceresc.b-side`, а затем `orca plugin install icacerescai/b-side`. Orca удалит
+настройки и входы старой установки, поэтому папки придётся выбрать, а облака подключить заново; вашу
+музыку это не затрагивает.
 
 Orca снова попросит одобрения, только если новая версия запрашивает больше доступа (2.0 — для своих
 настроек, 2.3.1 — для настройки **Native helper**). Orca покажет изменение и выведет ту же команду с
@@ -303,7 +311,7 @@ B-Side умеет сам входить в ваш Dropbox, только на ч�
 
 ### На рабочем ПК
 
-1. Установите AIMP из Microsoft Store и B-Side (`orca plugin install icaceresc/b-side`).
+1. Установите AIMP из Microsoft Store и B-Side (`orca plugin install icacerescai/b-side`).
 2. По желанию: запустите `install.ps1` ([Установка](#install)); он включает потоковый доступ в
    «Моих облаках».
 3. Добавьте свой личный OneDrive в «Мои облака», как описано выше, под **личной** учётной записью.
@@ -411,7 +419,7 @@ Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -U
   загрузки или проверки) или если она не может запуститься, например потому что её блокирует
   антивирус или политика рабочего ПК, B-Side использует вместо неё такого же помощника на
   PowerShell (`native/aimp-helper.ps1`) и пишет об этом в журнале
-  (`orca plugin logs icaceresc.b-side`); эта версия один раз компилирует свою часть на C# в папку
+  (`orca plugin logs icacerescai.b-side`); эта версия один раз компилирует свою часть на C# в папку
   кэша.
 - Orca запускает воркер как *trusted worker*: процесс Node с правами вашей учётной записи на
   этом ПК, поэтому Orca просит его одобрить. Из собственных разрешений Orca плагин просит только своё
@@ -436,7 +444,7 @@ Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -U
   папки ([OneDrive](#onedrive), [Dropbox](#dropbox)). Приложение OneDrive и «Мои облака» выполняют вход сами.
 - Если в B-Side не подключено облако, сеть нужна ему только для двух вещей. Один раз для каждой версии скачивает свой нативный
   помощник (около 0,5 МБ) по HTTPS с
-  `https://github.com/icaceresc/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
+  `https://github.com/icacerescai/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
   (GitHub отдаёт его со своих серверов загрузки), не отправляя ничего, кроме этого запроса; если
   загрузка не удалась, пробует снова при одном из следующих запусков, выжидая 10 минут, затем
   1 час, 6 часов и сутки. Чтобы отключить это, выключите **Настройки › Plugins › B-Side › Native
@@ -484,7 +492,7 @@ Invoke-RestMethod -Method Post -ContentType 'application/json; charset=utf-8' -U
   следующем запуске Orca (и скачает заново, если антивирус его удалил). На ПК, где скачанные
   программы нежелательны, выключите **Native helper** в **Настройках › Plugins › B-Side** Orca.
 - **Отменить изменения установщика в AIMP**: исходные настройки AIMP сохранены рядом как `AIMP.ini.b-side.bak`.
-- **Удаление**: `orca plugin uninstall icaceresc.b-side` (или `orca plugin dev unload <путь>\b-side`,
+- **Удаление**: `orca plugin uninstall icacerescai.b-side` (или `orca plugin dev unload <путь>\b-side`,
   если вы загрузили его с `-Dev`), затем при желании удалите AIMP в Параметры Windows › Приложения
   и удалите клон, если вы его делали. Чтобы удалить и индекс, удалите `%LOCALAPPDATA%\B-Side`.
 
@@ -514,8 +522,11 @@ SHA-256 в `SHA256SUMS`, и те же SHA-256 зафиксированы в ко
   или для файла из релиза:
 
   ```powershell
-  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<версия>\bside-helper-x64.exe" --repo icaceresc/b-side
+  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<версия>\bside-helper-x64.exe" --repo icacerescai/b-side
   ```
+
+  Если у старой версии нет подтверждения под этим именем, укажите `--repo icaceresc/b-side`: так
+  аккаунт назывался, когда её собирали.
 
   Команда называет воркфлоу и коммит, которые собрали файл. В клоне `node native/verify.mjs`
   делает то же для скачанного помощника (или `--dir <папка>` с файлами релиза), проверяет

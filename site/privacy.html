@@ -39,7 +39,7 @@
 
   <h2>What goes over the network</h2>
   <ul>
-    <li><b>GitHub.</b> Once per version, B-Side downloads its own small helper program from <code>github.com/icaceresc/b-side/releases</code> (GitHub serves it from its download servers), checks it by SHA-256, and sends nothing but that request. After a failed download it tries again on a later start, waiting 10 minutes, then 1 hour, 6 hours and a day. You can turn this off in B-Side's settings (<b>Native helper</b>).</li>
+    <li><b>GitHub.</b> Once per version, B-Side downloads its own small helper program from <code>github.com/icacerescai/b-side/releases</code> (GitHub serves it from its download servers), checks it by SHA-256, and sends nothing but that request. After a failed download it tries again on a later start, waiting 10 minutes, then 1 hour, 6 hours and a day. You can turn this off in B-Side's settings (<b>Native helper</b>).</li>
     <li><b>The services you connect.</b> Only if you connect one, B-Side talks to it directly from your PC: to sign in on the service's own page (while you sign in to Dropbox, B-Side listens on <code>127.0.0.1:47731</code> only to receive its answer), to list your folders and the chosen folders' contents, to read small covers, lyrics and the first bytes of each track (its tags), and so AIMP can stream the track you play.</li>
     <li><b>A connection check.</b> While a track streamed from the cloud plays (from B-Side or from AIMP's own cloud feature), B-Side opens and closes a connection to <code>graph.microsoft.com</code> (port 443) every 30 seconds (every 5 seconds after a failed check) to know whether you are online, sending nothing.</li>
     <li><b>The DJ for AI agents</b> is on by default (setting <b>Agent DJ</b>). It listens only on <code>127.0.0.1</code>, so only programs on your own PC can use it, not other computers or web pages. Any program on your PC can ask it, without asking you each time: what is playing, the names and ids of artists, albums, tracks and folders, and to play, pause, skip, change the volume and queue. It never hands out files, accounts or settings. If you ask an AI agent you run (such as Claude or Codex) to use it, that agent receives those answers, and what it does with them is up to the agent and its provider's terms. Turn <b>Agent DJ</b> off to close it.</li>
@@ -61,10 +61,10 @@
   </ul>
 
   <h2>Contact</h2>
-  <p>Questions or requests: <a href="https://github.com/icaceresc/b-side/issues">github.com/icaceresc/b-side/issues</a>.</p>
+  <p>Questions or requests: <a href="https://github.com/icacerescai/b-side/issues">github.com/icacerescai/b-side/issues</a>.</p>
 </main>
 <footer>
-  B-Side is open source under the MIT license; its code shows exactly what it does: <a href="https://github.com/icaceresc/b-side">github.com/icaceresc/b-side</a>.
+  B-Side is open source under the MIT license; its code shows exactly what it does: <a href="https://github.com/icacerescai/b-side">github.com/icacerescai/b-side</a>.
 </footer>
 </body>
 </html>

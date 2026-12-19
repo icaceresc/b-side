@@ -55,7 +55,7 @@
 **1. 安装插件**
 
 ```powershell
-orca plugin install icaceresc/b-side
+orca plugin install icacerescai/b-side
 ```
 
 B-Side 会在你的电脑上运行代码：一个由 Orca 启动、用来读取音乐库并和 AIMP 通信的小 worker（*trusted worker*）。所以第一次安装时 Orca 会先停下，列出插件将获得的权限（只有它自己的存储空间、设置和机密），并打印出末尾带
@@ -64,7 +64,7 @@ B-Side 会在你的电脑上运行代码：一个由 Orca 启动、用来读取�
 **2. 准备 AIMP**
 
 ```powershell
-git clone https://github.com/icaceresc/b-side.git
+git clone https://github.com/icacerescai/b-side.git
 cd b-side
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -96,8 +96,10 @@ OneDrive 的音乐文件夹（*Music*、*Música*、*Musik*、*音楽*…），�
 ## 更新
 
 ```powershell
-orca plugin update icaceresc.b-side
+orca plugin update icacerescai.b-side
 ```
+
+如果你在 2026 年 12 月 19 日之前安装了 B-Side，它在 Orca 中的名称是 `icaceresc.b-side`，来自其 GitHub 账号以前的名字（运行 `orca plugin list` 可查看你的是哪一个）。请在本指南的命令中使用这个名称：它会继续工作，设置也都保留。但对 Orca 来说，新名称是另一个插件，所以从目录安装的版本不会再收到新版本。要迁移，先运行 `orca plugin uninstall icaceresc.b-side`，再运行 `orca plugin install icacerescai/b-side`。Orca 会删除旧安装的设置和登录，因此你需要重新选择文件夹并重新连接云盘；你的音乐不受影响。
 
 只有新版本申请更多权限时，Orca 才会再次请你批准（2.0 为了它的设置请求过一次，2.3.1 为了 **Native helper** 设置请求过一次）。Orca 会列出这项变化，并打印末尾带 `--approve <代码>` 的同一条命令；运行它即可。在你批准之前，现有版本会照常工作。如果你使用 `install.ps1`，在它的克隆里运行 `git pull` 获取最新版本；再次运行脚本也会更新插件。
 
@@ -199,7 +201,7 @@ B-Side 可以自行登录你的 Dropbox（只读），并像 OneDrive 一样把�
 
 ### 在工作电脑上
 
-1. 从 Microsoft Store 安装 AIMP，再安装 B-Side（`orca plugin install icaceresc/b-side`）。
+1. 从 Microsoft Store 安装 AIMP，再安装 B-Side（`orca plugin install icacerescai/b-side`）。
 2. 可选：运行 `install.ps1`（[安装](#install)），它会开启私有云的串流访问。
 3. 按上面的步骤在私有云中添加你的个人 OneDrive，使用你的 **个人** 账户。
 4. 在 AIMP 的私有云标签页中播放，在 B-Side 中控制和查看。
@@ -268,7 +270,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
   *添加到播放列表*，来源是 `%LOCALAPPDATA%\B-Side\queue` 中的一个简短 `.m3u8` 列表，B-Side 会在 10 分钟后删除它）。其他一切（状态、播放/暂停、跳转、音量、封面）都通过 AIMP 官方的 Remote API（窗口消息和共享内存
   `AIMP2_RemoteInfo`）。所有命令都在允许列表内。
 - **辅助程序** 是一个小型原生程序（`bside-helper-x64.exe`，或 `-arm64.exe`，约 0.5 MB），由
-  `native/helper` 中的 Rust 代码构建：不需要安装任何东西，只占用几 MB 内存，响应只需不到一秒。仓库中不包含任何程序：首次使用时，B-Side 从它自己这个版本的 GitHub 发布中下载适合你电脑的那一个，并且只有当它的 SHA-256 与该版本代码中固定的值一致时才运行（[验证辅助程序](#verify-helper)）。在此之前（下载中、离线、下载或校验失败），或者它无法启动时，例如被杀毒软件或工作电脑的策略拦截，B-Side 会改用同一个用 PowerShell 写的辅助程序（`native/aimp-helper.ps1`），并在日志（`orca plugin logs icaceresc.b-side`）中说明；后者会把它的 C# 部分只编译一次，放进缓存文件夹。
+  `native/helper` 中的 Rust 代码构建：不需要安装任何东西，只占用几 MB 内存，响应只需不到一秒。仓库中不包含任何程序：首次使用时，B-Side 从它自己这个版本的 GitHub 发布中下载适合你电脑的那一个，并且只有当它的 SHA-256 与该版本代码中固定的值一致时才运行（[验证辅助程序](#verify-helper)）。在此之前（下载中、离线、下载或校验失败），或者它无法启动时，例如被杀毒软件或工作电脑的策略拦截，B-Side 会改用同一个用 PowerShell 写的辅助程序（`native/aimp-helper.ps1`），并在日志（`orca plugin logs icacerescai.b-side`）中说明；后者会把它的 C# 部分只编译一次，放进缓存文件夹。
 - Orca 以 *trusted worker* 方式运行 worker：一个拥有你的用户账户在这台电脑上权限的 Node 进程，所以 Orca 会请你批准。在 Orca 自身的权限中，它只申请自己的存储空间（你的语言和你上次停留在面板的位置）、自己的设置（音乐文件夹）和自己的机密（你连接的云盘的登录信息）：不用终端或工作区。
 
 <a id="privacy"></a>
@@ -280,7 +282,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
   `helper\<版本>` 的原生辅助程序，以及 PowerShell 辅助程序运行时生成的构建），以及它自己的 Orca 存储、设置和机密。文件夹路径只留在这台电脑上，从不发送。
 - 除非你在 B-Side 中连接 OneDrive 或 Dropbox，否则不会触碰你的云盘账户或其登录；连接时你在 Microsoft 或 Dropbox 自己的页面上登录，B-Side 只读取你选择的文件夹（[OneDrive](#onedrive)、[Dropbox](#dropbox)）。OneDrive 应用和 My Clouds 各自登录。
 - 没有在 B-Side 中连接云盘时，只在两件事上使用网络。每个版本一次，通过 HTTPS 从
-  `https://github.com/icaceresc/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
+  `https://github.com/icacerescai/b-side/releases/download/v<version>/bside-helper-<x64|arm64>.exe`
   下载它的原生辅助程序（约 0.5 MB；GitHub 从它自己的下载服务器提供），除了这个请求不发送任何内容；下载失败时，会在之后的某次启动时重试，依次等待 10 分钟、1 小时、6 小时和一天。要关闭它，在 **设置 › Plugins › B-Side ›
   Native helper** 中关掉：B-Side 就会一直使用 PowerShell 辅助程序，从不下载。另外，播放从云端串流的歌曲时，每 30 秒（检查失败后每 5 秒）打开并关闭一次到 `graph.microsoft.com:443` 的 TCP 连接来检查联网，不发送任何内容。电脑上的文件不需要别的。只在 127.0.0.1 上为 DJ 监听（[智能体 DJ](#dj)）。
 - 仅当在 B-Side 中连接了 OneDrive 时，它还会与 Microsoft 通信：用 `login.microsoftonline.com` 登录，用 `graph.microsoft.com` 列出所选文件夹(只读)，用 OneDrive 的下载服务器获取小巧的封面、艺人图片和歌词、每首曲目开头的几个字节（标签）以及 AIMP 通过链接播放的曲目。保存的内容和撤销方法：[在 B-Side 中连接 OneDrive](#onedrive)。
@@ -316,7 +318,7 @@ Orca 面板 ──plugin.request──▶ B-Side worker (Node) ──stdin/stdou
   `using the powershell helper`）。你可以[验证该文件确实来自 B-Side](#verify-helper)，并在杀毒软件中允许它；下次启动 Orca 时 B-Side 会改用它（如果杀毒软件删除了它，会重新下载）。在不希望运行下载程序的电脑上，在 Orca 的
   **设置 › Plugins › B-Side** 中关掉 **Native helper**。
 - **撤销安装脚本对 AIMP 的修改**：AIMP 原来的设置保存在同一位置的 `AIMP.ini.b-side.bak`。
-- **卸载**：运行 `orca plugin uninstall icaceresc.b-side`（如果是用 `-Dev` 加载的，运行
+- **卸载**：运行 `orca plugin uninstall icacerescai.b-side`（如果是用 `-Dev` 加载的，运行
   `orca plugin dev unload <路径>\b-side`）；如不再需要 AIMP，在 Windows 设置 › 应用 中卸载它，如果克隆过仓库，再删除克隆的文件夹。如果也想删除索引，删除 `%LOCALAPPDATA%\B-Side`。
 
 <a id="verify-helper"></a>
@@ -336,8 +338,10 @@ SHA-256；同样的 SHA-256 固定在该版本的代码中（`src/native-helper.
 - **检查它是在哪里构建的**：用 [GitHub CLI](https://cli.github.com)，对该文件或发布版本中的文件运行：
 
   ```powershell
-  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<版本>\bside-helper-x64.exe" --repo icaceresc/b-side
+  gh attestation verify "$env:LOCALAPPDATA\B-Side\helper\<版本>\bside-helper-x64.exe" --repo icacerescai/b-side
   ```
+
+  如果较早的版本在这个名称下没有证明，请使用 `--repo icaceresc/b-side`，即构建时的账号名。
 
   它会给出构建该文件的工作流和提交。在克隆中，`node native/verify.mjs` 会对下载的辅助程序（或用 `--dir <文件夹>`
   对发布版本中的文件）做同样的检查，校验固定的 SHA-256，并确认该提交中的辅助程序代码与你的副本相同。

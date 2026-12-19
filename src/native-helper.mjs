@@ -13,7 +13,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const REPO = 'icaceresc/b-side'
+export const REPO = 'icacerescai/b-side'
 // The SHA-256 of the helper builds this version runs: the CI's builds of native/helper, attached
 // to this version's release (and to its SHA256SUMS). `node native/pins.mjs <dir>` checks a build
 // against them; the CI does it on every build, and a release tag fails when they differ.
